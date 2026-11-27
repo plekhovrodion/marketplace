@@ -1,0 +1,11 @@
+web/node_modules/
+web/dist/
+public/
+public.legacy/
+tools/
+data/state*.json
+data/obzvon.db*
+data/*.tmp
+*.md
+start.command
+.git

@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+# сборка интерфейса: собирается в Docker (или командой npm run build)
+public/
+public.legacy/
+web/dist/
+# итоги звонков, пользователи и резервные копии — только на сервере
+data/state*.json
+data/obzvon.db*
+data/*.tmp
+.env

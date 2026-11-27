@@ -1,0 +1,11 @@
+{
+  "name": "obzvon-kruzhkov",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Сервис обзвона кружков: сервер на Node, итоги звонков в SQLite, вход по логину",
+  "scripts": {
+    "start": "node server.js",
+    "build": "cd web && npm ci && npm run build && rm -rf ../public && cp -R dist ../public"
+  },
+  "engines": { "node": ">=22.5" }
+}
