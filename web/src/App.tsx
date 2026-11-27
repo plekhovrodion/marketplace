@@ -21,6 +21,9 @@ import { SearchPalette } from '@/components/SearchPalette'
 import { Login } from '@/components/Login'
 import { Tour } from '@/components/Tour'
 
+// вкладка «Итоги» скрыта до готовности; включить: true
+const SHOW_STATS = false
+
 const ls = {
   get: (k: string) => { try { return localStorage.getItem(k) } catch { return null } },
   set: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* нет доступа */ } },
@@ -182,12 +185,12 @@ export default function App() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <Tabs value={tab} onValueChange={setTab}>
+          {SHOW_STATS ? <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
               <TabsTrigger value="call">Обзвон</TabsTrigger>
               <TabsTrigger value="stats">Итоги</TabsTrigger>
             </TabsList>
-          </Tabs>
+          </Tabs> : <span />}
           <div className="flex items-center justify-end gap-2">
           {session && <Badge variant="outline">Звонок · {fmtPhone(session.phone)} · {fmtDur(secs)}</Badge>}
           {saveError && <Badge variant="destructive">Не сохранено, повторяю…</Badge>}
