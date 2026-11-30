@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDownIcon, LogOutIcon, MoonIcon, SunIcon, SlidersHorizontalIcon, HelpCircleIcon, SearchIcon } from 'lucide-react'
+import { ChevronDownIcon, LogOutIcon, MoonIcon, SunIcon, SlidersHorizontalIcon, SearchIcon } from 'lucide-react'
 import type { CallState, Club, Filters, SortKey, StatusKey } from '@/lib/types'
 import { AuthError, getMe, loadAll, loadCities, logout, type City, type Me } from '@/lib/api'
 import { useCalls } from '@/lib/useCalls'
@@ -19,7 +19,6 @@ import { StatsView } from '@/components/StatsView'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { SearchPalette } from '@/components/SearchPalette'
 import { Login } from '@/components/Login'
-import { Tour } from '@/components/Tour'
 
 // вкладка «Итоги» скрыта до готовности; включить: true
 const SHOW_STATS = false
@@ -46,7 +45,6 @@ export default function App() {
   const [sel, setSel] = useState<string | null>(null)
   const [scrollTick, setScrollTick] = useState(0)
   const [tab, setTab] = useState('call')
-  const [tour, setTour] = useState(false)
   const [palette, setPalette] = useState(false)
   const [theme, setThemeState] = useState<Theme>(getTheme)
   const op = me?.name ?? ''
@@ -60,7 +58,7 @@ export default function App() {
     let live = true
     setClubs([]); reset(); setSel(null); setErr(false)
     loadAll(city)
-      .then(d => { if (!live) return; setClubs(d.clubs); init(city, d.calls, d.now); if (!ls.get('tour')) setTour(true) })
+      .then(d => { if (!live) return; setClubs(d.clubs); init(city, d.calls, d.now) })
       .catch(e => { if (!live) return; if (e instanceof AuthError) setMe(null); else setErr(true) })
     return () => { live = false }
   }, [city, me, init, reset])
@@ -117,7 +115,7 @@ export default function App() {
     if (club) setSession({ id: club.id, phone, t0: Date.now() })
   }, [club])
 
-  const setStatus = useCallback((k: Exclude<StatusKey, 'new'>, cbVal?: string) => {
+  const setStatus = useCallback((k: StatusKey, cbVal?: string) => {
     if (!club) return
     const t = Date.now()
     const dur = session && session.id === club.id ? Math.round((t - session.t0) / 1000) : undefined
@@ -160,7 +158,6 @@ export default function App() {
   }, [])
 
   const layout = useDefaultLayout({ id: 'main-split', storage: localStorage })
-  const closeTour = () => { ls.set('tour', '1'); setTour(false) }
 
   if (me === undefined && !err) return <div className="grid h-full place-items-center text-muted-foreground">Загрузка…</div>
   if (me === null) return <Login onDone={() => getMe().then(setMe).catch(() => setErr(true))} />
@@ -220,7 +217,6 @@ export default function App() {
             onClick={() => { const t: Theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'; setTheme(t); setThemeState(t) }}>
             {theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? <SunIcon /> : <MoonIcon />}
           </Button>
-          <Button variant="ghost" size="icon" title="Как пользоваться" aria-label="Как пользоваться" onClick={() => setTour(true)}><HelpCircleIcon /></Button>
           {me?.auth && (
             <Button variant="ghost" title={`Выйти (${me.name})`} aria-label="Выйти" onClick={() => { logout().then(() => { setMe(null); setClubs([]) }) }}>
               {me.name} <LogOutIcon />
@@ -252,9 +248,7 @@ export default function App() {
       </div>
 
       <SearchPalette open={palette} onOpenChange={setPalette} clubs={clubs} byId={byId} calls={calls}
-        onPick={id => { setSel(id); setScrollTick(x => x + 1) }} onQuery={q => setF({ ...F, q, st: [] })}
-        onStatus={v => setF({ ...F, st: v === 'all' ? [] : [v] })} />
-      {tour && <Tour onClose={closeTour} />}
+        onPick={id => { setSel(id); setScrollTick(x => x + 1) }} onQuery={q => setF({ ...F, q, st: [] })} />
     </TooltipProvider>
   )
 }

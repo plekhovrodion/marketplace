@@ -6,6 +6,7 @@ import { COLUMNS, cbTime, primaryCat, stOf, type Col } from '@/lib/logic'
 import { STATUS_LABEL } from '@/lib/statuses'
 import { fmtDT, fmtPhone } from '@/lib/format'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { StatusDot } from './StatusDot'
@@ -66,8 +67,8 @@ function ClubTableImpl({ ids, byId, calls, cols, sorts, onSort, selected, onSele
 
   return (
     <div className="h-full" data-tour="table">
-    <div ref={parent} className="h-full overflow-auto">
-      <Table className="table-fixed" style={{ width }}>
+    <ScrollArea viewportRef={parent} horizontal className="h-full">
+      <Table className="table-fixed" style={{ width: '100%', minWidth: width }}>
         <colgroup>{cols.map(c => <col key={c.k} style={{ width: c.w }} />)}<col style={{ width: 72 }} /></colgroup>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -122,7 +123,7 @@ function ClubTableImpl({ ids, byId, calls, cols, sorts, onSort, selected, onSele
         </TableBody>
       </Table>
       {ids.length === 0 && <p className="p-8 text-center text-muted-foreground">Ничего не найдено.</p>}
-    </div>
+    </ScrollArea>
     </div>
   )
 }

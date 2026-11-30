@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
-import { FilterIcon, ListIcon } from 'lucide-react'
+import { ListIcon } from 'lucide-react'
 import type { CallMap, Club } from '@/lib/types'
-import { STATUSES, STATUS_LABEL } from '@/lib/statuses'
 import { computeView, freshFilters, stOf } from '@/lib/logic'
 import { fmtPhone } from '@/lib/format'
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
@@ -15,10 +14,9 @@ interface Props {
   calls: CallMap
   onPick: (id: string) => void
   onQuery: (q: string) => void
-  onStatus: (v: string) => void
 }
 
-export function SearchPalette({ open, onOpenChange, clubs, byId, calls, onPick, onQuery, onStatus }: Props) {
+export function SearchPalette({ open, onOpenChange, clubs, byId, calls, onPick, onQuery }: Props) {
   const [q, setQ] = useState('')
   const close = () => { onOpenChange(false); setQ('') }
   const found = useMemo(() => {
@@ -26,8 +24,6 @@ export function SearchPalette({ open, onOpenChange, clubs, byId, calls, onPick, 
     return computeView(clubs, calls, { ...freshFilters(), st: [], q }, []).slice(0, 30)
   }, [q, clubs, calls])
   const needle = q.trim().toLowerCase()
-  const filters = [{ v: 'all', t: 'Все' }, { v: 'new', t: 'Новые' }, ...STATUSES.map(s => ({ v: s.k as string, t: s.t }))]
-    .filter(f => !needle || f.t.toLowerCase().includes(needle) || 'фильтр'.startsWith(needle))
 
   return (
     <CommandDialog open={open} onOpenChange={o => { onOpenChange(o); if (!o) setQ('') }}>
@@ -53,15 +49,6 @@ export function SearchPalette({ open, onOpenChange, clubs, byId, calls, onPick, 
                   </CommandItem>
                 )
               })}
-            </CommandGroup>
-          )}
-          {filters.length > 0 && (
-            <CommandGroup heading="Показывать по итогу">
-              {filters.map(f => (
-                <CommandItem key={f.v} value={'f' + f.v} onSelect={() => { onStatus(f.v); close() }}>
-                  <FilterIcon /> {f.v === 'all' || f.v === 'new' ? f.t : STATUS_LABEL[f.v as keyof typeof STATUS_LABEL]}
-                </CommandItem>
-              ))}
             </CommandGroup>
           )}
         </CommandList>

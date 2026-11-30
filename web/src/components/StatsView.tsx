@@ -4,6 +4,7 @@ import { STATUSES, STATUS_DOT, STATUS_LABEL } from '@/lib/statuses'
 import { dueCount, primaryCat, stOf } from '@/lib/logic'
 import { startOfToday } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 const DAYS = 14
 const DAY = 864e5
@@ -82,7 +83,7 @@ export function StatsView({ clubs, calls }: { clubs: Club[]; calls: CallMap }) {
   const doneCount = Math.max(1, s.done)
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-6 pb-6">
+    <ScrollArea className="min-h-0 flex-1"><div className="px-6 pb-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-4">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Kpi k="Обработано сегодня" v={nf(s.today)} />
@@ -179,6 +180,6 @@ export function StatsView({ clubs, calls }: { clubs: Club[]; calls: CallMap }) {
           </Card>
         </div>
       </div>
-    </div>
+    </div></ScrollArea>
   )
 }

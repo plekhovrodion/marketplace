@@ -9,3 +9,4 @@ data/state*.json
 data/obzvon.db*
 data/*.tmp
 .env
+data/test-account.txt
