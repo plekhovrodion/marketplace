@@ -58,7 +58,7 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
       {onClose && <Button variant="ghost" size="sm" className="self-start" onClick={onClose}><XIcon /> Закрыть</Button>}
 
       <header className="flex flex-col gap-1.5">
-        <h2 className="text-xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
+        <h2 className="text-3xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
         {(c.rt != null || c.ch > 1) && (
           <p className="text-sm text-muted-foreground">
             {[c.rt != null ? `★ ${c.rt.toFixed(1)} (${c.rv})` : '', c.ch > 1 ? `сеть, ${c.ch} точек` : ''].filter(Boolean).join(' · ')}
@@ -96,7 +96,7 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
               )) : '—'}
             </Row>
             <Row k="Электронная почта">
-              {c.em.length ? c.em.map(e => <div key={e} className="flex items-center gap-1"><span className="[overflow-wrap:anywhere]">{e}</span><CopyButton text={e} label="Копировать email" /></div>) : '—'}
+              {c.em.length ? c.em.map(e => <div key={e} className="flex items-center gap-1 [overflow-wrap:anywhere]"><a href={`mailto:${e}`}>{e}</a><CopyButton text={e} label="Копировать email" /></div>) : '—'}
             </Row>
             <Row k="Сайт">{site ? <a href={site} target="_blank" rel="noopener noreferrer">{shortUrl(site)}</a> : '—'}</Row>
             {vk && <Row k="ВКонтакте"><a href={vk} target="_blank" rel="noopener noreferrer">{shortUrl(vk)}</a></Row>}
