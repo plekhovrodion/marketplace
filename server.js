@@ -173,10 +173,20 @@ function clubsGz(c) {
 }
 
 // допустимые поля итога и слияние истории звонков при одновременной работе
-const FIELDS = ['st', 'by', 'at', 'tries', 'cb', 'contact', 'mail', 'note', 'calls'];
+const FIELDS = ['st', 'by', 'at', 'tries', 'cb', 'contact', 'mail', 'note', 'calls', 'ov'];
+// правки карточки: только известные поля, строки ограничены по длине
+const OV_STR = ['n', 'adr', 'hrs', 'site', 'vk', 'tg', 'wa'], OV_LIST = ['ph', 'em'];
+function cleanOv(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const o = {};
+  for (const k of OV_STR) if (typeof v[k] === 'string') o[k] = v[k].slice(0, 300);
+  for (const k of OV_LIST) if (Array.isArray(v[k])) o[k] = v[k].filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 20);
+  return Object.keys(o).length ? o : undefined;
+}
 function sanitize(p, prev, user) {
   const o = {};
   for (const k of FIELDS) if (k in p) o[k] = p[k];
+  if ('ov' in o) { const c = cleanOv(o.ov); if (c) o.ov = c; else delete o.ov; }
   const seen = new Set(), merged = [];
   const incoming = Array.isArray(o.calls) ? o.calls : [];
   for (const r of [...((prev && prev.calls) || []), ...incoming]) {

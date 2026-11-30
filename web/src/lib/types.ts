@@ -25,7 +25,10 @@ export interface Club {
 
 export interface CallRec { t: number; st: StatusKey; by: string; dur?: number }
 
+export type ClubOverride = Partial<Pick<Club, 'n' | 'adr' | 'hrs' | 'ph' | 'em' | 'site' | 'vk' | 'tg' | 'wa'>>
+
 export interface CallState {
+  ov?: ClubOverride | null
   st?: StatusKey
   by?: string
   at?: number

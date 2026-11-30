@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { XIcon } from 'lucide-react'
-import type { CallMap, CallState, Club, StatusKey } from '@/lib/types'
+import { PencilIcon, XIcon } from 'lucide-react'
+import type { CallMap, CallState, Club, ClubOverride, StatusKey } from '@/lib/types'
 import { tomorrow11 } from '@/lib/format'
 import { STATUSES } from '@/lib/statuses'
 import { stOf } from '@/lib/logic'
@@ -29,8 +29,11 @@ interface Props {
   onClose?: () => void
 }
 
-export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose, branches, calls, onPick }: Props) {
+export function ClubCard({ club: base, call, onStartCall, onStatus, onSave, onClose, branches, calls, onPick }: Props) {
+  const c: Club = call.ov ? { ...base, ...call.ov } : base
   const [resOpen, setResOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [form, setForm] = useState<Record<string, string>>({})
   const [cbVal, setCbVal] = useState('')
   const s: StatusKey = call.st || 'new'
   // текстовые поля правим локально и сохраняем с задержкой, чтобы не писать на каждую букву
@@ -50,6 +53,24 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
   }
   useEffect(() => flush, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const lines = (v: string) => v.split('\n').map(x => x.trim()).filter(Boolean)
+  const openEdit = () => {
+    setForm({ n: c.n, adr: c.adr, hrs: c.hrs, ph: c.ph.join('\n'), em: c.em.join('\n'), site: c.site, vk: c.vk, tg: c.tg, wa: c.wa })
+    setEditOpen(true)
+  }
+  const saveEdit = () => {
+    const ov: ClubOverride = {
+      n: form.n.trim() || base.n, adr: form.adr.trim(), hrs: form.hrs.trim(), ph: lines(form.ph), em: lines(form.em),
+      site: form.site.trim(), vk: form.vk.trim(), tg: form.tg.trim(), wa: form.wa.trim(),
+    }
+    flush(); onSave({ ov }); setEditOpen(false)
+  }
+  const fields: { k: string; t: string; area?: boolean }[] = [
+    { k: 'n', t: 'Название' }, { k: 'adr', t: 'Адрес' }, { k: 'hrs', t: 'Режим работы' },
+    { k: 'ph', t: 'Телефоны (по одному в строке)', area: true }, { k: 'em', t: 'Электронная почта (по одной в строке)', area: true },
+    { k: 'site', t: 'Сайт' }, { k: 'vk', t: 'ВКонтакте' }, { k: 'tg', t: 'Telegram' }, { k: 'wa', t: 'WhatsApp' },
+  ]
+
   const site = urlOf(c.site), vk = urlOf(c.vk), tg = urlOf(c.tg)
 
   return (
@@ -58,7 +79,10 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
       {onClose && <Button variant="ghost" size="sm" className="self-start" onClick={onClose}><XIcon /> Закрыть</Button>}
 
       <header className="flex flex-col gap-1.5">
-        <h2 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
+          <Button variant="ghost" size="icon" className="-mt-1 -mr-2 shrink-0" title="Редактировать карточку" aria-label="Редактировать карточку" onClick={openEdit}><PencilIcon /></Button>
+        </div>
         {(c.rt != null || c.ch > 1) && (
           <p className="text-sm text-muted-foreground">
             {[c.rt != null ? `★ ${c.rt.toFixed(1)} (${c.rv})` : '', c.ch > 1 ? `сеть, ${c.ch} точек` : ''].filter(Boolean).join(' · ')}
@@ -135,6 +159,32 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
 
       </Accordion>
     </div></ScrollArea>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-h-[90vh] overflow-x-hidden overflow-y-auto [&>*]:min-w-0">
+          <DialogHeader>
+            <DialogTitle>Редактировать карточку</DialogTitle>
+            <DialogDescription>Исправьте неактуальные данные. Правки видят все операторы.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
+            {fields.map(f => (
+              <div key={f.k} className="flex flex-col gap-1.5">
+                <Label htmlFor={'f-' + f.k}>{f.t}</Label>
+                {f.area
+                  ? <Textarea id={'f-' + f.k} rows={2} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />
+                  : <Input id={'f-' + f.k} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between gap-2">
+            <Button variant="ghost" disabled={!call.ov} onClick={() => { onSave({ ov: null }); setEditOpen(false) }}>Вернуть исходные</Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setEditOpen(false)}>Отмена</Button>
+              <Button onClick={saveEdit}>Сохранить</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={resOpen} onOpenChange={setResOpen}>
         <DialogContent>
