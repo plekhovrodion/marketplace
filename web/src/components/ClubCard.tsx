@@ -68,7 +68,7 @@ export function ClubCard({ club: base, call, onStartCall, onStatus, onSave, onCl
   }
   const fields: { k: string; t: string; area?: boolean }[] = [
     { k: 'n', t: 'Название' }, { k: 'adr', t: 'Адрес' }, { k: 'hrs', t: 'Режим работы' },
-    { k: 'ph', t: 'Телефоны (по одному в строке)', area: true }, { k: 'em', t: 'Электронная почта (по одной в строке)', area: true },
+    { k: 'ph', t: 'Телефоны', area: true }, { k: 'em', t: 'Электронная почта', area: true },
     { k: 'site', t: 'Сайт' }, { k: 'vk', t: 'ВКонтакте' }, { k: 'tg', t: 'Telegram' }, { k: 'wa', t: 'WhatsApp' },
   ]
 
