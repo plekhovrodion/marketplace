@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenu
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useDefaultLayout } from 'react-resizable-panels'
 import { ClubTable } from '@/components/ClubTable'
 import { ClubCard } from '@/components/ClubCard'
@@ -22,6 +23,30 @@ import { Login } from '@/components/Login'
 
 // вкладка «Итоги» скрыта до готовности; включить: true
 const SHOW_STATS = false
+
+function AppSkeleton() {
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between px-6 py-4">
+        <Skeleton className="h-8 w-28" />
+        <div className="flex gap-2"><Skeleton className="h-9 w-20" /><Skeleton className="size-9" /><Skeleton className="size-9" /></div>
+      </header>
+      <div className="flex min-h-0 flex-1 gap-3 px-6 pb-6">
+        <div className="flex flex-[62] flex-col gap-3 rounded-2xl bg-card p-4">
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="flex items-center gap-4">
+              <Skeleton className="h-4 w-24" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-16" />
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-[38] flex-col gap-4 rounded-2xl bg-card p-6">
+          <Skeleton className="h-7 w-3/4" /><Skeleton className="h-4 w-1/3" /><Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-11 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const ls = {
   get: (k: string) => { try { return localStorage.getItem(k) } catch { return null } },
@@ -186,10 +211,10 @@ export default function App() {
 
   const layout = useDefaultLayout({ id: 'main-split', storage: localStorage })
 
-  if (me === undefined && !err) return <div className="grid h-full place-items-center text-muted-foreground">Загрузка…</div>
+  if (me === undefined && !err) return <AppSkeleton />
   if (me === null) return <Login onDone={() => getMe().then(setMe).catch(() => setErr(true))} />
   if (err) return <div className="grid h-full place-items-center p-8 text-center"><p>Не удалось загрузить данные. Проверьте, что сервер запущен (start.command), и обновите страницу.</p></div>
-  if (!clubs.length) return <div className="grid h-full place-items-center text-muted-foreground">Загрузка…</div>
+  if (!clubs.length) return <AppSkeleton />
 
   const secs = session ? Math.round((now - session.t0) / 1000) : 0
 
