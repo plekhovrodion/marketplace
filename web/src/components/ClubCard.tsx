@@ -5,6 +5,7 @@ import { tomorrow11 } from '@/lib/format'
 import { STATUSES } from '@/lib/statuses'
 import { stOf } from '@/lib/logic'
 import { fmtDT, fmtPhone, shortUrl, urlOf } from '@/lib/format'
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -160,31 +161,33 @@ export function ClubCard({ club: base, call, onStartCall, onStatus, onSave, onCl
       </Accordion>
     </div></ScrollArea>
 
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-h-[90vh] overflow-x-hidden overflow-y-auto [&>*]:min-w-0">
-          <DialogHeader>
-            <DialogTitle>Редактировать карточку</DialogTitle>
-            <DialogDescription>Исправьте неактуальные данные. Правки видят все операторы.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">
-            {fields.map(f => (
-              <div key={f.k} className="flex flex-col gap-1.5">
-                <Label htmlFor={'f-' + f.k}>{f.t}</Label>
-                {f.area
-                  ? <Textarea id={'f-' + f.k} rows={2} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />
-                  : <Input id={'f-' + f.k} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />}
-              </div>
-            ))}
-          </div>
-          <div className="flex justify-between gap-2">
+      <Sheet open={editOpen} onOpenChange={setEditOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Редактировать карточку</SheetTitle>
+            <SheetDescription>Исправьте неактуальные данные. Правки видят все операторы.</SheetDescription>
+          </SheetHeader>
+          <ScrollArea className="-mx-6 min-h-0 flex-1">
+            <div className="flex flex-col gap-4 px-6">
+              {fields.map(f => (
+                <div key={f.k} className="flex flex-col gap-1.5">
+                  <Label htmlFor={'f-' + f.k}>{f.t}</Label>
+                  {f.area
+                    ? <Textarea id={'f-' + f.k} rows={3} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />
+                    : <Input id={'f-' + f.k} value={form[f.k] ?? ''} onChange={e => setForm({ ...form, [f.k]: e.target.value })} />}
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+          <SheetFooter>
             <Button variant="ghost" disabled={!call.ov} onClick={() => { onSave({ ov: null }); setEditOpen(false) }}>Вернуть исходные</Button>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setEditOpen(false)}>Отмена</Button>
               <Button onClick={saveEdit}>Сохранить</Button>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={resOpen} onOpenChange={setResOpen}>
         <DialogContent>
