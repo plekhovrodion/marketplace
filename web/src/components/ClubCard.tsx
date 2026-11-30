@@ -5,7 +5,7 @@ import { tomorrow11 } from '@/lib/format'
 import { STATUSES } from '@/lib/statuses'
 import { stOf } from '@/lib/logic'
 import { fmtDT, fmtPhone, shortUrl, urlOf } from '@/lib/format'
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -165,7 +165,6 @@ export function ClubCard({ club: base, call, onStartCall, onStatus, onSave, onCl
         <SheetContent>
           <SheetHeader>
             <SheetTitle>Редактировать карточку</SheetTitle>
-            <SheetDescription>Исправьте неактуальные данные. Правки видят все операторы.</SheetDescription>
           </SheetHeader>
           <ScrollArea className="-mx-6 min-h-0 flex-1">
             <div className="flex flex-col gap-4 px-6">
@@ -180,8 +179,8 @@ export function ClubCard({ club: base, call, onStartCall, onStatus, onSave, onCl
             </div>
           </ScrollArea>
           <SheetFooter>
-            <Button variant="ghost" disabled={!call.ov} onClick={() => { onSave({ ov: null }); setEditOpen(false) }}>Вернуть исходные</Button>
-            <div className="flex gap-2">
+            {call.ov && <Button variant="ghost" onClick={() => { onSave({ ov: null }); setEditOpen(false) }}>Вернуть исходные</Button>}
+            <div className="ml-auto flex gap-2">
               <Button variant="outline" onClick={() => setEditOpen(false)}>Отмена</Button>
               <Button onClick={saveEdit}>Сохранить</Button>
             </div>
