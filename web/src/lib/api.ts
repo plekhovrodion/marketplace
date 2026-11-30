@@ -1,7 +1,7 @@
 import type { CallMap, CallState, Club } from './types'
 
 export interface City { code: string; name: string }
-export interface Settings { city?: string; cols?: string[]; theme?: string; st?: string[]; sorts?: { k: string; dir: 1 | -1 }[] }
+export interface Settings { city?: string; cols?: string[]; theme?: string; st?: string[]; sorts?: { k: string; dir: 1 | -1 }[]; sel?: Record<string, string> }
 export interface Me { login: string; name: string; auth: boolean; settings?: Settings }
 
 export class AuthError extends Error { constructor() { super('auth') } }

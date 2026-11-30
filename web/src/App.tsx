@@ -54,6 +54,9 @@ export default function App() {
   useEffect(() => { getMe().then(setMe).catch(() => setErr(true)) }, [])
   // настройки аккаунта: применяем один раз после входа, затем сохраняем изменения на сервере
   const hydrated = useRef(false)
+  const [selMap, setSelMap] = useState<Record<string, string>>({}) // последний открытый кружок по городам
+  const selMapRef = useRef(selMap); selMapRef.current = selMap
+  useEffect(() => { if (sel) setSelMap(m => (m[city] === sel ? m : { ...m, [city]: sel })) }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!me) { hydrated.current = false; return }
     if (hydrated.current) return
@@ -65,20 +68,24 @@ export default function App() {
       if (st.theme === 'light' || st.theme === 'dark') { setTheme(st.theme); setThemeState(st.theme) }
       if (st.st) setF(f => ({ ...f, st: st.st as StatusKey[] }))
       if (st.sorts) setSorts(st.sorts)
+      if (st.sel) { selMapRef.current = st.sel; setSelMap(st.sel) }
     }
   }, [me])
   useEffect(() => {
     if (!me?.auth || !hydrated.current) return
-    const t = setTimeout(() => putSettings({ city, cols: colKeys, theme, st: F.st, sorts }).catch(() => { /* не критично */ }), 600)
+    const t = setTimeout(() => putSettings({ city, cols: colKeys, theme, st: F.st, sorts, sel: selMap }).catch(() => { /* не критично */ }), 600)
     return () => clearTimeout(t)
-  }, [me, city, colKeys, theme, F.st, sorts])
+  }, [me, city, colKeys, theme, F.st, sorts, selMap])
   useEffect(() => { if (me) loadCities().then(setCities).catch(() => { /* список городов необязателен */ }) }, [me])
   useEffect(() => {
     if (!me) return
     let live = true
     setClubs([]); reset(); setSel(null); setErr(false)
     loadAll(city)
-      .then(d => { if (!live) return; setClubs(d.clubs); init(city, d.calls, d.now) })
+      .then(d => { if (!live) return; setClubs(d.clubs); init(city, d.calls, d.now)
+        const last = selMapRef.current[city]
+        if (last && d.clubs.some(c => c.id === last)) { setSel(last); setScrollTick(x => x + 1) }
+      })
       .catch(e => { if (!live) return; if (e instanceof AuthError) setMe(null); else setErr(true) })
     return () => { live = false }
   }, [city, me, init, reset])

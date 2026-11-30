@@ -58,7 +58,7 @@ export function ClubCard({ club: c, call, onStartCall, onStatus, onSave, onClose
       {onClose && <Button variant="ghost" size="sm" className="self-start" onClick={onClose}><XIcon /> Закрыть</Button>}
 
       <header className="flex flex-col gap-1.5">
-        <h2 className="text-3xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
+        <h2 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{c.n}</h2>
         {(c.rt != null || c.ch > 1) && (
           <p className="text-sm text-muted-foreground">
             {[c.rt != null ? `★ ${c.rt.toFixed(1)} (${c.rv})` : '', c.ch > 1 ? `сеть, ${c.ch} точек` : ''].filter(Boolean).join(' · ')}
