@@ -124,6 +124,9 @@
   * {
     @apply border-border outline-ring/50;
     }
+  a:not([class]) {
+    @apply rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline;
+  }
   body {
     @apply bg-background text-foreground;
     }

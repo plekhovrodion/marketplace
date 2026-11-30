@@ -1,7 +1,8 @@
 import type { CallMap, CallState, Club } from './types'
 
 export interface City { code: string; name: string }
-export interface Me { login: string; name: string; auth: boolean }
+export interface Settings { city?: string; cols?: string[]; theme?: string; st?: string[]; sorts?: { k: string; dir: 1 | -1 }[] }
+export interface Me { login: string; name: string; auth: boolean; settings?: Settings }
 
 export class AuthError extends Error { constructor() { super('auth') } }
 
@@ -18,6 +19,10 @@ export async function getMe(): Promise<Me | null> {
   if (r.status === 401) return null
   if (!r.ok) throw new Error('http')
   return r.json()
+}
+
+export async function putSettings(s: Settings): Promise<void> {
+  await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) })
 }
 
 export async function login(loginName: string, password: string): Promise<void> {

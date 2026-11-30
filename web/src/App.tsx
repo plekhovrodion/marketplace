@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDownIcon, LogOutIcon, MoonIcon, SunIcon, SlidersHorizontalIcon, SearchIcon } from 'lucide-react'
 import type { CallState, Club, Filters, SortKey, StatusKey } from '@/lib/types'
-import { AuthError, getMe, loadAll, loadCities, logout, type City, type Me } from '@/lib/api'
+import { AuthError, getMe, loadAll, loadCities, logout, putSettings, type City, type Me } from '@/lib/api'
 import { useCalls } from '@/lib/useCalls'
 import { COLUMNS, computeView, freshFilters, gkey } from '@/lib/logic'
 import { STATUSES, STATUS_LABEL } from '@/lib/statuses'
@@ -52,6 +52,26 @@ export default function App() {
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => { getMe().then(setMe).catch(() => setErr(true)) }, [])
+  // настройки аккаунта: применяем один раз после входа, затем сохраняем изменения на сервере
+  const hydrated = useRef(false)
+  useEffect(() => {
+    if (!me) { hydrated.current = false; return }
+    if (hydrated.current) return
+    hydrated.current = true
+    const st = me.settings
+    if (me.auth && st) {
+      if (st.city) { setCity(st.city); ls.set('city', st.city) }
+      if (st.cols?.length) { setColKeys(st.cols); ls.set('cols2', JSON.stringify(st.cols)) }
+      if (st.theme === 'light' || st.theme === 'dark') { setTheme(st.theme); setThemeState(st.theme) }
+      if (st.st) setF(f => ({ ...f, st: st.st as StatusKey[] }))
+      if (st.sorts) setSorts(st.sorts)
+    }
+  }, [me])
+  useEffect(() => {
+    if (!me?.auth || !hydrated.current) return
+    const t = setTimeout(() => putSettings({ city, cols: colKeys, theme, st: F.st, sorts }).catch(() => { /* не критично */ }), 600)
+    return () => clearTimeout(t)
+  }, [me, city, colKeys, theme, F.st, sorts])
   useEffect(() => { if (me) loadCities().then(setCities).catch(() => { /* список городов необязателен */ }) }, [me])
   useEffect(() => {
     if (!me) return

@@ -52,6 +52,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS calls_updated ON calls (city, updated);
   CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 `);
+try { db.exec('ALTER TABLE users ADD COLUMN settings TEXT'); } catch { /* колонка уже есть */ }
 const q = {
   getUser: db.prepare('SELECT * FROM users WHERE login = ?'),
   allUsers: db.prepare('SELECT login, name, created FROM users ORDER BY created'),
@@ -59,6 +60,7 @@ const q = {
   putUser: db.prepare('INSERT INTO users (login, name, hash, created) VALUES (?, ?, ?, ?) ON CONFLICT(login) DO UPDATE SET name = excluded.name, hash = excluded.hash'),
   setHash: db.prepare('UPDATE users SET hash = ? WHERE login = ?'),
   delUser: db.prepare('DELETE FROM users WHERE login = ?'),
+  setSettings: db.prepare('UPDATE users SET settings = ? WHERE login = ?'),
   getCall: db.prepare('SELECT data FROM calls WHERE city = ? AND id = ?'),
   putCall: db.prepare('INSERT INTO calls (city, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(city, id) DO UPDATE SET data = excluded.data, updated = excluded.updated'),
   callsSince: db.prepare('SELECT id, data, updated FROM calls WHERE city = ? AND updated > ?'),
@@ -235,7 +237,18 @@ const server = http.createServer(async (req, res) => {
         return json(req, res, 403, { error: 'origin' });
       }
 
-      if (p === '/api/me') return json(req, res, 200, { login: user ? user.login : '', name: user ? user.name : '', auth: authOn() });
+      if (p === '/api/me') {
+        let settings = {};
+        try { settings = user && user.settings ? JSON.parse(user.settings) : {}; } catch { /* битые настройки игнорируем */ }
+        return json(req, res, 200, { login: user ? user.login : '', name: user ? user.name : '', auth: authOn(), settings });
+      }
+      if (p === '/api/settings' && req.method === 'PUT') {
+        if (!user) return json(req, res, 200, { ok: true });
+        const b = JSON.parse(await readBody(req, 16384));
+        if (!b || typeof b !== 'object' || Array.isArray(b)) return json(req, res, 400, { error: 'bad' });
+        q.setSettings.run(JSON.stringify(b), user.login);
+        return json(req, res, 200, { ok: true });
+      }
       if (p === '/api/cities') {
         return json(req, res, 200, Object.keys(CITIES).filter(c => fs.existsSync(clubsFile(c))).map(c => ({ code: c, name: CITIES[c][0] })));
       }
