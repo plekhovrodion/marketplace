@@ -88,7 +88,7 @@ export function StatsView({ clubs, calls }: { clubs: Club[]; calls: CallMap }) {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Kpi k="Обработано сегодня" v={nf(s.today)} />
           <Kpi k="Обработано" v={nf(s.done)} sub={`из ${nf(total)} · ${total ? ((s.done / total) * 100).toFixed(1) : 0}%`} bar={total ? (s.done / total) * 100 : 0} />
-          <Kpi k="Заинтересованы и ссылка" v={nf(s.good)} sub={s.done ? `${Math.round((s.good / s.done) * 100)}% от обработанных` : 'пока нет данных'} bar={s.done ? (s.good / s.done) * 100 : 0} />
+          <Kpi k="В работе и выполнены" v={nf(s.good)} sub={s.done ? `${Math.round((s.good / s.done) * 100)}% от обработанных` : 'пока нет данных'} bar={s.done ? (s.good / s.done) * 100 : 0} />
           <Kpi k="Перезвонить сегодня" v={nf(s.due)} />
         </div>
 
