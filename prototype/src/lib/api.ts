@@ -6,11 +6,33 @@ import { CITY, filtersFromParams } from "./catalog";
 /** Справочник кружков грузится в браузер один раз отдельным файлом. */
 type Data = typeof import("./data");
 let mod: Promise<Data> | null = null;
-export const loadData = () => (mod ??= import("./data"));
+export const loadData = () =>
+  (mod ??= import("./data").catch((e) => {
+    // после нового деплоя у открытой страницы могли устареть ссылки на файлы — перезагружаем один раз
+    mod = null;
+    try {
+      if (!sessionStorage.getItem("proto.reloaded")) {
+        sessionStorage.setItem("proto.reloaded", "1");
+        location.reload();
+      }
+    } catch {
+      /* приватный режим */
+    }
+    throw e;
+  }));
 export function useData() {
   const [d, setD] = useState<Data | null>(null);
   useEffect(() => {
-    loadData().then(setD);
+    loadData()
+      .then((m) => {
+        setD(m);
+        try {
+          sessionStorage.removeItem("proto.reloaded");
+        } catch {
+          /* приватный режим */
+        }
+      })
+      .catch(() => {});
   }, []);
   return d;
 }
