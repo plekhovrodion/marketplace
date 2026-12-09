@@ -163,7 +163,7 @@ function SortPop({ value, options, changed, onPick }: { value: Sort; options: So
 
 export function Catalog({ initial }: { initial: Filters }) {
   const router = useRouter();
-  const { address, ready } = useAddress();
+  const { address, ready, locate } = useAddress();
   const [f, setF] = useState<Filters>(initial);
   const [q, setQ] = useState(initial.q ?? "");
   const [res, setRes] = useState<Result | null>(null);
@@ -353,6 +353,7 @@ export function Catalog({ initial }: { initial: Filters }) {
             zoom={address ? 13 : 10}
             points={points}
             home={address}
+            onLocate={() => locate()}
             activeId={active}
             onSelect={setActive}
             onMapClick={() => setActive(null)}

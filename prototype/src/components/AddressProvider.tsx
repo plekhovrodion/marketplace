@@ -12,6 +12,8 @@ type Ctx = {
   modalOpen: boolean;
   openModal: () => void;
   closeModal: () => void;
+  /** Адрес по геопозиции; если браузер не дал её — открываем выбор адреса на карте (pick=true). */
+  locate: (pick?: boolean) => void;
 };
 
 const AddressCtx = createContext<Ctx | null>(null);
@@ -60,6 +62,29 @@ export function AddressProvider({ children }: { children: ReactNode }) {
     };
   }, [address, setAddress]);
 
+  const locate = useCallback(
+    (pick = true) => {
+      const fail = () => pick && setModalOpen(true);
+      if (!navigator.geolocation) return fail();
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          let label: string | null = null;
+          try {
+            label = ((await (await apiFetch(`/api/geocode?lat=${lat}&lng=${lng}`)).json()) as { label: string | null }).label;
+          } catch {
+            /* без подписи тоже можно — подпишем позже */
+          }
+          setAddress({ lat, lng, label: label ?? MY_PLACE });
+        },
+        fail,
+        { timeout: 10000, maximumAge: 60000 },
+      );
+    },
+    [setAddress],
+  );
+
   const value = useMemo<Ctx>(
     () => ({
       address,
@@ -68,8 +93,9 @@ export function AddressProvider({ children }: { children: ReactNode }) {
       modalOpen,
       openModal: () => setModalOpen(true),
       closeModal: () => setModalOpen(false),
+      locate,
     }),
-    [address, ready, setAddress, modalOpen],
+    [address, ready, setAddress, modalOpen, locate],
   );
   return <AddressCtx.Provider value={value}>{children}</AddressCtx.Provider>;
 }

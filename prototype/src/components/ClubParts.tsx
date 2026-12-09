@@ -108,7 +108,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
 type AsideClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; photo: string };
 
 export function ClubAside({ club }: { club: AsideClub }) {
-  const { address, ready, openModal } = useAddress();
+  const { address, ready, openModal, locate } = useAddress();
   const mobile = useMobile();
   const t = address ? travel(km(address, club)) : null;
   const [big, setBig] = useState(false);
@@ -162,7 +162,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
               <button type="button" className="icon-btn" aria-label="Закрыть" onClick={() => setBig(false)}>✕</button>
             </div>
             <div className="map-modal-map">
-              <MapView center={club} zoom={15} points={pt} home={address} fit={false} />
+              <MapView center={club} zoom={15} points={pt} home={address} onLocate={() => locate()} fit={false} />
             </div>
           </div>
         </div>,

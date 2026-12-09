@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
-import { MY_PLACE, useAddress } from "./AddressProvider";
+import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
 import { IChevron, IExpand } from "./icons";
@@ -17,25 +17,8 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 export function HomeHero({ points }: { points: MapPoint[] }) {
   const router = useRouter();
-  const { address, ready, setAddress } = useAddress();
+  const { address, ready, locate } = useAddress();
   const center = address ?? CITY;
-  // геопозиция → адрес «дома»: подписываем его через обратное геокодирование
-  const locate = () =>
-    navigator.geolocation?.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        let label: string | null = null;
-        try {
-          label = ((await (await apiFetch(`/api/geocode?lat=${lat}&lng=${lng}`)).json()) as { label: string | null }).label;
-        } catch {
-          /* без подписи тоже можно */
-        }
-        setAddress({ lat, lng, label: label ?? MY_PLACE });
-      },
-      () => {},
-      { timeout: 10000, maximumAge: 60000 },
-    );
   // при входе один раз за сессию спрашиваем геопозицию, если адрес ещё не выбран
   useEffect(() => {
     if (!ready || address) return;
@@ -45,7 +28,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
     } catch {
       /* приватный режим */
     }
-    locate();
+    locate(false); // молча: без геопозиции просто остаёмся без адреса
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 

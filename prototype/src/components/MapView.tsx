@@ -12,6 +12,8 @@ type Props = {
   zoom?: number;
   points: MapPoint[];
   home?: { lat: number; lng: number; label?: string } | null;
+  /** Кнопка со стрелкой без адреса: определить, где пользователь */
+  onLocate?: () => void;
   activeId?: string | null;
   /** подсветка точки при наведении на карточку в списке */
   hoverId?: string | null;
@@ -65,7 +67,7 @@ function spread(pts: MapPoint[]) {
   return out;
 }
 
-export default function MapView({ center, zoom = 11, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, popup, controls = true, interactive = true, scrollZoom = true }: Props) {
+export default function MapView({ center, zoom = 11, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, scrollZoom = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ mapgl: MapGL; map: GLMap; clusterer: Clusterer } | null>(null);
   const homeMarker = useRef<Destroyable | null>(null);
@@ -335,8 +337,14 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
             <button type="button" className="map-ctl-btn" onClick={() => zoomBy(1)} aria-label="Приблизить">+</button>
             <button type="button" className="map-ctl-btn" onClick={() => zoomBy(-1)} aria-label="Отдалить">−</button>
           </div>
-          {home && (
-            <button type="button" className="map-ctl-btn" onClick={toHome} aria-label="К моему адресу" title="К моему адресу">
+          {(home || onLocate) && (
+            <button
+              type="button"
+              className="map-ctl-btn"
+              onClick={home ? toHome : onLocate}
+              aria-label={home ? "К моему адресу" : "Определить моё местоположение"}
+              title={home ? "К моему адресу" : "Определить моё местоположение"}
+            >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21z" /></svg>
             </button>
           )}
