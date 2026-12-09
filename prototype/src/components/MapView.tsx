@@ -132,7 +132,7 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
       const el = document.createElement("div");
       el.className = "pin-home";
       el.title = h.label ?? "Мой адрес";
-      homeMarker.current = new s.mapgl.HtmlMarker(s.map, { coordinates: [h.lng, h.lat], html: el, zIndex: 15, anchor: [10, 10], interactive: false });
+      homeMarker.current = new s.mapgl.HtmlMarker(s.map, { coordinates: [h.lng, h.lat], html: el, zIndex: 15, anchor: [16, 16], interactive: false });
     }
   };
 

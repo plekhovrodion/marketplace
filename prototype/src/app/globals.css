@@ -170,7 +170,7 @@ ul, ol { list-style: none; }
 .pin-cluster .pin-photo { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-width: 2px; border-radius: 12px; }
 .pin-cluster .pin-back1 { transform: translate(6px, 6px); }
 .pin-cluster .pin-back2 { transform: translate(12px, 12px); }
-.pin-home { width: 20px; height: 20px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(54,47,115,.15); }
+.pin-home { box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: var(--coral); border: 4px solid #fff; box-shadow: 0 0 0 1px rgba(54,47,115,.15); }
 .map-pop { position: absolute; z-index: 20; left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% - 44px)); width: 300px; background: #fff; border-radius: 20px; padding: 12px; }
 .map-pop.below { transform: translate(-50%, 44px); }
 .map-pop-x { position: absolute; top: -12px; right: -12px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; box-shadow: inset 0 0 0 1px rgba(54,47,115,.15); color: var(--ink); }
