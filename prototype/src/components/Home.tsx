@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
-import { useAddress } from "./AddressProvider";
+import { MY_PLACE, useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
 import { IChevron, IExpand, ILocate } from "./icons";
@@ -36,7 +36,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
         } catch {
           /* без подписи тоже можно */
         }
-        setAddress({ lat, lng, label: label ?? "Моё местоположение" });
+        setAddress({ lat, lng, label: label ?? MY_PLACE });
         setLocating(false);
       },
       (e) => {

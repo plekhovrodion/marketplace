@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Address = { lat: number; lng: number; label: string };
@@ -15,6 +16,8 @@ type Ctx = {
 
 const AddressCtx = createContext<Ctx | null>(null);
 const STORAGE_KEY = "proto.address";
+/** подпись, пока адрес по координатам не найден */
+export const MY_PLACE = "Моё местоположение";
 
 export function AddressProvider({ children }: { children: ReactNode }) {
   const [address, setAddressState] = useState<Address | null>(null);
@@ -43,6 +46,19 @@ export function AddressProvider({ children }: { children: ReactNode }) {
       /* приватный режим — адрес живёт только до перезагрузки */
     }
   }, []);
+
+  // адрес из геопозиции, для которого не нашли подпись (например, 2ГИС не ответил), — пробуем подписать снова
+  useEffect(() => {
+    if (!address || address.label !== MY_PLACE) return;
+    let off = false;
+    apiFetch(`/api/geocode?lat=${address.lat}&lng=${address.lng}`)
+      .then((r) => r.json())
+      .then((j: { label: string | null }) => !off && j.label && setAddress({ ...address, label: j.label }))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [address, setAddress]);
 
   const value = useMemo<Ctx>(
     () => ({
