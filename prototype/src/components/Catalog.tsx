@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
+import { CITY, FMTS, FMT_NAME, filtersFromParams, filtersToParams, filtersToUrl, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
 import { plural, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
@@ -13,7 +13,7 @@ import { ClubCard } from "./ClubCard";
 import { Crumbs, Header } from "./Header";
 import { IDown, IFilter } from "./icons";
 import { SearchField } from "./Search";
-import { asset, clubHref } from "@/lib/base";
+import { asset, BASE, orgHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
@@ -161,14 +161,30 @@ function SortPop({ value, options, changed, onPick }: { value: Sort; options: So
   );
 }
 
-export function Catalog({ initial }: { initial: Filters }) {
+/** Первый экран посадочной страницы, собранный при сборке: H1, крошки, 24 кружка, пагинация, текст и FAQ. */
+export type CatalogSeo = {
+  h1: string;
+  items: ClubItem[];
+  total: number;
+  page: number;
+  crumbs: ReactNode;
+  pager: ReactNode;
+  below: ReactNode;
+};
+
+const definedOnly = (f: Filters) => Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as Filters;
+const pathOf = (url: string) => url.split("?")[0];
+
+export function Catalog({ initial, seo, searchMode = false }: { initial: Filters; seo?: CatalogSeo; searchMode?: boolean }) {
   const router = useRouter();
   const { address, ready, locate } = useAddress();
   const [f, setF] = useState<Filters>(initial);
   const [q, setQ] = useState(initial.q ?? "");
-  const [res, setRes] = useState<Result | null>(null);
+  const [res, setRes] = useState<Result | null>(seo ? { total: seo.total, items: seo.items } : null);
   const [points, setPoints] = useState<MapPoint[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!seo);
+  // фильтры из параметров адреса (?priceMax=…, ?query=…) читаем уже в браузере — страница собрана заранее без них
+  const [merged, setMerged] = useState(false);
   const [more, setMore] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
@@ -183,17 +199,38 @@ export function Catalog({ initial }: { initial: Filters }) {
     return p.toString();
   }, [f, address]);
 
-  // адресная строка повторяет фильтры — можно вернуться «Назад» и поделиться ссылкой
   useEffect(() => {
-    const s = filtersToParams(f).toString();
-    router.replace(s ? `/kruzhki?${s}` : "/kruzhki", { scroll: false });
-  }, [f, router]);
+    const extra = definedOnly(filtersFromParams(new URLSearchParams(location.search)));
+    if (Object.keys(extra).length) {
+      setF((x) => ({ ...x, ...extra }));
+      if (extra.q) setQ(extra.q);
+    }
+    setMerged(true);
+  }, []);
+
+  const initialUrl = filtersToUrl(initial);
+  // гость без адреса и без своих фильтров видит ровно собранную страницу — с пагинацией ссылками
+  const pristine = !address && filtersToUrl(f) === initialUrl;
+
+  // адресная строка повторяет фильтры: направление и возраст — путь, остальное — параметры, поиск — /?query=
+  useEffect(() => {
+    if (!merged) return;
+    const url = filtersToUrl(f);
+    if (pristine || filtersToUrl(f) === initialUrl) {
+      if (location.search && !searchMode) history.replaceState(history.state, "", location.pathname);
+      return;
+    }
+    if (searchMode && !f.q) return router.push(url);
+    if (!f.q && pathOf(url) !== pathOf(initialUrl)) return router.push(url); // другое направление — своя страница
+    history.replaceState(history.state, "", `${BASE}${url}`);
+  }, [f, merged, pristine, initialUrl, searchMode, router]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !merged) return;
     const my = ++seq.current;
     setLoading(true);
-    apiFetch(`/api/clubs?${query}`)
+    const offset = pristine && seo ? (seo.page - 1) * 24 : 0;
+    apiFetch(`/api/clubs?${query}${offset ? `&offset=${offset}` : ""}`)
       .then((r) => r.json())
       .then((j: Result) => {
         if (my !== seq.current) return;
@@ -203,7 +240,8 @@ export function Catalog({ initial }: { initial: Filters }) {
         listRef.current?.scrollTo({ top: 0 });
       })
       .finally(() => my === seq.current && setLoading(false));
-  }, [query, ready]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, ready, merged]);
 
   // поиск по мере ввода
   useEffect(() => {
@@ -238,10 +276,12 @@ export function Catalog({ initial }: { initial: Filters }) {
       .then((j: { item: ClubItem | null }) => setPopupItem(j.item));
   }, [active, activeItem, query]);
 
-  const crumbs = [{ href: "/", label: "Главная" }, { href: undefined, label: `Кружки ${CITY.prep}` }];
+  const crumbs = [{ href: "/", label: "Маркетплейс" }, { href: undefined, label: `Кружки ${CITY.prep}` }];
+  const h1 = f.q ? `Кружки по запросу «${f.q}»` : (seo?.h1 ?? `Кружки и секции для детей ${CITY.prep}`);
   const sort = f.sort ?? (address ? "near" : "rating");
-  const dirty = !!f.q || !!f.sort || activeCount(f) > 0;
-  const resetAll = () => (setQ(""), setF({}));
+  const dirty = filtersToUrl(f) !== initialUrl;
+  // «Сбросить всё» возвращает к самой странице: на странице направления направление остаётся
+  const resetAll = () => (setQ(""), setF(searchMode ? {} : initial));
 
   return (
     <>
@@ -250,7 +290,8 @@ export function Catalog({ initial }: { initial: Filters }) {
       </div>
       <div className={`catalog v-${view}`}>
         <div className="panel" ref={listRef}>
-          <Crumbs items={crumbs} />
+          {seo && !f.q ? seo.crumbs : <Crumbs items={crumbs} />}
+          <h1 className="cat-h1">{h1}</h1>
           <div className="cat-top">
           <div className="cat-bar">
           <Link href="/" className="m-back" aria-label="На главную">
@@ -338,13 +379,17 @@ export function Catalog({ initial }: { initial: Filters }) {
           )}
 
           <div className="cards2" style={{ opacity: loading ? 0.5 : 1, transition: "opacity .15s" }}>
-            {res?.items.map((c) => <ClubCard key={c.id} c={c} hl={c.id === active} />)}
+            {res?.items.map((c, i) => <ClubCard key={c.id} c={c} hl={c.id === active} eager={i < 4} />)}
           </div>
-          {res && res.items.length < res.total && (
-            <button type="button" className="btn btn-lav btn-block cat-more" onClick={loadMore} disabled={more}>
-              {more ? "Загружаем…" : "Показать ещё"}
-            </button>
-          )}
+          {seo && pristine
+            ? seo.pager
+            : res &&
+              res.items.length < res.total && (
+                <button type="button" className="btn btn-lav btn-block cat-more" onClick={loadMore} disabled={more}>
+                  {more ? "Загружаем…" : "Показать ещё"}
+                </button>
+              )}
+          {seo && !f.q && seo.below}
         </div>
 
         <div className="map-wrap">
@@ -358,12 +403,12 @@ export function Catalog({ initial }: { initial: Filters }) {
             onSelect={setActive}
             onMapClick={() => setActive(null)}
             fit
-            fitPoints={address && res ? res.items.slice(0, 8).map((c) => [c.id, c.lat, c.lng, c.photos[0] ?? ""] as MapPoint) : undefined}
+            fitPoints={address && res ? res.items.slice(0, 8).map((c): MapPoint => [c.id, c.lat, c.lng, c.photos[0] ?? "", c.slug]) : undefined}
             popup={
               popupItem && !mobile ? (
                 <>
                   <ClubCard c={popupItem} />
-                  <Link href={clubHref(popupItem.id)} className="btn btn-primary btn-block map-pop-more">
+                  <Link href={orgHref(popupItem.slug)} className="btn btn-primary btn-block map-pop-more">
                     Подробнее
                   </Link>
                 </>

@@ -80,7 +80,16 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
         {shown.map((p, i) => (
           <button key={p} type="button" onClick={() => setOpen(i)} aria-label={`Фото ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(p)} alt={i === 0 ? name : ""} />
+            {/* главное фото — сразу и с приоритетом (это LCP), остальные — лениво */}
+            <img
+              src={photoUrl(p)}
+              alt={`${name}, фото ${i + 1}`}
+              width={480}
+              height={360}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : undefined}
+              decoding="async"
+            />
             {i === shown.length - 1 && photos.length > shown.length && <span className="more">+{photos.length - shown.length}</span>}
           </button>
         ))}
@@ -91,7 +100,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
             <IChevron dir="left" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photoUrl(photos[open])} alt="" onClick={(e) => e.stopPropagation()} />
+          <img src={photoUrl(photos[open])} alt={`${name}, фото ${open + 1}`} onClick={(e) => e.stopPropagation()} />
           <button type="button" aria-label="Вперёд" onClick={(e) => (e.stopPropagation(), setOpen((open + 1) % photos.length))}>
             <IChevron />
           </button>
@@ -105,7 +114,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   );
 }
 
-type AsideClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; photo: string };
+type AsideClub = { id: string; slug: string; name: string; address: string; lat: number; lng: number; trial: boolean; photo: string };
 
 export function ClubAside({ club }: { club: AsideClub }) {
   const { address, ready, openModal, locate } = useAddress();
@@ -118,7 +127,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [big]);
-  const pt: MapPoint[] = [[club.id, club.lat, club.lng, club.photo]];
+  const pt: MapPoint[] = [[club.id, club.lat, club.lng, club.photo, club.slug]];
   return (
     <aside className="aside">
       <div className="where" id="where">

@@ -23,7 +23,7 @@ export function DonePage() {
         <Header />
       </div>
       <main className="wrap">
-        <Done club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }} minutes={d.lessonMinutes} />
+        <Done club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }} minutes={d.lessonMinutes} />
       </main>
     </>
   );

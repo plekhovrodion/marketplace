@@ -1,26 +1,17 @@
-"use client";
-
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+// Страница кружка собирается при сборке: всё содержимое — в HTML, без JS.
 import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
-import { Crumbs, Header } from "@/components/Header";
+import { Header } from "@/components/Header";
 import { ICheck, IGlobe, ITg, IVk, IWa } from "@/components/icons";
-import { useData } from "@/lib/api";
-import { CITY, photoUrl } from "@/lib/catalog";
+import { Breadcrumbs, Faq, Footer, JsonLd, LinkGroups } from "@/components/Seo";
+import { photoUrl, type Club } from "@/lib/catalog";
+import { orgHref } from "@/lib/base";
+import { photosOf, similar, toItem } from "@/lib/data";
 import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
-import { useTitle } from "@/lib/useTitle";
-import { NotFound, PageLoading } from "./PageStates";
+import { catCrumb, cityCrumb, clubFaq, clubLd, clubLinks, crumbs, isDupName, updatedText } from "@/lib/seo";
 
-export function ClubPage() {
-  const id = useSearchParams().get("id") ?? "";
-  const data = useData();
-  const c = data?.getClub(id) ?? null;
-  useTitle(c?.name);
-  if (!data) return <PageLoading />;
-  if (!c) return <NotFound />;
-  const { photosOf, similar, toItem } = data;
+export function ClubPage({ c }: { c: Club }) {
   const d = details(c);
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));
@@ -34,8 +25,13 @@ export function ClubPage() {
       <main className="wrap">
         <div className="club">
           <div className="club-main">
-            <Crumbs items={[{ href: "/", label: "Главная" }, { href: "/kruzhki", label: `Кружки ${CITY.prep}` }, { label: c.name }]} />
-            <h1 className="display club-title">{c.name}</h1>
+            <Breadcrumbs items={crumbs(cityCrumb(), catCrumb(c.cats[0]), { label: c.name })} self={orgHref(c.slug)} />
+            <JsonLd data={clubLd(c)} />
+            <h1 className="display club-title">
+              {c.name}
+              {/* у сетей одно название — адрес делает заголовок уникальным */}
+              {isDupName(c) && <span className="club-title-sub">{c.address}</span>}
+            </h1>
             <div className="club-sub">
               <span className="badge badge-inline tip" tabIndex={0}>
                 {c.rating.toFixed(1)}
@@ -56,15 +52,15 @@ export function ClubPage() {
               <Gallery photos={photos} name={c.name} />
               <div className="facts" style={{ borderBottom: 0, paddingBottom: 0 }}>
                 <div>
-                  <h3>Адрес</h3>
+                  <p className="fact-label">Адрес</p>
                   <p>{c.address}, Москва</p>
                 </div>
                 <div>
-                  <h3>Время работы</h3>
+                  <p className="fact-label">Время работы</p>
                   <p>{hoursText(d.week)}</p>
                 </div>
                 <div>
-                  <h3>Возраст и пол</h3>
+                  <p className="fact-label">Возраст и пол</p>
                   <p>
                     {ageText(c.ageMin, c.ageMax)}
                     <span className="dot">•</span>
@@ -72,7 +68,7 @@ export function ClubPage() {
                   </p>
                 </div>
                 <div>
-                  <h3>Стоимость и формат</h3>
+                  <p className="fact-label">Стоимость и формат</p>
                   <p>
                     от {rub(c.price)} за занятие<span className="dot">•</span>
                     {d.format}
@@ -84,7 +80,7 @@ export function ClubPage() {
                   </p>
                 </div>
                 <div>
-                  <h3>Контакты</h3>
+                  <p className="fact-label">Контакты</p>
                   <div className="socials">
                     {c.vk && <a href={c.vk} target="_blank" rel="noreferrer" aria-label="ВКонтакте"><IVk /></a>}
                     {waLink && <a href={waLink} target="_blank" rel="noreferrer" aria-label="WhatsApp"><IWa /></a>}
@@ -94,7 +90,7 @@ export function ClubPage() {
                   </div>
                 </div>
                 <div>
-                  <h3>Направления</h3>
+                  <p className="fact-label">Направления</p>
                   <div>
                     {tags(c).map((t) => (
                       <span key={t} className="tag">{t}</span>
@@ -111,7 +107,7 @@ export function ClubPage() {
                   <div key={s.title} className="service">
                     <div className="service-photo">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {photos.length > 0 && <img src={photoUrl(photos[(s.photo + 1) % photos.length])} alt="" loading="lazy" />}
+                      {photos.length > 0 && <img src={photoUrl(photos[(s.photo + 1) % photos.length])} alt={`${s.title} в «${c.name}»`} width={480} height={360} loading="lazy" decoding="async" />}
                     </div>
                     <b>{s.title}</b>
                     <p className="t14 muted">{s.subtitle}</p>
@@ -150,10 +146,15 @@ export function ClubPage() {
               {d.program.map((p) => (
                 <p key={p}>{p}</p>
               ))}
+              <p className="t14 muted">Расписание и цены обновлены {updatedText()}</p>
             </section>
+
+            <div className="block">
+              <Faq items={clubFaq(c)} />
+            </div>
           </div>
 
-          <ClubAside club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, photo: photos[0] ?? "" }} />
+          <ClubAside club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, photo: photos[0] ?? "" }} />
         </div>
 
         {sim.length > 0 && (
@@ -168,8 +169,11 @@ export function ClubPage() {
             </div>
           </section>
         )}
+        <section className="section">
+          <LinkGroups groups={clubLinks(c)} />
+        </section>
       </main>
-      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
+      <Footer />
     </>
   );
 }

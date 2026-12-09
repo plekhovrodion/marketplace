@@ -4,8 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Booking } from "@/components/Booking";
 import { Crumbs, Header } from "@/components/Header";
 import { useData } from "@/lib/api";
-import { clubHref } from "@/lib/base";
-import { CITY } from "@/lib/catalog";
+import { catalogHref, orgHref } from "@/lib/base";
 import { details } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
@@ -27,9 +26,9 @@ export function BookingPage() {
         <Header />
       </div>
       <main className="wrap">
-        <Crumbs items={[{ href: "/", label: "Главная" }, { href: "/kruzhki", label: `Кружки ${CITY.prep}` }, { href: clubHref(c.id), label: c.name }, { label: tab === "lead" ? "Вопрос клубу" : "Запись на пробное занятие" }]} />
+        <Crumbs items={[{ href: "/", label: "Маркетплейс" }, { href: catalogHref(), label: "Москва" }, { href: orgHref(c.slug), label: c.name }, { label: tab === "lead" ? "Вопрос клубу" : "Запись на пробное занятие" }]} />
         <Booking
-          club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }}
+          club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }}
           week={d.week}
           initialTab={tab === "lead" ? "lead" : "trial"}
         />

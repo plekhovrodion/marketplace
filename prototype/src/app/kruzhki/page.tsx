@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CatalogFromUrl } from "@/components/CatalogFromUrl";
+import { Redirect } from "@/components/Redirect";
 
-export const metadata: Metadata = { title: "Кружки и секции в Москве на карте" };
+// старый адрес — переадресация на новый, сам он не индексируется
+export const metadata: Metadata = { title: "Переход на новый адрес", robots: { index: false, follow: true } };
 
-export default function CatalogPage() {
-  return (
-    <Suspense>
-      <CatalogFromUrl />
-    </Suspense>
-  );
+export default function Page() {
+  return <Redirect to="catalog" />;
 }
