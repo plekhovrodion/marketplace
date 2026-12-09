@@ -46,10 +46,13 @@ describe("каталог", () => {
   });
 
   it("формат: онлайн и индивидуально", () => {
-    for (const c of all({ fmt: "online" })) expect(getClub(c.id)!.online).toBe(true);
-    const ind = all({ fmt: "individual" });
+    for (const c of all({ fmt: ["online"] })) expect(getClub(c.id)!.online).toBe(true);
+    const ind = all({ fmt: ["individual"] });
     expect(ind.length).toBeGreaterThan(0);
     for (const c of ind.slice(0, 50)) expect(details(getClub(c.id)!).format).toMatch(/индивидуально/);
+    const both = all({ fmt: ["individual", "online"] });
+    expect(both.length).toBeGreaterThan(0);
+    for (const c of both.slice(0, 50)) expect(getClub(c.id)!.online && /индивидуально/.test(details(getClub(c.id)!).format)).toBe(true);
   });
 
   it("поиск по словам и началу слова", () => {

@@ -41,6 +41,14 @@ export type MapPoint = [string, number, number, string];
 export const FMTS = ["group", "individual", "offline", "online"] as const;
 export type Fmt = (typeof FMTS)[number];
 export const FMT_NAME: Record<Fmt, string> = { group: "В группах", individual: "Индивидуально", offline: "Очно", online: "Онлайн" };
+/** Формат — два независимых выбора: «в группах / индивидуально» и «очно / онлайн». */
+export const FMT_PAIRS: [Fmt, Fmt][] = [["group", "individual"], ["offline", "online"]];
+/** Выбрать или снять формат: из каждой пары остаётся не больше одного. */
+export function toggleFmt(cur: Fmt[] | undefined, k: Fmt): Fmt[] | undefined {
+  const pair = FMT_PAIRS.find((p) => p.includes(k))!;
+  const next = cur?.includes(k) ? cur.filter((x) => x !== k) : [...(cur ?? []).filter((x) => !pair.includes(x)), k];
+  return next.length ? FMTS.filter((x) => next.includes(x)) : undefined;
+}
 
 export type Filters = {
   q?: string;
@@ -51,7 +59,7 @@ export type Filters = {
   priceMax?: number;
   trial?: boolean;
   rating?: number;
-  fmt?: Fmt;
+  fmt?: Fmt[];
   /** не дальше N минут пешком от адреса */
   walk?: number;
   sort?: "near" | "rating" | "price" | "expensive";
@@ -111,7 +119,7 @@ export function filtersFromParams(p: URLSearchParams): Filters {
     priceMax: num("priceMax"),
     trial: p.get("trial") === "1" || undefined,
     rating: num("rating"),
-    fmt: (FMTS as readonly string[]).includes(fmt ?? "") ? (fmt as Fmt) : undefined,
+    fmt: (fmt ?? "").split(",").reduce<Fmt[] | undefined>((acc, x) => ((FMTS as readonly string[]).includes(x) && !acc?.includes(x as Fmt) ? toggleFmt(acc, x as Fmt) : acc), undefined),
     walk: num("walk"),
     sort: sort === "near" || sort === "rating" || sort === "price" || sort === "expensive" ? sort : undefined,
     lat: num("lat"),
@@ -128,7 +136,7 @@ export function filtersToParams(f: Filters, withPoint = false): URLSearchParams 
   if (f.priceMax != null) p.set("priceMax", String(f.priceMax));
   if (f.trial) p.set("trial", "1");
   if (f.rating != null) p.set("rating", String(f.rating));
-  if (f.fmt) p.set("fmt", f.fmt);
+  if (f.fmt?.length) p.set("fmt", f.fmt.join(","));
   if (f.walk != null) p.set("walk", String(f.walk));
   if (f.sort) p.set("sort", f.sort);
   if (withPoint && f.lat != null && f.lng != null) {

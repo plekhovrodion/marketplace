@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { filtersFromParams, filtersToParams, km, travel, type Filters } from "@/lib/catalog";
+import { filtersFromParams, filtersToParams, km, toggleFmt, travel, type Filters } from "@/lib/catalog";
 
 describe("фильтры ↔ адресная строка", () => {
   it("туда и обратно без потерь", () => {
-    const f: Filters = { q: "робот", cat: "robototekhnika", ageFrom: 7, ageTo: 7, priceMax: 1500, trial: true, rating: 4.8, fmt: "individual", walk: 20, sort: "price" };
+    const f: Filters = { q: "робот", cat: "robototekhnika", ageFrom: 7, ageTo: 7, priceMax: 1500, trial: true, rating: 4.8, fmt: ["individual", "online"], walk: 20, sort: "price" };
     expect(filtersFromParams(filtersToParams(f))).toEqual({ ...f, lat: undefined, lng: undefined });
+  });
+
+  it("формат: по одному из пары «группа/индивидуально» и «очно/онлайн»", () => {
+    expect(filtersFromParams(new URLSearchParams("fmt=online,individual")).fmt).toEqual(["individual", "online"]);
+    expect(filtersFromParams(new URLSearchParams("fmt=group,individual")).fmt).toEqual(["individual"]);
+    expect(toggleFmt(["individual", "online"], "offline")).toEqual(["individual", "offline"]);
+    expect(toggleFmt(["online"], "online")).toBeUndefined();
   });
 
   it("мусор в параметрах отбрасывается", () => {

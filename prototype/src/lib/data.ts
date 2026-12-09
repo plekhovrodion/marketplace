@@ -41,8 +41,8 @@ function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng:
   if (f.priceMax != null && c.price > f.priceMax) return false;
   if (f.trial && !c.trial) return false;
   if (f.rating != null && c.rating < f.rating) return false;
-  if (f.fmt === "online" && !c.online) return false;
-  if (f.fmt === "individual" && !individual(c)) return false;
+  if (f.fmt?.includes("online") && !c.online) return false;
+  if (f.fmt?.includes("individual") && !individual(c)) return false;
   if (f.walk != null && from && travel(km(from, c)).walk > f.walk) return false;
   if (words.length) {
     const h = HAY.get(c.id)!;

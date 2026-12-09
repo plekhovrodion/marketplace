@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { CITY, FMTS, FMT_NAME, filtersToParams, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
+import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
 import { plural, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
@@ -121,7 +121,7 @@ const ageLabel = (f: Filters) =>
 
 /** сколько фильтров включено — число на чипе «Фильтры» (сортировка — отдельная кнопка) */
 const activeCount = (f: Filters) =>
-  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt, f.rating].filter((x) => x != null).length;
+  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating].filter((x) => x != null).length;
 
 const SORT_NAME = { near: "Ближе к дому", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
 type Sort = keyof typeof SORT_NAME;
@@ -460,7 +460,7 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
           <p>Формат занятий</p>
           <div className="chips">
             {FMTS.map((k) => (
-              <button key={k} type="button" className={`chip${v.fmt === k ? " chip-on" : ""}`} onClick={() => toggle("fmt", k)}>
+              <button key={k} type="button" className={`chip${v.fmt?.includes(k) ? " chip-on" : ""}`} onClick={() => set({ fmt: toggleFmt(v.fmt, k) })}>
                 {FMT_NAME[k]}
               </button>
             ))}
