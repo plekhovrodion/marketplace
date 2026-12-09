@@ -75,8 +75,8 @@ ul, ol { list-style: none; }
 
 /* главная */
 .hero { position: relative; background: var(--purple); color: #fff; overflow: hidden; padding-bottom: 128px; }
-.hero-bg { position: absolute; left: 50%; top: 222px; width: 3896px; height: 894px; background: url(/ill/hero-bg-wide.svg) 0 0 / 100% 100% no-repeat; transform: translateX(calc(-50% + 216px)) scaleX(-1); pointer-events: none; }
-.hero-wave { position: absolute; left: 50%; bottom: -2px; width: max(1630px, 100%); height: 87px; background: url(/ill/hero-wave-wide.svg) 0 0 / 100% 100% no-repeat; transform: translateX(calc(-50% - 36px)); pointer-events: none; }
+.hero-bg { position: absolute; left: 50%; top: 222px; width: 3896px; height: 894px; background: url(../../public/ill/hero-bg-wide.svg) 0 0 / 100% 100% no-repeat; transform: translateX(calc(-50% + 216px)) scaleX(-1); pointer-events: none; }
+.hero-wave { position: absolute; left: 50%; bottom: -2px; width: max(1630px, 100%); height: 87px; background: url(../../public/ill/hero-wave-wide.svg) 0 0 / 100% 100% no-repeat; transform: translateX(calc(-50% - 36px)); pointer-events: none; }
 .hero-in { position: relative; }
 .hero h1 { text-align: center; font-size: 80px; line-height: 72px; letter-spacing: 0; margin: 32px 0 24px; }
 .hero-search { width: 600px; margin: 0 auto 40px; }

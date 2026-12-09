@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { photoUrl, type ClubItem } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
+import { clubHref } from "@/lib/base";
 
 /** Карточка кружка: фото-карусель, оценка Учи.ру, адрес, возраст, цена. */
 export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHover?: (id: string | null) => void }) {
@@ -17,7 +18,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
   };
   return (
     <Link
-      href={`/kruzhok/${c.id}`}
+      href={clubHref(c.id)}
       className={`card${hl ? " hl" : ""}`}
       onMouseEnter={() => {
         // подгружаем остальные фото заранее, чтобы они менялись без задержки

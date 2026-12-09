@@ -10,6 +10,8 @@ import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
 import { IChevron, IExpand, ILocate } from "./icons";
 import { SearchField } from "./Search";
+import { clubHref } from "@/lib/base";
+import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
 
@@ -30,7 +32,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
         const lng = pos.coords.longitude;
         let label: string | null = null;
         try {
-          label = ((await (await fetch(`/api/geocode?lat=${lat}&lng=${lng}`)).json()) as { label: string | null }).label;
+          label = ((await (await apiFetch(`/api/geocode?lat=${lat}&lng=${lng}`)).json()) as { label: string | null }).label;
         } catch {
           /* без подписи тоже можно */
         }
@@ -65,7 +67,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
   useEffect(() => {
     setNear(null);
     if (!address) return;
-    fetch(`/api/points?lat=${address.lat}&lng=${address.lng}`)
+    apiFetch(`/api/points?lat=${address.lat}&lng=${address.lng}`)
       .then((r) => r.json())
       .then((j: { points: MapPoint[] }) => setNear(j.points))
       .catch(() => {});
@@ -87,7 +89,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
             fit={false}
             controls={false}
             scrollZoom={false}
-            onSelect={(id) => router.push(`/kruzhok/${id}`)}
+            onSelect={(id) => router.push(clubHref(id))}
             onMapClick={() => router.push("/kruzhki")}
           />
           <Link href="/kruzhki" className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
@@ -121,7 +123,7 @@ export function TopRated() {
     if (!ready) return;
     const my = ++seq.current;
     const q = address ? `?lat=${address.lat}&lng=${address.lng}` : "";
-    fetch(`/api/top${q}`)
+    apiFetch(`/api/top${q}`)
       .then((r) => r.json())
       .then((j: { items: ClubItem[] }) => my === seq.current && setItems(j.items))
       .catch(() => {});

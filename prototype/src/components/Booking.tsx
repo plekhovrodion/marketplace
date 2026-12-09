@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, formatPhone, phoneDigits, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { IChevron } from "./icons";
+import { doneHref } from "@/lib/base";
 
 export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
 export type Booking = {
@@ -88,7 +89,7 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
       /* приватный режим */
     }
     await new Promise((r) => setTimeout(r, 600)); // «отправка»
-    router.push(`/kruzhok/${club.id}/zapis/gotovo`);
+    router.push(doneHref(club.id));
   };
 
   const contacts = (n: number) => (

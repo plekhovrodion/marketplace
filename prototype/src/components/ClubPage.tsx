@@ -1,25 +1,26 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Crumbs, Header } from "@/components/Header";
 import { ICheck, IGlobe, ITg, IVk, IWa } from "@/components/icons";
+import { useData } from "@/lib/api";
 import { CITY, photoUrl } from "@/lib/catalog";
-import { getClub, photosOf, similar, toItem } from "@/lib/data";
 import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
+import { useTitle } from "@/lib/useTitle";
+import { NotFound, PageLoading } from "./PageStates";
 
-type Props = { params: Promise<{ id: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getClub((await params).id);
-  return { title: c ? c.name : "Кружок не найден" };
-}
-
-export default async function ClubPage({ params }: Props) {
-  const c = getClub((await params).id);
-  if (!c) notFound();
+export function ClubPage() {
+  const id = useSearchParams().get("id") ?? "";
+  const data = useData();
+  const c = data?.getClub(id) ?? null;
+  useTitle(c?.name);
+  if (!data) return <PageLoading />;
+  if (!c) return <NotFound />;
+  const { photosOf, similar, toItem } = data;
   const d = details(c);
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));

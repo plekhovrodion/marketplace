@@ -10,6 +10,7 @@ import { ripple } from "@/lib/ripple";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ICar, IChevron, IExpand, IWalk } from "./icons";
+import { asset, bookHref } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
 
@@ -67,7 +68,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
     return (
       <div className="gallery-empty">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ill/binoculars.svg" alt="" width={96} height={72} />
+        <img src={asset("/ill/binoculars.svg")} alt="" width={96} height={72} />
         <b>Фотографий пока нет</b>
         <span>Кружок ещё не добавил фото — посмотрите описание и услуги ниже</span>
       </div>
@@ -147,7 +148,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
           )}
         </div>
       </div>
-      <Link href={`/kruzhok/${club.id}/zapis`} className="btn btn-primary btn-xl btn-block btn-ripple" onPointerDown={ripple}>
+      <Link href={bookHref(club.id)} className="btn btn-primary btn-xl btn-block btn-ripple" onPointerDown={ripple}>
         Оставить заявку
       </Link>
       {big && createPortal(

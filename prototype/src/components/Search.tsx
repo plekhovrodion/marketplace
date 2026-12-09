@@ -9,6 +9,8 @@ import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { CatIcon } from "./CatIcon";
 import { ISearch } from "./icons";
+import { asset, clubHref } from "@/lib/base";
+import { apiFetch } from "@/lib/api";
 
 type Cat = { slug: string; name: string; count: number };
 type Club = { id: string; name: string; address: string; photo: string };
@@ -53,13 +55,13 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
     const my = ++seq.current;
     const s = q.trim();
     const t = setTimeout(async () => {
-      const j = (await fetch(`/api/search?q=${encodeURIComponent(s)}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
+      const j = (await apiFetch(`/api/search?q=${encodeURIComponent(s)}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
       if (my !== seq.current) return;
       setCats(j.cats);
       setClubs(j.clubs);
       setHi(-1);
       if (s.length >= 3) {
-        const a = (await fetch(`/api/suggest?q=${encodeURIComponent(s)}`).then((r) => r.json()).catch(() => ({ items: [] }))) as { items: Place[] };
+        const a = (await apiFetch(`/api/suggest?q=${encodeURIComponent(s)}`).then((r) => r.json()).catch(() => ({ items: [] }))) as { items: Place[] };
         if (my === seq.current) setPlace(a.items[0] ?? null);
       } else setPlace(null);
     }, 150);
@@ -120,7 +122,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   for (const c of clubs)
     rows.push({
       key: c.id,
-      act: () => (close(), router.push(`/kruzhok/${c.id}`)),
+      act: () => (close(), router.push(clubHref(c.id))),
       node: <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="sf-ic sf-photo">{c.photo && <img src={photoUrl(c.photo)} alt="" />}</span>
@@ -143,7 +145,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
         {open && mobile && (
           <button type="button" className="sf-back" aria-label="Назад" onClick={close}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/back.svg" alt="" width={24} height={24} />
+            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
           </button>
         )}
         <label className="sf-box">

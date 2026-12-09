@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { simplifyMap } from "@/lib/mapStyle";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
+import { asset } from "@/lib/base";
+import { apiFetch } from "@/lib/api";
 
 type Suggestion = { id: string; title: string; subtitle: string; lat: number; lng: number };
 type City = { slug: string; name: string; lat: number; lng: number };
@@ -100,7 +102,7 @@ export function AddressModal() {
     const my = ++geoSeq.current;
     const t = setTimeout(async () => {
       try {
-        const r = await fetch(`/api/geocode?lat=${point.lat}&lng=${point.lng}`);
+        const r = await apiFetch(`/api/geocode?lat=${point.lat}&lng=${point.lng}`);
         const j = (await r.json()) as { label: string | null };
         if (my === geoSeq.current) setLabel(j.label);
       } catch {
@@ -126,7 +128,7 @@ export function AddressModal() {
     const my = ++seq.current;
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/suggest?q=${encodeURIComponent(q)}&lat=${near.lat}&lng=${near.lng}`);
+        const res = await apiFetch(`/api/suggest?q=${encodeURIComponent(q)}&lat=${near.lat}&lng=${near.lng}`);
         const json = (await res.json()) as { items: Suggestion[] };
         if (my === seq.current) setItems(json.items);
       } catch {
@@ -224,7 +226,7 @@ export function AddressModal() {
 
   const searchIcon = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/icons/search.svg" alt="" width={22} height={22} />
+    <img src={asset("/icons/search.svg")} alt="" width={22} height={22} />
   );
   // что не так с адресом — подсказка вместо серой кнопки без объяснения
   const problem = !covered ? "Пока мы знаем кружки только в Москве" : null;
@@ -247,7 +249,7 @@ export function AddressModal() {
         >
           <button type="button" className="addr-back" aria-label="Назад к карте" onClick={() => setOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/back.svg" alt="" width={24} height={24} />
+            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
           </button>
           <div className="addr-input">
             {searchIcon}
@@ -290,7 +292,7 @@ export function AddressModal() {
 
           <button type="button" className="addr-close" aria-label="Закрыть" onClick={closeModal}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/back.svg" alt="" width={24} height={24} />
+            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
           </button>
 
           <div className="map-ctl addr-ctl">

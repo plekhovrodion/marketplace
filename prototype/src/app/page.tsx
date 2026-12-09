@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HomeHero, TopRated } from "@/components/Home";
+import { asset } from "@/lib/base";
 import { CATEGORIES } from "@/lib/catalog";
 import { countByCat, previewPoints } from "@/lib/data";
 import { plural } from "@/lib/format";
@@ -55,7 +56,7 @@ export default function HomePage() {
                     {n.toLocaleString("ru-RU")} {plural(n, "кружок", "кружка", "кружков")}
                   </small>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/ill/${c.ill}.png`} alt="" />
+                  <img src={asset(`/ill/${c.ill}.png`)} alt="" />
                 </Link>
               );
             })}

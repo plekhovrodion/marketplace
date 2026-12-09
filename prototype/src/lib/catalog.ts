@@ -1,3 +1,4 @@
+import { asset } from "./base";
 // Общие типы и справочники — используются и на сервере, и в браузере.
 
 export type Club = {
@@ -88,7 +89,7 @@ export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)
 
 export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
 
-export const photoUrl = (file: string) => `/photos/${file}`;
+export const photoUrl = (file: string) => asset(`/photos/${file}`);
 
 /** Фильтры ↔ строка запроса */
 export function filtersFromParams(p: URLSearchParams): Filters {

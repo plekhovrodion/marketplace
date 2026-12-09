@@ -13,6 +13,8 @@ import { ClubCard } from "./ClubCard";
 import { Crumbs, Header } from "./Header";
 import { IDown, IFilter } from "./icons";
 import { SearchField } from "./Search";
+import { asset, clubHref } from "@/lib/base";
+import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
 
@@ -190,7 +192,7 @@ export function Catalog({ initial }: { initial: Filters }) {
     if (!ready) return;
     const my = ++seq.current;
     setLoading(true);
-    fetch(`/api/clubs?${query}`)
+    apiFetch(`/api/clubs?${query}`)
       .then((r) => r.json())
       .then((j: Result) => {
         if (my !== seq.current) return;
@@ -212,7 +214,7 @@ export function Catalog({ initial }: { initial: Filters }) {
     if (!res || more) return;
     setMore(true);
     try {
-      const r = await fetch(`/api/clubs?${query}&offset=${res.items.length}&points=0`);
+      const r = await apiFetch(`/api/clubs?${query}&offset=${res.items.length}&points=0`);
       const j = (await r.json()) as Result;
       setRes((x) => (x ? { ...x, items: [...x.items, ...j.items] } : j));
     } finally {
@@ -230,7 +232,7 @@ export function Catalog({ initial }: { initial: Filters }) {
     if (activeItem) return setPopupItem(activeItem);
     const p = new URLSearchParams(query);
     p.set("id", active);
-    fetch(`/api/club?${p}`)
+    apiFetch(`/api/club?${p}`)
       .then((r) => r.json())
       .then((j: { item: ClubItem | null }) => setPopupItem(j.item));
   }, [active, activeItem, query]);
@@ -252,7 +254,7 @@ export function Catalog({ initial }: { initial: Filters }) {
           <div className="cat-bar">
           <Link href="/" className="m-back" aria-label="На главную">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/back.svg" alt="" width={24} height={24} />
+            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
           </Link>
           <SearchField
             className="cat-search"
@@ -325,7 +327,7 @@ export function Catalog({ initial }: { initial: Filters }) {
           {res && res.total === 0 && (
             <div className="empty">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/ill/binoculars.svg" alt="" width={128} height={96} />
+              <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
               <b>Нет подходящих вариантов</b>
               Попробуйте изменить запрос или убрать часть фильтров
               <button type="button" className="btn btn-lav" onClick={resetAll}>
@@ -359,7 +361,7 @@ export function Catalog({ initial }: { initial: Filters }) {
               popupItem && !mobile ? (
                 <>
                   <ClubCard c={popupItem} />
-                  <Link href={`/kruzhok/${popupItem.id}`} className="btn btn-primary btn-block map-pop-more">
+                  <Link href={clubHref(popupItem.id)} className="btn btn-primary btn-block map-pop-more">
                     Подробнее
                   </Link>
                 </>
@@ -393,7 +395,7 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
   const set = (patch: Partial<Filters>) => setV((x) => ({ ...x, ...patch }));
   useEffect(() => {
     const t = setTimeout(() => {
-      fetch(`/api/clubs?${filtersToParams({ ...v, lat: addr?.lat, lng: addr?.lng }, true)}&points=0`)
+      apiFetch(`/api/clubs?${filtersToParams({ ...v, lat: addr?.lat, lng: addr?.lng }, true)}&points=0`)
         .then((r) => r.json())
         .then((j: Result) => setCount(j.total));
     }, 200);

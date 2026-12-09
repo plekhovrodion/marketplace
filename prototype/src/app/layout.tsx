@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AddressModal } from "@/components/AddressModal";
 import { AddressProvider } from "@/components/AddressProvider";
 import "./globals.css";
+import { asset } from "@/lib/base";
 
 const body = localFont({
   src: [
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AddressModal />
           <div className="small-screen" role="alert">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ill/binoculars.svg" alt="" width={128} height={96} />
+            <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
             <b>Сделайте окно пошире</b>
             Пока сайт работает на экранах от 1024 px — откройте его на компьютере или растяните окно браузера
           </div>

@@ -5,6 +5,7 @@ import { Clusterer, type InputMarker } from "@2gis/mapgl-clusterer";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { MapPoint } from "@/lib/catalog";
 import { simplifyMap } from "@/lib/mapStyle";
+import { asset } from "@/lib/base";
 
 type Props = {
   center: { lat: number; lng: number };
@@ -34,7 +35,7 @@ type GLMap = InstanceType<MapGL["Map"]>;
 type Destroyable = { destroy(): void };
 
 const photoHtml = (photo: string, cls = "") =>
-  `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('/photos/${photo}')"` : ""}></div>`;
+  `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('${asset(`/photos/${photo}`)}')"` : ""}></div>`;
 
 /** Масштаб, с которого метки больше не группируются. */
 const FULL_ZOOM = 17;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAddress } from "./AddressProvider";
+import { asset } from "@/lib/base";
 
 /** Шапка: логотип и адрес. Без адреса — коралловая кнопка, с адресом — сиреневая плашка. */
 export function Header({ onPurple = false }: { onPurple?: boolean }) {
@@ -10,7 +11,7 @@ export function Header({ onPurple = false }: { onPurple?: boolean }) {
     <header className={`header${onPurple ? " header-on-purple" : ""}`}>
       <Link href="/" className="logo" aria-label="Учи.ру — на главную">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="Учи.ру" />
+        <img src={asset("/logo.svg")} alt="Учи.ру" />
       </Link>
       {ready &&
         (address ? (

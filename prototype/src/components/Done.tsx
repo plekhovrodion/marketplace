@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAddress } from "./AddressProvider";
 import type { Booking, BookingClub } from "./Booking";
+import { clubHref, bookHref } from "@/lib/base";
 
 
 /** .ics, чтобы добавить пробное занятие в календарь телефона или компьютера */
@@ -48,8 +49,8 @@ export function Done({ club, minutes }: { club: BookingClub; minutes: number }) 
         <h1 className="h1">Заявка не найдена</h1>
         <p className="muted t18">Похоже, страница открыта заново. Запишитесь ещё раз — это займёт минуту.</p>
         <div className="done-actions" style={{ maxWidth: 420, margin: "24px auto 0" }}>
-          <Link href={`/kruzhok/${club.id}/zapis`} className="btn btn-primary btn-lg">Записаться</Link>
-          <Link href={`/kruzhok/${club.id}`} className="btn btn-outline btn-lg">К кружку</Link>
+          <Link href={bookHref(club.id)} className="btn btn-primary btn-lg">Записаться</Link>
+          <Link href={clubHref(club.id)} className="btn btn-outline btn-lg">К кружку</Link>
         </div>
       </div>
     );
