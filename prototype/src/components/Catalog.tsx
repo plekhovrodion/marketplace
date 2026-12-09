@@ -23,6 +23,7 @@ type Result = { total: number; items: ClubItem[]; points?: MapPoint[] };
 const AGES = Array.from({ length: 18 }, (_, i) => i + 1);
 const MODAL_PRICES = [1000, 1500, 2000];
 const WALKS = [10, 20, 30];
+const RATINGS = [4.5, 4.7, 4.9];
 
 const noop = () => {};
 
@@ -455,6 +456,17 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
             </div>
           </div>
         )}
+
+        <div className="fgroup">
+          <p>Оценка Учи.ру</p>
+          <div className="chips">
+            {RATINGS.map((r) => (
+              <button key={r} type="button" className={`chip${v.rating === r ? " chip-on" : ""}`} onClick={() => toggle("rating", r)}>
+                От {r.toLocaleString("ru-RU")}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="fgroup">
           <p>Формат занятий</p>
