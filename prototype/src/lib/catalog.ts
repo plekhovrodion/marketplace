@@ -1,0 +1,152 @@
+// Общие типы и справочники — используются и на сервере, и в браузере.
+
+export type Club = {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  cats: string[];
+  hours: string | null;
+  phone: string | null;
+  site: string | null;
+  vk: string | null;
+  tg: string | null;
+  wa: string | null;
+  ageMin: number;
+  ageMax: number;
+  /** цена одного занятия, ₽ */
+  price: number;
+  trial: boolean;
+  /** оценка Учи.ру */
+  rating: number;
+  online: boolean;
+  photoSet: string;
+};
+
+/** Кружок в списке: без контактов, но с фото и временем в пути. */
+export type ClubItem = Pick<Club, "id" | "name" | "address" | "lat" | "lng" | "cats" | "ageMin" | "ageMax" | "price" | "trial" | "rating"> & {
+  photos: string[];
+  km: number | null;
+  walk: number | null;
+  car: number | null;
+};
+
+/** Точка на карте: [id, lat, lng, фото]. */
+export type MapPoint = [string, number, number, string];
+
+export const FMTS = ["group", "individual", "offline", "online"] as const;
+export type Fmt = (typeof FMTS)[number];
+export const FMT_NAME: Record<Fmt, string> = { group: "В группах", individual: "Индивидуально", offline: "Очно", online: "Онлайн" };
+
+export type Filters = {
+  q?: string;
+  cat?: string;
+  /** возраст ребёнка «от–до» (пересечение с возрастом кружка) */
+  ageFrom?: number;
+  ageTo?: number;
+  priceMax?: number;
+  trial?: boolean;
+  rating?: number;
+  fmt?: Fmt;
+  /** не дальше N минут пешком от адреса */
+  walk?: number;
+  sort?: "near" | "rating" | "price" | "expensive";
+  lat?: number;
+  lng?: number;
+};
+
+export type Category = { slug: string; name: string; /** иллюстрация для плитки на главной */ ill?: string; words: string };
+
+// порядок плиток «Направления» на главной — как в макете
+export const CATEGORIES: Category[] = [
+  { slug: "sport", name: "Спорт", ill: "sport", words: "спорт секция физкультура" },
+  { slug: "tvorchestvo", name: "Творчество", ill: "tvorchestvo", words: "творчество рисование изо живопись лепка керамика рукоделие арт художественн" },
+  { slug: "tantsy", name: "Танцы", ill: "tantsy", words: "танцы танец хореограф балет хип-хоп брейк" },
+  { slug: "razvitie", name: "Центры развития", ill: "razvitie", words: "развитие развивающ подготовка к школе" },
+  { slug: "dosug", name: "Досуг и развлечения", ill: "dosug", words: "досуг развлечения праздник" },
+  { slug: "inostrannye-yazyki", name: "Иностранные языки", ill: "inostrannye-yazyki", words: "английский язык языки немецкий китайский english" },
+  { slug: "muzyka", name: "Музыка", ill: "muzyka", words: "музыка вокал пение фортепиано гитара барабан музыкальн" },
+  { slug: "intellektualnoe-razvitie", name: "Интеллектуальное развитие", ill: "intellektualnoe-razvitie", words: "интеллект ментальная арифметика скорочтение логика математика" },
+  { slug: "futbol", name: "Футбол", words: "футбол мини-футбол" },
+  { slug: "robototekhnika", name: "Робототехника", words: "робот робототехника лего lego конструир arduino инженер" },
+  { slug: "programmirovanie", name: "Программирование", words: "программирование python питон it айти компьютер scratch разработка игр" },
+  { slug: "shakhmaty", name: "Шахматы", words: "шахматы шашки" },
+  { slug: "teatr", name: "Театр", words: "театр актёр актер актерское сцена" },
+  { slug: "plavanie", name: "Плавание", words: "плавание бассейн" },
+  { slug: "edinoborstva", name: "Единоборства", words: "единоборства карате дзюдо бокс самбо тхэквондо борьба айкидо" },
+  { slug: "gimnastika", name: "Гимнастика и акробатика", words: "гимнастика акробатика растяжка стретчинг" },
+  { slug: "tennis", name: "Теннис", words: "теннис" },
+  { slug: "basketbol-voleybol", name: "Баскетбол и волейбол", words: "баскетбол волейбол" },
+  { slug: "khokkey", name: "Хоккей и фигурное катание", words: "хоккей фигурное катание коньки" },
+];
+
+/** Подкатегории спорта: «Спорт» на главной включает их все. */
+export const SPORT_GROUP = ["sport", "futbol", "plavanie", "edinoborstva", "gimnastika", "tennis", "khokkey", "basketbol-voleybol"];
+
+export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+
+export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
+
+export const photoUrl = (file: string) => `/photos/${file}`;
+
+/** Фильтры ↔ строка запроса */
+export function filtersFromParams(p: URLSearchParams): Filters {
+  const num = (k: string) => {
+    const v = p.get(k);
+    if (v == null || v === "") return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  const sort = p.get("sort");
+  const fmt = p.get("fmt");
+  return {
+    q: p.get("q")?.trim() || undefined,
+    cat: p.get("cat") || undefined,
+    ageFrom: num("ageFrom"),
+    ageTo: num("ageTo"),
+    priceMax: num("priceMax"),
+    trial: p.get("trial") === "1" || undefined,
+    rating: num("rating"),
+    fmt: (FMTS as readonly string[]).includes(fmt ?? "") ? (fmt as Fmt) : undefined,
+    walk: num("walk"),
+    sort: sort === "near" || sort === "rating" || sort === "price" || sort === "expensive" ? sort : undefined,
+    lat: num("lat"),
+    lng: num("lng"),
+  };
+}
+
+export function filtersToParams(f: Filters, withPoint = false): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.q) p.set("q", f.q);
+  if (f.cat) p.set("cat", f.cat);
+  if (f.ageFrom != null) p.set("ageFrom", String(f.ageFrom));
+  if (f.ageTo != null) p.set("ageTo", String(f.ageTo));
+  if (f.priceMax != null) p.set("priceMax", String(f.priceMax));
+  if (f.trial) p.set("trial", "1");
+  if (f.rating != null) p.set("rating", String(f.rating));
+  if (f.fmt) p.set("fmt", f.fmt);
+  if (f.walk != null) p.set("walk", String(f.walk));
+  if (f.sort) p.set("sort", f.sort);
+  if (withPoint && f.lat != null && f.lng != null) {
+    p.set("lat", f.lat.toFixed(5));
+    p.set("lng", f.lng.toFixed(5));
+  }
+  return p;
+}
+
+export function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Время в пути «по-умному, но приблизительно»: расстояние по прямой × коэффициент извилистости дорог.
+ * Пешком 4,5 км/ч, на машине 22 км/ч по городу + 4 минуты на парковку.
+ */
+export function travel(distKm: number) {
+  const walk = Math.max(1, Math.round(((distKm * 1.3) / 4.5) * 60));
+  const car = Math.max(3, Math.round(((distKm * 1.4) / 22) * 60 + 4));
+  return { walk, car };
+}

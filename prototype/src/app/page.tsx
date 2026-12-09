@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { HomeHero, TopRated } from "@/components/Home";
+import { CATEGORIES } from "@/lib/catalog";
+import { countByCat, previewPoints } from "@/lib/data";
+import { plural } from "@/lib/format";
+
+const POPULAR: [string, string, string?][] = [
+  ["Рейтинг от 4.8", "rating=4.8"],
+  ["Бесплатное пробное", "trial=1"],
+  ["До 1 500 ₽", "priceMax=1500"],
+  ["7–10 лет", "ageFrom=7&ageTo=10"],
+  ["Очно", "fmt=offline"],
+  ["Онлайн", "fmt=online"],
+  ["Футбол", "q=Футбол", "futbol"],
+  ["Баскетбол", "q=Баскетбол и волейбол", "basketbol-voleybol"],
+  ["Робототехника", "q=Робототехника", "robototekhnika"],
+  ["Программирование", "q=Программирование", "programmirovanie"],
+  ["Танцы", "q=Танцы", "tantsy"],
+  ["Рисование", "q=рисование", "risovanie"],
+];
+
+export default function HomePage() {
+  const counts = countByCat();
+  const tiles = CATEGORIES.filter((c) => c.ill);
+  return (
+    <>
+      <HomeHero points={previewPoints(160)} />
+      <main className="wrap home">
+        <section className="section">
+          <div className="section-head">
+            <h2 className="h2">Популярные запросы</h2>
+          </div>
+          <div className="chips chips-lg">
+            {POPULAR.map(([label, q]) => (
+              <Link key={label} href={`/kruzhki?${q}`} className="chip">
+                {label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <TopRated />
+
+        <section className="section">
+          <div className="section-head">
+            <h2 className="h2">Направления</h2>
+          </div>
+          <div className="grid4">
+            {tiles.map((c) => {
+              const n = counts[c.slug] ?? 0;
+              return (
+                <Link key={c.slug} href={`/kruzhki?q=${encodeURIComponent(c.name)}`} className="dir-tile">
+                  <b>{c.name}</b>
+                  <small>
+                    {n.toLocaleString("ru-RU")} {plural(n, "кружок", "кружка", "кружков")}
+                  </small>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/ill/${c.ill}.png`} alt="" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
+    </>
+  );
+}

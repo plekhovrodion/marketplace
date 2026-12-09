@@ -1,0 +1,27 @@
+{
+  "name": "kruzhki-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "data": "python3 scripts/build-data.py",
+    "test": "vitest run",
+    "test:smoke": "SMOKE_URL=http://localhost:3100 vitest run tests/smoke.test.ts"
+  },
+  "dependencies": {
+    "@2gis/mapgl": "^1.83.0",
+    "@2gis/mapgl-clusterer": "^2.5.2",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
