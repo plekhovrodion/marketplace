@@ -8,7 +8,7 @@ import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
 import { MY_PLACE, useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
-import { IChevron, IExpand, ILocate } from "./icons";
+import { IChevron, IExpand } from "./icons";
 import { SearchField } from "./Search";
 import { clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
@@ -19,14 +19,9 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
   const router = useRouter();
   const { address, ready, setAddress } = useAddress();
   const center = address ?? CITY;
-  const [locating, setLocating] = useState(false);
-  const [geoErr, setGeoErr] = useState<string | null>(null);
   // геопозиция → адрес «дома»: подписываем его через обратное геокодирование
-  const locate = (silent = false) => {
-    if (!navigator.geolocation) return !silent && setGeoErr("Браузер не умеет определять местоположение");
-    setLocating(true);
-    setGeoErr(null);
-    navigator.geolocation.getCurrentPosition(
+  const locate = () =>
+    navigator.geolocation?.getCurrentPosition(
       async (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
@@ -37,15 +32,10 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
           /* без подписи тоже можно */
         }
         setAddress({ lat, lng, label: label ?? MY_PLACE });
-        setLocating(false);
       },
-      (e) => {
-        setLocating(false);
-        if (!silent) setGeoErr(e.code === e.PERMISSION_DENIED ? "Разрешите доступ к геопозиции в настройках браузера" : "Не получилось определить местоположение");
-      },
+      () => {},
       { timeout: 10000, maximumAge: 60000 },
     );
-  };
   // при входе один раз за сессию спрашиваем геопозицию, если адрес ещё не выбран
   useEffect(() => {
     if (!ready || address) return;
@@ -55,14 +45,10 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
     } catch {
       /* приватный режим */
     }
-    locate(true);
+    locate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  useEffect(() => {
-    if (!geoErr) return;
-    const t = setTimeout(() => setGeoErr(null), 4000);
-    return () => clearTimeout(t);
-  }, [geoErr]);
+
   const [near, setNear] = useState<MapPoint[] | null>(null);
   useEffect(() => {
     setNear(null);
@@ -96,10 +82,6 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
           <Link href="/kruzhki" className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
           </Link>
-          <button type="button" className={`hero-map-locate${locating ? " is-busy" : ""}`} aria-label="Найти меня" title="Найти меня" onClick={() => locate()} disabled={locating}>
-            <ILocate />
-          </button>
-          {geoErr && <div className="hero-map-toast" role="status">{geoErr}</div>}
         </div>
       </div>
       <div className="hero-wave" />

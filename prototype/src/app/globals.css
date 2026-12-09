@@ -894,11 +894,3 @@ textarea.input { border-radius: 12px; }
 /* без теней всплывающие окна отделяет тонкая рамка */
 .pop-menu, .addr-list, .addr-foot, .addr-pop, .sf-menu, .fpop, .rail-btn, .filters-modal { box-shadow: inset 0 0 0 1px var(--line); }
 
-/* «Найти меня» на карте главной */
-.hero-map-locate { position: absolute; z-index: 3; right: 16px; top: 84px; width: 56px; height: 56px; border: 0; border-radius: 16px; background: #fff; color: var(--purple); display: grid; place-items: center; transition: scale .15s var(--ease), background-color .15s var(--ease); }
-.hero-map-locate:hover { scale: 1.08; }
-.hero-map-locate:active { scale: .96; }
-.hero-map-locate svg { width: 26px; height: 26px; }
-.hero-map-locate.is-busy svg { animation: geo-pulse .9s var(--ease) infinite alternate; }
-@keyframes geo-pulse { to { opacity: .3; scale: .85; } }
-.hero-map-toast { position: absolute; z-index: 4; right: 84px; top: 92px; padding: 10px 16px; white-space: nowrap; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; line-height: 20px; animation: fade .2s var(--ease); }
