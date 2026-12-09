@@ -23,6 +23,8 @@ export type Club = {
   rating: number;
   online: boolean;
   photoSet: string;
+  /** фото галереи, первое — на метке карты (scripts/assign-photos.py) */
+  photos?: string[];
 };
 
 /** Кружок в списке: без контактов, но с фото и временем в пути. */

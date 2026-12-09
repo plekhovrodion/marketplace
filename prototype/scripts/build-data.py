@@ -78,7 +78,7 @@ def main():
             'cats': cats, 'hours': c.get('hours'), 'phone': (c.get('phones') or [None])[0],
             'site': c.get('website'), 'vk': c.get('vk'), 'tg': c.get('telegram'), 'wa': c.get('whatsapp'),
             'ageMin': age_min, 'ageMax': min(age_max, 17), 'price': price,
-            'trial': r('t') < 0.75, 'rating': min(rating, 5.0),
+            'trial': True,  # пробное бесплатно у всех 'rating': min(rating, 5.0),
             'online': r('o') < 0.08,
         })
 

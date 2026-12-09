@@ -8,7 +8,7 @@ const SETS = setsJson as Record<string, string[]>;
 const BY_ID = new Map(CLUBS.map((c) => [c.id, c]));
 
 export const getClub = (id: string) => BY_ID.get(id) ?? null;
-export const photosOf = (c: Club) => SETS[c.photoSet] ?? [];
+export const photosOf = (c: Club) => c.photos ?? SETS[c.photoSet] ?? [];
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е");
 
