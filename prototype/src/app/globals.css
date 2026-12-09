@@ -894,3 +894,6 @@ textarea.input { border-radius: 12px; }
 /* без теней всплывающие окна отделяет тонкая рамка */
 .pop-menu, .addr-list, .addr-foot, .addr-pop, .sf-menu, .fpop, .rail-btn, .filters-modal { box-shadow: inset 0 0 0 1px var(--line); }
 
+/* открытый поиск в каталоге: закреплённая полоса прозрачная, над затемнением светится только само поле */
+.cat-bar:has(.sf-open) { background: transparent; }
+.cat-search.sf-open .sf-box { background: #fff; }
