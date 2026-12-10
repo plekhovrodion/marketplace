@@ -9,12 +9,11 @@ import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { CatIcon } from "./CatIcon";
 import { ISearch } from "./icons";
-import { asset, catalogHref, orgHref } from "@/lib/base";
-import { filtersToUrl } from "@/lib/catalog";
+import { asset, clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 type Cat = { slug: string; name: string; count: number };
-type Club = { id: string; slug: string; name: string; address: string; photo: string };
+type Club = { id: string; name: string; address: string; photo: string };
 type Place = { id: string; title: string; subtitle: string; lat: number; lng: number };
 
 const hasHouse = (t: string) => /,\s*\d+[^,]*$/.test(t);
@@ -94,7 +93,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   const goQuery = (s: string) => {
     close();
     if (onQuery) onQuery(s);
-    else router.push(s ? filtersToUrl({ q: s }) : catalogHref());
+    else router.push(s ? `/kruzhki?q=${encodeURIComponent(s)}` : "/kruzhki");
   };
   // направление — это просто запрос с его названием
   const goCat = (name: string) => goQuery(name);
@@ -104,7 +103,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
     if (hasHouse(label)) {
       setAddress({ lat: p.lat, lng: p.lng, label: p.title });
       if (onValue) onValue("");
-      else router.push(catalogHref());
+      else router.push("/kruzhki");
     } else openModal();
   };
 
@@ -123,7 +122,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   for (const c of clubs)
     rows.push({
       key: c.id,
-      act: () => (close(), router.push(orgHref(c.slug))),
+      act: () => (close(), router.push(clubHref(c.id))),
       node: <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="sf-ic sf-photo">{c.photo && <img src={photoUrl(c.photo)} alt="" />}</span>

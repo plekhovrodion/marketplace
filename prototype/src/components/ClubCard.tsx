@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { photoUrl, type ClubItem } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
-import { orgHref } from "@/lib/base";
+import { clubHref } from "@/lib/base";
 
 /** Карточка кружка: фото-карусель, оценка Учи.ру, адрес, возраст, цена. */
-export function ClubCard({ c, hl, onHover, eager }: { c: ClubItem; hl?: boolean; onHover?: (id: string | null) => void; eager?: boolean }) {
+export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHover?: (id: string | null) => void }) {
   const [i, setI] = useState(0);
   const n = Math.min(c.photos.length, 5);
   // фото меняется по положению курсора: фото поделено на n полос, ведёшь мышью — листаешь
@@ -18,8 +18,7 @@ export function ClubCard({ c, hl, onHover, eager }: { c: ClubItem; hl?: boolean;
   };
   return (
     <Link
-      href={orgHref(c.slug)}
-      prefetch={false}
+      href={clubHref(c.id)}
       className={`card${hl ? " hl" : ""}`}
       onMouseEnter={() => {
         // подгружаем остальные фото заранее, чтобы они менялись без задержки
@@ -31,7 +30,7 @@ export function ClubCard({ c, hl, onHover, eager }: { c: ClubItem; hl?: boolean;
       <div className="card-photo" onMouseMove={onMove}>
         {n > 0 && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photoUrl(c.photos[i])} alt={c.name} width={480} height={360} loading={eager ? "eager" : "lazy"} decoding="async" />
+          <img src={photoUrl(c.photos[i])} alt="" loading="lazy" />
         )}
         <span className="badge" title="Оценка Учи.ру">{c.rating.toFixed(1)}</span>
         {n > 1 && (

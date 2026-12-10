@@ -94,7 +94,7 @@ ul, ol { list-style: none; }
 .home .section { padding-top: 64px; }
 .home .section:first-child { padding-top: 32px; }
 .home .h2 { font-size: 48px; line-height: 48px; }
-.home + .footer { margin-top: 64px; padding-top: 32px; padding-bottom: 32px; font-size: 16px; color: var(--ink); }
+.home + .footer { margin-top: 64px; height: 72px; padding: 0 var(--pad); display: flex; align-items: center; font-size: 16px; color: var(--ink); }
 .home .grid4 .card-photo, .rail .card-photo { aspect-ratio: 276 / 160; }
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 4); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
@@ -243,7 +243,7 @@ ul, ol { list-style: none; }
 .gallery button:hover img { transform: scale(1.03); }
 .gallery .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(30,26,70,.45); color: #fff; font-size: 20px; font-weight: 700; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; padding: 32px 0; border-bottom: 1px solid var(--line); }
-.facts h3, .facts .fact-label { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 6px; }
+.facts h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 6px; }
 .facts .dot { margin: 0 8px; opacity: .5; }
 .socials { display: flex; gap: 8px; }
 .socials a { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); display: grid; place-items: center; }
@@ -714,7 +714,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .block .h3 { font-size: 32px; line-height: 32px; margin-bottom: 16px; }
   .block.prose .h3 { margin-bottom: 8px; }
   .facts { gap: 24px; padding: 40px 0 0; font-size: 18px; line-height: 26px; }
-  .facts h3, .facts .fact-label { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
+  .facts h3 { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
   .socials a { width: 40px; height: 40px; }
   .socials svg { width: 20px; height: 20px; }
   .tag { padding: 4px 12px; border-radius: 99px; background: #f5f5f8; margin: 0 8px 8px 0; font-size: 18px; line-height: 26px; }
@@ -897,33 +897,3 @@ textarea.input { border-radius: 12px; }
 /* открытый поиск в каталоге: закреплённая полоса прозрачная, над затемнением светится только само поле */
 .cat-bar:has(.sf-open) { background: transparent; }
 .cat-search.sf-open .sf-box { background: #fff; }
-
-/* ——— SEO-блоки: заголовок каталога, текст, FAQ, перелинковка, пагинация, подвал ——— */
-.cat-h1 { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 28px; line-height: 32px; color: var(--ink); }
-.club-title-sub { display: block; margin-top: 6px; font-family: var(--font-body), sans-serif; font-size: 20px; line-height: 28px; font-weight: 400; color: var(--muted); }
-.seo-below { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
-.seo-below .footer { margin-top: 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
-.seo-text p { color: var(--ink); }
-.faq .h3 { margin-bottom: 12px; }
-.faq-item { padding: 14px 0; border-top: 1px solid var(--line); }
-.faq-item h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 4px; }
-.faq-item p { color: var(--muted); }
-.link-groups { display: grid; gap: 24px; }
-.link-groups .h3 { font-size: 22px; line-height: 26px; margin-bottom: 10px; }
-.link-groups ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.link-groups a { display: inline-block; padding: 8px 14px; border-radius: 10px; background: var(--lav, #f2f0ff); color: var(--ink); font-size: 15px; line-height: 20px; }
-.link-groups a:hover { color: var(--purple); }
-.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.pager a, .pager-on, .pager-gap { min-width: 40px; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 700; }
-.pager a { background: var(--lav, #f2f0ff); color: var(--ink); }
-.pager a:hover { color: var(--purple); }
-.pager-on { background: var(--purple); color: #fff; }
-.pager-gap { min-width: 20px; padding: 0; color: var(--muted); }
-.footer-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
-.footer-nav a { color: var(--ink); font-size: 15px; }
-.footer-nav a:hover { color: var(--purple); }
-.hub { padding-bottom: 32px; }
-.hub .h1 { margin-bottom: 16px; }
-.hub-list { list-style: none; display: grid; gap: 8px; margin-bottom: 24px; font-size: 18px; }
-.hub-list a { color: var(--purple); font-weight: 700; }
-.club .faq { margin-top: 0; }

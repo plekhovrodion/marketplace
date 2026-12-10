@@ -30,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: prototype/package-lock.json
       - run: npm ci
-      - run: npm run build
+      - run: npx next build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_PUBLIC_DGIS_API_KEY: ${{ secrets.DGIS_API_KEY }}

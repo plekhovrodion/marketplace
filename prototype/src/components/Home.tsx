@@ -10,7 +10,7 @@ import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
 import { IChevron, IExpand } from "./icons";
 import { SearchField } from "./Search";
-import { catalogHref, orgHref } from "@/lib/base";
+import { clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
@@ -58,14 +58,11 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
             fit={false}
             controls={false}
             scrollZoom={false}
-            onSelect={(id) => {
-              const p = (address && near ? near : points).find((x) => x[0] === id);
-              if (p) router.push(orgHref(p[4]));
-            }}
-            onMapClick={() => router.push(catalogHref())}
+            onSelect={(id) => router.push(clubHref(id))}
+            onMapClick={() => router.push("/kruzhki")}
           />
-          <Link href={catalogHref()} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
-          <Link href={catalogHref()} className="hero-map-expand" aria-label="Открыть карту">
+          <Link href="/kruzhki" className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
+          <Link href="/kruzhki" className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
           </Link>
         </div>
@@ -100,7 +97,7 @@ export function TopRated() {
     <section className="section">
       <div className="section-head">
         <h2 className="h2">Высокий рейтинг</h2>
-        <Link href={catalogHref()} className="chip chip-all">
+        <Link href="/kruzhki?sort=rating&rating=4.7" className="chip chip-all">
           Все
           <IChevron />
         </Link>

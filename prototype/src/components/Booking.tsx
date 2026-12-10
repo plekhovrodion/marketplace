@@ -7,7 +7,7 @@ import { useMobile } from "@/lib/useMobile";
 import { IChevron } from "./icons";
 import { doneHref } from "@/lib/base";
 
-export type BookingClub = { id: string; slug: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
+export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
 export type Booking = {
   kind: "trial" | "lead";
   clubId: string;

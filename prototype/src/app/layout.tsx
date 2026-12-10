@@ -1,9 +1,9 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AddressModal } from "@/components/AddressModal";
 import { AddressProvider } from "@/components/AddressProvider";
 import "./globals.css";
-import { abs, asset } from "@/lib/base";
+import { asset } from "@/lib/base";
 
 const body = localFont({
   src: [
@@ -20,15 +20,10 @@ const display = localFont({
   display: "swap",
 });
 
-// По умолчанию — noindex: страница индексируется, только если сама это разрешила (lib/seo.ts → meta).
 export const metadata: Metadata = {
   title: { default: "Кружки и секции рядом с домом — Учи.ру", template: "%s — Учи.ру" },
-  robots: { index: false, follow: true },
-  openGraph: { siteName: "Учи.ру — кружки и секции", locale: "ru_RU", type: "website", images: [{ url: abs("/og.jpg"), width: 1200, height: 630 }] },
-  twitter: { card: "summary_large_image" },
+  robots: { index: false, follow: false },
 };
-
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

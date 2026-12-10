@@ -1,10 +1,8 @@
-import { asset, catalogHref, searchHref } from "./base";
+import { asset } from "./base";
 // Общие типы и справочники — используются и на сервере, и в браузере.
 
 export type Club = {
   id: string;
-  /** ЧПУ страницы: /catalog/orgs/{slug}/ (scripts/add-slugs.py) */
-  slug: string;
   name: string;
   address: string;
   lat: number;
@@ -30,15 +28,15 @@ export type Club = {
 };
 
 /** Кружок в списке: без контактов, но с фото и временем в пути. */
-export type ClubItem = Pick<Club, "id" | "slug" | "name" | "address" | "lat" | "lng" | "cats" | "ageMin" | "ageMax" | "price" | "trial" | "rating"> & {
+export type ClubItem = Pick<Club, "id" | "name" | "address" | "lat" | "lng" | "cats" | "ageMin" | "ageMax" | "price" | "trial" | "rating"> & {
   photos: string[];
   km: number | null;
   walk: number | null;
   car: number | null;
 };
 
-/** Точка на карте: [id, lat, lng, фото, slug]. */
-export type MapPoint = [string, number, number, string, string];
+/** Точка на карте: [id, lat, lng, фото]. */
+export type MapPoint = [string, number, number, string];
 
 export const FMTS = ["group", "individual", "offline", "online"] as const;
 export type Fmt = (typeof FMTS)[number];
@@ -99,43 +97,8 @@ export const SPORT_GROUP = ["sport", "futbol", "plavanie", "edinoborstva", "gimn
 
 export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
 
-/** Возрастные посадочные «категория + возраст»: диапазоны, по которым ищут родители. */
-export const AGE_BANDS = [
-  { slug: "3-4-goda", from: 3, to: 4, label: "3–4 года", of: "3–4 лет" },
-  { slug: "5-6-let", from: 5, to: 6, label: "5–6 лет", of: "5–6 лет" },
-  { slug: "7-10-let", from: 7, to: 10, label: "7–10 лет", of: "7–10 лет" },
-  { slug: "11-14-let", from: 11, to: 14, label: "11–14 лет", of: "11–14 лет" },
-] as const;
-export type AgeBand = (typeof AGE_BANDS)[number];
-/** Для каких направлений есть возрастные страницы: узкие направления, по ним ищут с возрастом. Широкие «Спорт», «Развитие», «Досуг» — без. */
-export const BAND_CATS = CATEGORIES.map((c) => c.slug).filter((s) => !["sport", "razvitie", "dosug"].includes(s));
-export const bandOf = (f: { ageFrom?: number; ageTo?: number }) => AGE_BANDS.find((b) => b.from === f.ageFrom && b.to === f.ageTo);
-
-const normName = (s: string) => s.toLowerCase().replace(/ё/g, "е").trim();
-/** запрос, совпадающий с названием направления («Футбол»), — это направление, а не поиск */
-export const catByName = (q?: string) => (q ? CATEGORIES.find((k) => normName(k.name) === normName(q))?.slug : undefined);
-
-/**
- * Адрес страницы по фильтрам: направление и возраст — сегменты пути (/catalog/moscow/futbol/7-10-let/),
- * остальное — параметры (цена, рейтинг, сортировка не создают отдельных страниц).
- * Поисковый запрос — /?query=…; фильтры поверх поиска остаются параметрами.
- */
-export function filtersToUrl(f: Filters): string {
-  const qcat = catByName(f.q);
-  const cat = f.cat ?? qcat;
-  const q = qcat ? undefined : f.q;
-  if (q) {
-    const rest = filtersToParams({ ...f, q: undefined }).toString();
-    return `${searchHref(q)}${rest ? `&${rest}` : ""}`;
-  }
-  const band = cat && BAND_CATS.includes(cat) ? bandOf(f) : undefined;
-  const rest = filtersToParams({ ...f, q: undefined, cat: undefined, ...(band ? { ageFrom: undefined, ageTo: undefined } : {}) }).toString();
-  return `${catalogHref(cat, band?.slug)}${rest ? `?${rest}` : ""}`;
-}
-
 export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
 
-/** Фото на страницах — WebP (в 2–3 раза легче); JPG-оригиналы остаются для превью в соцсетях. */
 export const photoUrl = (file: string) => asset(`/photos/${file}`);
 
 /** Фильтры ↔ строка запроса */
@@ -149,7 +112,7 @@ export function filtersFromParams(p: URLSearchParams): Filters {
   const sort = p.get("sort");
   const fmt = p.get("fmt");
   return {
-    q: (p.get("query") ?? p.get("q"))?.trim() || undefined,
+    q: p.get("q")?.trim() || undefined,
     cat: p.get("cat") || undefined,
     ageFrom: num("ageFrom"),
     ageTo: num("ageTo"),
