@@ -18,7 +18,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
   };
   return (
     <Link
-      href={clubHref(c.id)}
+      href={clubHref(c.slug)}
       className={`card${hl ? " hl" : ""}`}
       onMouseEnter={() => {
         // подгружаем остальные фото заранее, чтобы они менялись без задержки

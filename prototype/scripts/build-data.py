@@ -53,6 +53,9 @@ def rnd(*parts):
 
 def main():
     raw = json.load(open(SRC))
+    output = os.path.join(ROOT, 'data', 'clubs.json')
+    previous = json.load(open(output)) if os.path.exists(output) else []
+    slugs = {c['id']: c['slug'] for c in previous if c.get('slug')}
     clubs = []
     for c in raw:
         if c['city'] != 'moskva' or c['relevance'] != 'A':
@@ -81,6 +84,8 @@ def main():
             'trial': True,  # пробное бесплатно у всех 'rating': min(rating, 5.0),
             'online': r('o') < 0.08,
         })
+        if c['id'] in slugs:
+            clubs[-1]['slug'] = slugs[c['id']]
 
     # фото: наборы по направлениям
     photos_dir = os.path.join(ROOT, 'public', 'photos')
@@ -114,7 +119,7 @@ def main():
         pool = sorted(set(pool)) or sorted(sets)
         c['photoSet'] = pool[int(rnd(c['id'], 'ph') * len(pool))]
 
-    json.dump(clubs, open(os.path.join(ROOT, 'data', 'clubs.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(clubs, open(output, 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
     print(len(clubs), 'кружков;', Counter(c['cats'][0] for c in clubs).most_common())
 

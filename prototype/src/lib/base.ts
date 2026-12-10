@@ -2,7 +2,25 @@
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const asset = (p: string) => `${BASE}${p}`;
 
-/** Ссылки на кружок: статичный сайт не может собрать 6 тысяч страниц, поэтому id — в адресе. */
-export const clubHref = (id: string) => `/kruzhok/?id=${id}`;
+export const CATALOG_PATH = "/catalog/";
+export const clubHref = (slug: string) => `/catalog/orgs/${slug}/`;
+
+export function normalizeQuery(value: string) {
+  return value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+export function catalogHref(params = new URLSearchParams()) {
+  const rest = new URLSearchParams(params);
+  const query = normalizeQuery(rest.get("query") ?? rest.get("q") ?? "");
+  rest.delete("q");
+  rest.delete("query");
+  if (rest.get("page") === "1") rest.delete("page");
+  if (query) {
+    return `/?${new URLSearchParams([["query", query], ...rest])}`;
+  }
+  return rest.size ? `${CATALOG_PATH}?${rest}` : CATALOG_PATH;
+}
+
+export const searchHref = (query: string) => catalogHref(new URLSearchParams({ query }));
 export const bookHref = (id: string, tab?: "lead") => `/kruzhok/zapis/?id=${id}${tab ? `&tab=${tab}` : ""}`;
 export const doneHref = (id: string) => `/kruzhok/zapis/gotovo/?id=${id}`;

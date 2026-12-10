@@ -6,8 +6,11 @@ import { CATEGORIES, SPORT_GROUP, km, travel, type Club, type ClubItem, type Fil
 const CLUBS = clubsJson as Club[];
 const SETS = setsJson as Record<string, string[]>;
 const BY_ID = new Map(CLUBS.map((c) => [c.id, c]));
+const BY_SLUG = new Map(CLUBS.map((c) => [c.slug, c]));
 
 export const getClub = (id: string) => BY_ID.get(id) ?? null;
+export const getClubBySlug = (slug: string) => BY_SLUG.get(slug) ?? null;
+export const allClubs = () => CLUBS;
 export const photosOf = (c: Club) => c.photos ?? SETS[c.photoSet] ?? [];
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е");
@@ -56,7 +59,7 @@ export function toItem(c: Club, from?: { lat: number; lng: number } | null): Clu
   const d = from ? km(from, c) : null;
   const t = d != null ? travel(d) : null;
   return {
-    id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, cats: c.cats,
+    id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, cats: c.cats,
     ageMin: c.ageMin, ageMax: c.ageMax, price: c.price, trial: c.trial, rating: c.rating,
     photos: photosOf(c).slice(0, 4),
     km: d, walk: t?.walk ?? null, car: t?.car ?? null,
@@ -142,6 +145,6 @@ export function suggest(q: string) {
   })
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 4)
-    .map((c) => ({ id: c.id, name: c.name, address: c.address, photo: photosOf(c)[0] ?? "" }));
+    .map((c) => ({ id: c.id, slug: c.slug, name: c.name, address: c.address, photo: photosOf(c)[0] ?? "" }));
   return { cats, clubs: byName };
 }

@@ -1,15 +1,20 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import path from "node:path";
 
 // Статичный сайт для GitHub Pages: NEXT_PUBLIC_BASE_PATH=/имя-репозитория при сборке
 const base = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
 
-const config: NextConfig = {
-  reactStrictMode: true,
-  output: "export",
-  trailingSlash: true,
-  basePath: base,
-  images: { unoptimized: true },
-  turbopack: { root: path.resolve(__dirname) },
+const config = (phase: string): NextConfig => {
+  const server = phase === PHASE_DEVELOPMENT_SERVER || process.env.CATALOG_SERVER === "1";
+  return {
+    reactStrictMode: true,
+    output: server ? undefined : "export",
+    trailingSlash: true,
+    skipTrailingSlashRedirect: server,
+    basePath: base,
+    images: { unoptimized: true },
+    turbopack: { root: path.resolve(__dirname) },
+  };
 };
 export default config;

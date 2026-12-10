@@ -27,7 +27,7 @@ function km(a: Point, b: Point) {
 const cities: City[] = [{ slug: "moskva", name: "Москва", lat: 55.7558, lng: 37.6173 }];
 
 export function AddressModal() {
-  const { modalOpen, closeModal, setAddress, address } = useAddress();
+  const { modalOpen, closeModal, setAddress, address, showLocationError } = useAddress();
   const mobile = useMobile();
   const editAt = useRef(0);
   const [q, setQ] = useState("");
@@ -183,10 +183,10 @@ export function AddressModal() {
   const zoomBy = (d: number) => mapRef.current?.setZoom((mapRef.current.getZoom() ?? 11) + d, { duration: 250 });
 
   const locate = () => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) return showLocationError();
     navigator.geolocation.getCurrentPosition(
       (pos) => moveTo({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 17, null),
-      () => {},
+      showLocationError,
       { timeout: 8000 },
     );
   };

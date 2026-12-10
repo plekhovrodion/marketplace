@@ -1,7 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/lib/api";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type Address = { lat: number; lng: number; label: string };
 type Ctx = {
@@ -12,8 +12,9 @@ type Ctx = {
   modalOpen: boolean;
   openModal: () => void;
   closeModal: () => void;
-  /** Адрес по геопозиции; если браузер не дал её — открываем выбор адреса на карте (pick=true). */
-  locate: (pick?: boolean) => void;
+  showLocationError: () => void;
+  /** При автоматическом запросе геопозиции уведомление можно отключить. */
+  locate: (showError?: boolean) => void;
 };
 
 const AddressCtx = createContext<Ctx | null>(null);
@@ -25,6 +26,8 @@ export function AddressProvider({ children }: { children: ReactNode }) {
   const [address, setAddressState] = useState<Address | null>(null);
   const [ready, setReady] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const locationError = useRef<HTMLDialogElement>(null);
+  const showLocationError = useCallback(() => locationError.current?.showModal(), []);
 
   useEffect(() => {
     try {
@@ -63,8 +66,10 @@ export function AddressProvider({ children }: { children: ReactNode }) {
   }, [address, setAddress]);
 
   const locate = useCallback(
-    (pick = true) => {
-      const fail = () => pick && setModalOpen(true);
+    (showError = true) => {
+      const fail = () => {
+        if (showError) showLocationError();
+      };
       if (!navigator.geolocation) return fail();
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
@@ -82,7 +87,7 @@ export function AddressProvider({ children }: { children: ReactNode }) {
         { timeout: 10000, maximumAge: 60000 },
       );
     },
-    [setAddress],
+    [setAddress, showLocationError],
   );
 
   const value = useMemo<Ctx>(
@@ -93,11 +98,22 @@ export function AddressProvider({ children }: { children: ReactNode }) {
       modalOpen,
       openModal: () => setModalOpen(true),
       closeModal: () => setModalOpen(false),
+      showLocationError,
       locate,
     }),
-    [address, ready, setAddress, modalOpen, locate],
+    [address, ready, setAddress, modalOpen, showLocationError, locate],
   );
-  return <AddressCtx.Provider value={value}>{children}</AddressCtx.Provider>;
+  return (
+    <AddressCtx.Provider value={value}>
+      {children}
+      <dialog ref={locationError} className="location-error" role="alertdialog" aria-labelledby="location-error-title">
+        <h2 id="location-error-title" className="h3">Не удалось определить местоположение</h2>
+        <form method="dialog">
+          <button type="submit" className="btn btn-primary btn-block">Хорошо</button>
+        </form>
+      </dialog>
+    </AddressCtx.Provider>
+  );
 }
 
 export function useAddress(): Ctx {

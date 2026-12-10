@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { HomeFromUrl } from "@/components/CatalogFromUrl";
 import { HomeHero, TopRated } from "@/components/Home";
-import { asset } from "@/lib/base";
+import { asset, catalogHref, searchHref } from "@/lib/base";
 import { CATEGORIES } from "@/lib/catalog";
 import { countByCat, previewPoints } from "@/lib/data";
 import { plural } from "@/lib/format";
@@ -23,7 +25,7 @@ const POPULAR: [string, string, string?][] = [
 export default function HomePage() {
   const counts = countByCat();
   const tiles = CATEGORIES.filter((c) => c.ill);
-  return (
+  const home = (
     <>
       <HomeHero points={previewPoints(160)} />
       <main className="wrap home">
@@ -33,7 +35,7 @@ export default function HomePage() {
           </div>
           <div className="chips chips-lg">
             {POPULAR.map(([label, q]) => (
-              <Link key={label} href={`/kruzhki?${q}`} className="chip">
+              <Link key={label} href={catalogHref(new URLSearchParams(q))} className="chip">
                 {label}
               </Link>
             ))}
@@ -50,7 +52,7 @@ export default function HomePage() {
             {tiles.map((c) => {
               const n = counts[c.slug] ?? 0;
               return (
-                <Link key={c.slug} href={`/kruzhki?q=${encodeURIComponent(c.name)}`} className="dir-tile">
+                <Link key={c.slug} href={searchHref(c.name)} className="dir-tile">
                   <b>{c.name}</b>
                   <small>
                     {n.toLocaleString("ru-RU")} {plural(n, "кружок", "кружка", "кружков")}
@@ -66,4 +68,5 @@ export default function HomePage() {
       <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
     </>
   );
+  return <Suspense fallback={home}><HomeFromUrl>{home}</HomeFromUrl></Suspense>;
 }

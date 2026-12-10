@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { ClubPage } from "@/components/ClubPage";
+import { LegacyClubPage } from "@/components/ClubPage";
 
 export default function Page() {
   return (
     <Suspense>
-      <ClubPage />
+      <LegacyClubPage />
     </Suspense>
   );
 }

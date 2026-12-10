@@ -3,6 +3,7 @@ import { asset } from "./base";
 
 export type Club = {
   id: string;
+  slug: string;
   name: string;
   address: string;
   lat: number;
@@ -28,7 +29,7 @@ export type Club = {
 };
 
 /** Кружок в списке: без контактов, но с фото и временем в пути. */
-export type ClubItem = Pick<Club, "id" | "name" | "address" | "lat" | "lng" | "cats" | "ageMin" | "ageMax" | "price" | "trial" | "rating"> & {
+export type ClubItem = Pick<Club, "id" | "slug" | "name" | "address" | "lat" | "lng" | "cats" | "ageMin" | "ageMax" | "price" | "trial" | "rating"> & {
   photos: string[];
   km: number | null;
   walk: number | null;
@@ -112,7 +113,7 @@ export function filtersFromParams(p: URLSearchParams): Filters {
   const sort = p.get("sort");
   const fmt = p.get("fmt");
   return {
-    q: p.get("q")?.trim() || undefined,
+    q: (p.get("query") ?? p.get("q"))?.trim() || undefined,
     cat: p.get("cat") || undefined,
     ageFrom: num("ageFrom"),
     ageTo: num("ageTo"),

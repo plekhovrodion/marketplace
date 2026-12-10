@@ -2,21 +2,30 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Crumbs, Header } from "@/components/Header";
 import { ICheck, IGlobe, ITg, IVk, IWa } from "@/components/icons";
 import { useData } from "@/lib/api";
+import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
 import { CITY, photoUrl } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
 
-export function ClubPage() {
+export function LegacyClubPage() {
   const id = useSearchParams().get("id") ?? "";
+  return <ClubPage id={id} legacy />;
+}
+
+export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean }) {
   const data = useData();
   const c = data?.getClub(id) ?? null;
+  useEffect(() => {
+    if (legacy && c) window.location.replace(asset(clubHref(c.slug)));
+  }, [legacy, c]);
   useTitle(c?.name);
   if (!data) return <PageLoading />;
   if (!c) return <NotFound />;
@@ -34,7 +43,7 @@ export function ClubPage() {
       <main className="wrap">
         <div className="club">
           <div className="club-main">
-            <Crumbs items={[{ href: "/", label: "Главная" }, { href: "/kruzhki", label: `Кружки ${CITY.prep}` }, { label: c.name }]} />
+            <Crumbs items={[{ href: "/", label: "Главная" }, { href: CATALOG_PATH, label: CITY.name }, { label: c.name }]} />
             <h1 className="display club-title">{c.name}</h1>
             <div className="club-sub">
               <span className="badge badge-inline tip" tabIndex={0}>

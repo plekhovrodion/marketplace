@@ -1,6 +1,8 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+import { CATALOG_PATH } from "@/lib/base";
 import { catName, filtersFromParams } from "@/lib/catalog";
 import { useTitle } from "@/lib/useTitle";
 import { Catalog } from "./Catalog";
@@ -13,4 +15,10 @@ export function CatalogFromUrl() {
   const f = withQ(filtersFromParams(new URLSearchParams(sp.toString())));
   useTitle(f.q ? `${f.q} — кружки в Москве` : undefined);
   return <Catalog initial={{ ...f, lat: undefined, lng: undefined }} />;
+}
+
+export function HomeFromUrl({ children }: { children: ReactNode }) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  return params.get("query") || pathname === CATALOG_PATH ? <CatalogFromUrl /> : children;
 }

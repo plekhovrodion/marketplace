@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAddress } from "./AddressProvider";
 import type { Booking, BookingClub } from "./Booking";
-import { clubHref, bookHref } from "@/lib/base";
+import { CATALOG_PATH, clubHref, bookHref } from "@/lib/base";
 
 
 /** .ics, чтобы добавить пробное занятие в календарь телефона или компьютера */
@@ -30,7 +30,7 @@ function downloadIcs(club: BookingClub, b: Booking, lesson: number) {
   URL.revokeObjectURL(url);
 }
 
-export function Done({ club, minutes }: { club: BookingClub; minutes: number }) {
+export function Done({ club, minutes }: { club: BookingClub & { slug: string }; minutes: number }) {
   const { address } = useAddress();
   const [b, setB] = useState<Booking | null | undefined>(undefined);
   useEffect(() => {
@@ -50,7 +50,7 @@ export function Done({ club, minutes }: { club: BookingClub; minutes: number }) 
         <p className="muted t18">Похоже, страница открыта заново. Запишитесь ещё раз — это займёт минуту.</p>
         <div className="done-actions" style={{ maxWidth: 420, margin: "24px auto 0" }}>
           <Link href={bookHref(club.id)} className="btn btn-primary btn-lg">Записаться</Link>
-          <Link href={clubHref(club.id)} className="btn btn-outline btn-lg">К кружку</Link>
+          <Link href={clubHref(club.slug)} className="btn btn-outline btn-lg">К кружку</Link>
         </div>
       </div>
     );
@@ -77,7 +77,7 @@ export function Done({ club, minutes }: { club: BookingClub; minutes: number }) 
             Добавить в календарь
           </button>
         ) : (
-          <Link href="/kruzhki" className="btn btn-outline btn-lg">
+          <Link href={CATALOG_PATH} className="btn btn-outline btn-lg">
             Смотреть другие кружки
           </Link>
         )}

@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
@@ -13,7 +12,7 @@ import { ClubCard } from "./ClubCard";
 import { Crumbs, Header } from "./Header";
 import { IDown, IFilter } from "./icons";
 import { SearchField } from "./Search";
-import { asset, clubHref } from "@/lib/base";
+import { asset, catalogHref, clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
@@ -162,7 +161,6 @@ function SortPop({ value, options, changed, onPick }: { value: Sort; options: So
 }
 
 export function Catalog({ initial }: { initial: Filters }) {
-  const router = useRouter();
   const { address, ready, locate } = useAddress();
   const [f, setF] = useState<Filters>(initial);
   const [q, setQ] = useState(initial.q ?? "");
@@ -185,9 +183,9 @@ export function Catalog({ initial }: { initial: Filters }) {
 
   // адресная строка повторяет фильтры — можно вернуться «Назад» и поделиться ссылкой
   useEffect(() => {
-    const s = filtersToParams(f).toString();
-    router.replace(s ? `/kruzhki?${s}` : "/kruzhki", { scroll: false });
-  }, [f, router]);
+    const url = asset(catalogHref(filtersToParams(f)));
+    if (url !== location.pathname + location.search) history.replaceState(null, "", url + location.hash);
+  }, [f]);
 
   useEffect(() => {
     if (!ready) return;
@@ -238,7 +236,7 @@ export function Catalog({ initial }: { initial: Filters }) {
       .then((j: { item: ClubItem | null }) => setPopupItem(j.item));
   }, [active, activeItem, query]);
 
-  const crumbs = [{ href: "/", label: "Главная" }, { href: undefined, label: `Кружки ${CITY.prep}` }];
+  const crumbs = [{ href: "/", label: "Главная" }, { href: undefined, label: CITY.name }];
   const sort = f.sort ?? (address ? "near" : "rating");
   const dirty = !!f.q || !!f.sort || activeCount(f) > 0;
   const resetAll = () => (setQ(""), setF({}));
@@ -363,7 +361,7 @@ export function Catalog({ initial }: { initial: Filters }) {
               popupItem && !mobile ? (
                 <>
                   <ClubCard c={popupItem} />
-                  <Link href={clubHref(popupItem.id)} className="btn btn-primary btn-block map-pop-more">
+                  <Link href={clubHref(popupItem.slug)} className="btn btn-primary btn-block map-pop-more">
                     Подробнее
                   </Link>
                 </>

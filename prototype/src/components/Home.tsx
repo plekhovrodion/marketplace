@@ -10,8 +10,8 @@ import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
 import { IChevron, IExpand } from "./icons";
 import { SearchField } from "./Search";
-import { clubHref } from "@/lib/base";
-import { apiFetch } from "@/lib/api";
+import { CATALOG_PATH, catalogHref, clubHref } from "@/lib/base";
+import { apiFetch, loadData } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
 
@@ -28,7 +28,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
     } catch {
       /* приватный режим */
     }
-    locate(false); // молча: без геопозиции просто остаёмся без адреса
+    locate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
@@ -58,11 +58,14 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
             fit={false}
             controls={false}
             scrollZoom={false}
-            onSelect={(id) => router.push(clubHref(id))}
-            onMapClick={() => router.push("/kruzhki")}
+            onSelect={async (id) => {
+              const club = (await loadData()).getClub(id);
+              if (club) router.push(clubHref(club.slug));
+            }}
+            onMapClick={() => router.push(CATALOG_PATH)}
           />
-          <Link href="/kruzhki" className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
-          <Link href="/kruzhki" className="hero-map-expand" aria-label="Открыть карту">
+          <Link href={CATALOG_PATH} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
+          <Link href={CATALOG_PATH} className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
           </Link>
         </div>
@@ -97,7 +100,7 @@ export function TopRated() {
     <section className="section">
       <div className="section-head">
         <h2 className="h2">Высокий рейтинг</h2>
-        <Link href="/kruzhki?sort=rating&rating=4.7" className="chip chip-all">
+        <Link href={catalogHref(new URLSearchParams({ sort: "rating", rating: "4.7" }))} className="chip chip-all">
           Все
           <IChevron />
         </Link>
