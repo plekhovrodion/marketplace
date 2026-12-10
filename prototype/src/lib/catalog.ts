@@ -136,7 +136,7 @@ export function filtersToUrl(f: Filters): string {
 export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
 
 /** Фото на страницах — WebP (в 2–3 раза легче); JPG-оригиналы остаются для превью в соцсетях. */
-export const photoUrl = (file: string) => asset(`/photos/${file.replace(/\.jpe?g$/i, ".webp")}`);
+export const photoUrl = (file: string) => asset(`/photos/${file}`);
 
 /** Фильтры ↔ строка запроса */
 export function filtersFromParams(p: URLSearchParams): Filters {
