@@ -9,7 +9,7 @@ import { minutes } from "@/lib/format";
 import { ripple } from "@/lib/ripple";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
-import { IChevron, IExpand, IWalk } from "./icons";
+import { ICar, IChevron, IExpand, IWalk } from "./icons";
 import { asset, bookHref } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
@@ -129,14 +129,14 @@ export function ClubAside({ club }: { club: AsideClub }) {
           </span>
         </div>
         <div className="where-body">
-          <h2 className="display h3">{mobile ? "Как добраться" : "Где находится"}</h2>
           {ready && address && t ? (
             <div className="travel">
               <span><IWalk /> {minutes(t.walk)} пешком</span>
+              <span><ICar /> {minutes(t.car)} на машине</span>
             </div>
           ) : (
             <>
-              <p className="muted t14" style={{ margin: "4px 0 16px" }}>Укажите адрес, чтобы узнать, сколько идти до кружка.</p>
+              <p className="muted t14" style={{ margin: "4px 0 16px" }}>Укажите адрес, чтобы узнать время в пути пешком и на машине.</p>
               <button type="button" className="btn btn-lav btn-block" onClick={openModal}>
                 {mobile ? "Выбрать адрес" : "Указать адрес"}
               </button>
@@ -149,7 +149,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
       </Link>
       {big && createPortal(
         <div className="modal-backdrop" onMouseDown={() => setBig(false)}>
-          <div className="modal map-modal" role="dialog" aria-modal="true" aria-label="Где находится" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="modal map-modal" role="dialog" aria-modal="true" aria-label="Карта кружка" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
                 <h2 className="h3">{club.name}</h2>
