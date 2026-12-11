@@ -9,7 +9,7 @@ import { minutes } from "@/lib/format";
 import { ripple } from "@/lib/ripple";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
-import { ICar, IChevron, IExpand, IWalk } from "./icons";
+import { IChevron, IExpand, IWalk } from "./icons";
 import { asset, bookHref } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
@@ -131,16 +131,12 @@ export function ClubAside({ club }: { club: AsideClub }) {
         <div className="where-body">
           <h2 className="display h3">{mobile ? "Как добраться" : "Где находится"}</h2>
           {ready && address && t ? (
-            <>
-              <p className="muted t14">От адреса {address.label}</p>
-              <div className="travel">
-                <span><IWalk /> {minutes(t.walk)}</span>
-                <span><ICar /> {minutes(t.car)}</span>
-              </div>
-            </>
+            <div className="travel">
+              <span><IWalk /> {minutes(t.walk)} пешком</span>
+            </div>
           ) : (
             <>
-              <p className="muted t14" style={{ margin: "4px 0 16px" }}>{mobile ? "Выберите адрес, а мы покажем сколько идти пешком и ехать на машине" : "Укажите адрес — покажем, сколько идти и ехать до кружка"}</p>
+              <p className="muted t14" style={{ margin: "4px 0 16px" }}>Укажите адрес, чтобы узнать, сколько идти до кружка.</p>
               <button type="button" className="btn btn-lav btn-block" onClick={openModal}>
                 {mobile ? "Выбрать адрес" : "Указать адрес"}
               </button>
