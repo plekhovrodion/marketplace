@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHANNELS, PARTS, calendarReminder, normalizeContact } from "@/lib/booking";
 
-describe("контакты для записи и вопроса", () => {
+describe("контакты для записи и заявки", () => {
   it.each(CHANNELS)("принимает телефон для канала %s", (channel) => {
     for (const phone of ["9000000000", "89000000000", "+7 (900) 000-00-00"]) {
       expect(normalizeContact(channel, phone)).toBe("+7 (900) 000-00-00");

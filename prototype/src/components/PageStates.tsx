@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "./Button";
 import { CATALOG_PATH } from "@/lib/base";
 import { Header } from "./Header";
 
@@ -19,7 +19,7 @@ export const NotFound = () => (
     <main className="wrap" style={{ padding: "64px 0", textAlign: "center" }}>
       <h1 className="h1">Кружок не найден</h1>
       <p className="muted t18" style={{ margin: "12px 0 24px" }}>Возможно, ссылка устарела</p>
-      <Link href={CATALOG_PATH} className="btn btn-primary btn-lg">Все кружки</Link>
+      <ButtonLink href={CATALOG_PATH} large>Все кружки</ButtonLink>
     </main>
   </>
 );

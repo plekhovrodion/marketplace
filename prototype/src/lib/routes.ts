@@ -28,7 +28,7 @@ export function canonicalDestination(pathname: string, params: URLSearchParams):
     destination = clubHref(org[1]);
   } else if (path === "/kruzhki" || path === CATALOG_PATH.slice(0, -1) || (!path && (params.has("query") || params.has("q")))) {
     destination = catalogDestination(params);
-  } else if (path === "/kruzhok/zapis" || path === "/kruzhok/zapis/gotovo" || !path) {
+  } else if (path === "/kruzhok/zayavka" || path === "/kruzhok/zapis" || path === "/kruzhok/zapis/gotovo" || !path) {
     destination = params.size ? `${path}/?${params}` : `${path}/`;
   } else {
     const moscow = oldMoscowPath.exec(path);

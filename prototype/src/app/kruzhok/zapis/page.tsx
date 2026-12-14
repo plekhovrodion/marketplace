@@ -4,7 +4,7 @@ import { BookingPage } from "@/components/BookingPage";
 export default function Page() {
   return (
     <Suspense>
-      <BookingPage />
+      <BookingPage kind="trial" />
     </Suspense>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { BookingChoice } from "./BookingChoice";
 import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Crumbs, Header } from "@/components/Header";
@@ -22,6 +22,8 @@ export function LegacyClubPage() {
 }
 
 export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean }) {
+  const choice = useRef<HTMLDialogElement>(null);
+  const showChoice = () => choice.current?.showModal();
   const data = useData();
   const c = data?.getClub(id) ?? null;
   useEffect(() => {
@@ -35,11 +37,17 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));
   const waLink = c.wa ? `https://wa.me/${c.wa.replace(/\D/g, "")}` : null;
+  const links = [
+    { url: c.vk, label: "ВКонтакте", Icon: IVk },
+    { url: waLink, label: "WhatsApp", Icon: IWa },
+    { url: c.tg, label: "Telegram", Icon: ITg },
+    { url: c.site, label: "Сайт", Icon: IGlobe },
+  ];
 
   return (
     <>
       <div className="wrap">
-        <Header />
+        <Header hint="club" />
       </div>
       <main className="wrap">
         <div className="club">
@@ -94,11 +102,17 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
                 <div>
                   <h3>Контакты</h3>
                   <div className="socials">
-                    {c.vk && <a href={c.vk} target="_blank" rel="noreferrer" aria-label="ВКонтакте"><IVk /></a>}
-                    {waLink && <a href={waLink} target="_blank" rel="noreferrer" aria-label="WhatsApp"><IWa /></a>}
-                    {c.tg && <a href={c.tg} target="_blank" rel="noreferrer" aria-label="Telegram"><ITg /></a>}
-                    {c.site && <a href={c.site} target="_blank" rel="noreferrer" aria-label="Сайт"><IGlobe /></a>}
-                    {!c.vk && !waLink && !c.tg && !c.site && <span className="muted">Через форму заявки</span>}
+                    {links.map(({ url, label, Icon }) => {
+                      if (!url) return null;
+                      const address = url.replace(/^https?:\/\//i, "").split("?")[0].replace(/\/$/, "");
+                      return (
+                        <a key={label} href={url} target="_blank" rel="noreferrer" title={url} aria-label={`${label} — ${address}`}>
+                          <Icon />
+                          <span className="ellipsis">{address}</span>
+                        </a>
+                      );
+                    })}
+                    {!links.some(({ url }) => url) && <span className="muted">Через форму заявки</span>}
                   </div>
                 </div>
                 <div>
@@ -114,7 +128,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
 
             <section id="services" className="block">
               <h2 className="h3">Услуги</h2>
-              <Services clubId={c.id} photos={photos} details={d} />
+              <Services onApply={showChoice} photos={photos} details={d} />
             </section>
 
             <section id="team" className="block">
@@ -150,8 +164,9 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
           </div>
 
-          <ClubAside club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, photo: photos[0] ?? "" }} />
+          <ClubAside onApply={showChoice} club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
         </div>
+        <BookingChoice ref={choice} clubId={c.id} trial={c.trial} />
 
         {sim.length > 0 && (
           <section className="section">

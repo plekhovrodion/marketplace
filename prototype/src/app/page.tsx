@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ChipLink } from "@/components/Button";
 import { HomeFromUrl } from "@/components/CatalogFromUrl";
 import { HomeHero, HomeSection, FeaturedClubs } from "@/components/Home";
 import { asset, catalogHref, searchHref } from "@/lib/base";
@@ -35,9 +36,9 @@ export default function HomePage() {
           </div>
           <div className="chips chips-lg">
             {POPULAR.map(([label, q]) => (
-              <Link key={label} href={catalogHref(new URLSearchParams(q))} className="chip">
+              <ChipLink key={label} href={catalogHref(new URLSearchParams(q))}>
                 {label}
-              </Link>
+              </ChipLink>
             ))}
           </div>
         </HomeSection>

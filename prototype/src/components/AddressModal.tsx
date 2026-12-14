@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { simplifyMap } from "@/lib/mapStyle";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
+import { AddressButton, BackButton, Button, ClearButton, CloseButton } from "./Button";
+import { MapControls } from "./MapControls";
 import { asset } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
@@ -212,13 +214,13 @@ export function AddressModal() {
       <ul className="addr-list" role="listbox">
         {items.map((s) => (
           <li key={s.id}>
-            <button type="button" onClick={() => pickStreet(s)}>
+            <Button variant="plain" onClick={() => pickStreet(s)}>
               <i aria-hidden="true" />
               <span>
                 <b>{hl(s.title)}</b>
                 <small>{s.subtitle}</small>
               </span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -234,9 +236,10 @@ export function AddressModal() {
 
   return (
     <div className="modal-backdrop" onMouseDown={closeModal}>
-      <div className={`addr-modal${open ? " is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Добавить адрес" onMouseDown={(e) => e.stopPropagation()}>
+      <div className={`addr-modal${open ? " is-open" : ""}`} role="dialog" aria-modal="true" aria-labelledby="address-title" onMouseDown={(e) => e.stopPropagation()}>
         <div className="addr-head">
-          <h2>Выберите адрес</h2>
+          <h2 id="address-title">Укажите адрес</h2>
+          <CloseButton onClick={closeModal} />
         </div>
 
         <form
@@ -247,10 +250,7 @@ export function AddressModal() {
             else save();
           }}
         >
-          <button type="button" className="addr-back" aria-label="Назад к карте" onClick={() => setOpen(false)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
-          </button>
+          <BackButton className="addr-back" label="Назад к карте" onClick={() => setOpen(false)} />
           <div className="addr-input">
             {searchIcon}
             <input
@@ -274,14 +274,10 @@ export function AddressModal() {
               aria-label="Адрес"
             />
             {open && q && (
-              <button type="button" className="addr-clear" aria-label="Очистить" onClick={() => setQ("")}>
-                ✕
-              </button>
+              <ClearButton input={input} onClear={() => setQ("")} />
             )}
           </div>
-          <button type="submit" className="addr-ok" disabled={!full}>
-            Выбрать адрес
-          </button>
+          <AddressButton type="submit" className="addr-ok" disabled={!full} />
         </form>
 
         <div className="addr-map">
@@ -290,20 +286,7 @@ export function AddressModal() {
 
           {list}
 
-          <button type="button" className="addr-close" aria-label="Закрыть" onClick={closeModal}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
-          </button>
-
-          <div className="map-ctl addr-ctl">
-            <div className="map-ctl-zoom">
-              <button type="button" className="map-ctl-btn" onClick={() => zoomBy(1)} aria-label="Приблизить">+</button>
-              <button type="button" className="map-ctl-btn" onClick={() => zoomBy(-1)} aria-label="Отдалить">−</button>
-            </div>
-            <button type="button" className="map-ctl-btn" onClick={locate} aria-label="Моё местоположение" title="Моё местоположение">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7.5 3L13.5 21z" /></svg>
-            </button>
-          </div>
+          <MapControls zoomBy={zoomBy} onLocate={locate} />
 
           {label !== undefined && problem && (
             <div className="addr-foot">

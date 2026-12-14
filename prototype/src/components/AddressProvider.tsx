@@ -1,6 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/lib/api";
+import { Button, CloseButton } from "./Button";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type Address = { lat: number; lng: number; label: string };
@@ -107,9 +108,10 @@ export function AddressProvider({ children }: { children: ReactNode }) {
     <AddressCtx.Provider value={value}>
       {children}
       <dialog ref={locationError} className="location-error" role="alertdialog" aria-labelledby="location-error-title">
+        <CloseButton />
         <h2 id="location-error-title" className="h3">Не удалось определить местоположение</h2>
         <form method="dialog">
-          <button type="submit" className="btn btn-primary btn-block">Хорошо</button>
+          <Button type="submit" block>Хорошо</Button>
         </form>
       </dialog>
     </AddressCtx.Provider>

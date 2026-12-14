@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
+import { ArrowButton, ButtonLink, ChipLink } from "./Button";
 import { Header } from "./Header";
 import { IChevron, IExpand } from "./icons";
 import { SearchField } from "./Search";
@@ -17,20 +18,8 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 export function HomeHero({ points }: { points: MapPoint[] }) {
   const router = useRouter();
-  const { address, ready, locate } = useAddress();
+  const { address } = useAddress();
   const center = address ?? CITY;
-  // при входе один раз за сессию спрашиваем геопозицию, если адрес ещё не выбран
-  useEffect(() => {
-    if (!ready || address) return;
-    try {
-      if (sessionStorage.getItem("proto.geoAsked")) return;
-      sessionStorage.setItem("proto.geoAsked", "1");
-    } catch {
-      /* приватный режим */
-    }
-    locate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
 
   const [near, setNear] = useState<MapPoint[] | null>(null);
   useEffect(() => {
@@ -45,7 +34,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
     <div className="hero">
       <div className="hero-bg" />
       <div className="wrap hero-in">
-        <Header onPurple />
+        <Header hint="home" />
         <h1 className="display">Кружки и секции <span className="hl">рядом с домом</span></h1>
         <SearchField className="hero-search" placeholder="Введите направление, название кружка или адрес" button />
         <div className="hero-map">
@@ -65,9 +54,9 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
             onMapClick={() => router.push(CATALOG_PATH)}
           />
           <Link href={CATALOG_PATH} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
-          <Link href={CATALOG_PATH} className="hero-map-expand" aria-label="Открыть карту">
+          <ButtonLink href={CATALOG_PATH} variant="plain" className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
-          </Link>
+          </ButtonLink>
         </div>
       </div>
       <div className="hero-wave" />
@@ -117,10 +106,10 @@ export function FeaturedClubs() {
     <HomeSection>
       <div className="section-head">
         <h2 className="h2">Высокий рейтинг</h2>
-        <Link href={catalogHref(new URLSearchParams({ sort: "rating", rating: "4.7" }))} className="chip chip-all">
+        <ChipLink href={catalogHref(new URLSearchParams({ sort: "rating", rating: "4.7" }))} className="chip-all">
           Все
           <IChevron />
-        </Link>
+        </ChipLink>
       </div>
       <div className="rail-wrap">
         <div ref={rail} className="rail" style={{ minHeight: 300 }} onScroll={onScroll}>
@@ -128,14 +117,10 @@ export function FeaturedClubs() {
         </div>
         {/* стрелки по краям ленты, поверх фото — как в Яндекс Еде */}
         {!edge.start && (
-          <button type="button" className="rail-btn l" aria-label="Назад" onClick={() => scroll(-1)}>
-            <IChevron dir="left" />
-          </button>
+          <ArrowButton className="rail-btn l" direction="left" label="Назад" onClick={() => scroll(-1)} />
         )}
         {!edge.end && (
-          <button type="button" className="rail-btn r" aria-label="Дальше" onClick={() => scroll(1)}>
-            <IChevron />
-          </button>
+          <ArrowButton className="rail-btn r" direction="right" label="Дальше" onClick={() => scroll(1)} />
         )}
       </div>
     </HomeSection>

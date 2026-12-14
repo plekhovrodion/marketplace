@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Button, ButtonLink } from "./Button";
 import { useEffect, useState } from "react";
 import { useAddress } from "./AddressProvider";
 import type { Booking, BookingClub } from "./Booking";
@@ -39,8 +39,8 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
         <h1 className="h1">Заявка не найдена</h1>
         <p className="muted t18">Похоже, страница открыта заново. Запишитесь ещё раз — это займёт минуту.</p>
         <div className="done-actions" style={{ maxWidth: 420, margin: "24px auto 0" }}>
-          <Link href={bookHref(club.id)} className="btn btn-primary btn-lg">Записаться</Link>
-          <Link href={clubHref(club.slug)} className="btn btn-outline btn-lg">К кружку</Link>
+          <ButtonLink href={bookHref(club.id)} large>Записаться</ButtonLink>
+          <ButtonLink href={clubHref(club.slug)} variant="outline" large>К кружку</ButtonLink>
         </div>
       </div>
     );
@@ -54,28 +54,28 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
 
   return (
     <div className="done">
-      <h1 className="h1">{b.kind === "trial" ? "Заявка отправлена" : "Вопрос отправлен"}</h1>
+      <h1 className="h1">Заявка отправлена</h1>
       <p className="t18">{club.name}</p>
       {b.kind === "trial" && date && interval && (
         <p className="t18">Желаемое время — {dayLong(new Date(date + "T12:00:00"))}, {interval}</p>
       )}
       <p className="muted t18" style={{ marginTop: 16 }}>
-        {b.kind === "trial" ? "Кружок свяжется с вами в течение часа, чтобы согласовать точное время занятия." : "Кружок ответит в течение дня."}
+        {b.kind === "trial" ? "Кружок свяжется с вами в течение часа, чтобы согласовать точное время занятия." : "Кружок свяжется с вами в течение дня."}
       </p>
       <p className="t18" style={{ overflowWrap: "anywhere" }}>{via} · {b.contact}</p>
       <div className="done-actions">
         {b.kind === "trial" && date && interval ? (
-          <button type="button" className="btn btn-outline btn-lg" onClick={() => downloadIcs(club, date, interval, b.at)}>
+          <Button variant="outline" large onClick={() => downloadIcs(club, date, interval, b.at)}>
             Добавить напоминание в календарь
-          </button>
+          </Button>
         ) : (
-          <Link href={CATALOG_PATH} className="btn btn-outline btn-lg">
+          <ButtonLink href={CATALOG_PATH} variant="outline" large>
             Смотреть другие кружки
-          </Link>
+          </ButtonLink>
         )}
-        <a href={route} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">
+        <ButtonLink href={route} target="_blank" rel="noreferrer" large>
           Как добраться
-        </a>
+        </ButtonLink>
       </div>
     </div>
   );

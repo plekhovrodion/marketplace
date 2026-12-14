@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
@@ -10,6 +9,7 @@ import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Crumbs, Header } from "./Header";
+import { Button, ButtonLink, Chip, CloseButton } from "./Button";
 import { IDown, IFilter } from "./icons";
 import { SearchField } from "./Search";
 import { asset, catalogHref, clubHref } from "@/lib/base";
@@ -23,6 +23,45 @@ const AGES = Array.from({ length: 18 }, (_, i) => i + 1);
 const MODAL_PRICES = [1000, 1500, 2000];
 const WALKS = [10, 20, 30];
 const RATINGS = [4.5, 4.7, 4.9];
+
+type FilterOptions = { value: Filters; pick: (patch: Partial<Filters>) => void };
+
+function TrialChip({ value, pick }: FilterOptions) {
+  return (
+    <Chip selected={!!value.trial} onClick={() => pick({ trial: value.trial ? undefined : true })}>
+      Бесплатное пробное занятие
+    </Chip>
+  );
+}
+
+function PriceChips({ value, pick, includeTrial }: FilterOptions & { includeTrial?: boolean }) {
+  return (
+    <div className="chips">
+      {MODAL_PRICES.map((price) => (
+        <Chip key={price} selected={value.priceMax === price} onClick={() => pick({ priceMax: value.priceMax === price ? undefined : price })}>
+          До {price}
+        </Chip>
+      ))}
+      {includeTrial && <TrialChip value={value} pick={pick} />}
+    </div>
+  );
+}
+
+function AgeChips({ value, pick }: FilterOptions) {
+  return (
+    <div className="chips chips-num">
+      {AGES.map((age) => {
+        const selected = value.ageFrom === age && value.ageTo === age;
+        const next = selected ? undefined : age;
+        return (
+          <Chip key={age} selected={selected} onClick={() => pick({ ageFrom: next, ageTo: next })}>
+            {age}
+          </Chip>
+        );
+      })}
+    </div>
+  );
+}
 
 const noop = () => {};
 
@@ -93,23 +132,23 @@ function FilterPop({ label, on, title, f, reset, apply, render, right }: {
     <div className={`fpop${right ? " fpop-r" : ""}${mobile ? "" : " fpop-fixed"}`} role="dialog" aria-label={title} ref={floating} style={mobile || !pos ? undefined : pos}>
       <div className="fpop-head">
         <b>{title}</b>
-        <button type="button" className="link" onClick={() => (mobile ? setV((x) => ({ ...x, ...reset })) : (apply({ ...f, ...reset }), close()))}>
+        <Button variant="link" onClick={() => (mobile ? setV((x) => ({ ...x, ...reset })) : (apply({ ...f, ...reset }), close()))}>
           Сбросить
-        </button>
+        </Button>
       </div>
       {render(mobile ? v : f, pick)}
       {mobile && (
-        <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => (apply(v), close())}>
+        <Button large block onClick={() => (apply(v), close())}>
           Применить
-        </button>
+        </Button>
       )}
     </div>
   );
   return (
     <div className="pop" ref={ref}>
-      <button type="button" ref={anchor} className={`chip${on ? " chip-out" : ""}${open ? " chip-open" : ""}`} onClick={() => (setV(f), setOpen((x) => !x))} aria-expanded={open}>
+      <Chip ref={anchor} active={on} onClick={() => (setV(f), setOpen((x) => !x))} aria-expanded={open}>
         {label} <IDown />
-      </button>
+      </Chip>
       {open && !mobile && pos && createPortal(panel, document.body)}
       {open && mobile && createPortal(<div className="sheet-wrap"><div className="sheet-backdrop" onClick={close} />{panel}</div>, document.body)}
     </div>
@@ -135,23 +174,23 @@ function SortPop({ value, options, changed, onPick }: { value: Sort; options: So
   const ref = useOutside(close, floating);
   return (
     <div className="pop" ref={ref}>
-      <button type="button" ref={anchor} className={`chip chip-icon${changed ? " chip-out" : ""}${open ? " chip-open" : ""}`} onClick={() => setOpen((x) => !x)} aria-expanded={open} aria-label={`Сортировка: ${SORT_NAME[value]}`} title={SORT_NAME[value]}>
+      <Chip ref={anchor} className="chip-icon" active={changed} onClick={() => setOpen((x) => !x)} aria-expanded={open} aria-label={`Сортировка: ${SORT_NAME[value]}`} title={SORT_NAME[value]}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4" />
         </svg>
-      </button>
+      </Chip>
       {open && pos && createPortal(
         <div className="sort-pop" role="menu" ref={floating} style={pos}>
           <b>Сначала показывать</b>
           {options.map((k) => (
-            <button key={k} type="button" role="menuitemradio" aria-checked={k === value} onClick={() => (onPick(k), close())}>
+            <Button key={k} variant="plain" role="menuitemradio" aria-checked={k === value} onClick={() => (onPick(k), close())}>
               {SORT_NAME[k]}
               {k === value && (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="m5 12.5 4.5 4.5L19 7.5" />
                 </svg>
               )}
-            </button>
+            </Button>
           ))}
         </div>,
         document.body,
@@ -244,17 +283,17 @@ export function Catalog({ initial }: { initial: Filters }) {
   return (
     <>
       <div className="cat-header">
-        <Header />
+        <Header hint="map" />
       </div>
       <div className={`catalog v-${view}`}>
         <div className="panel" ref={listRef}>
           <Crumbs items={crumbs} />
           <div className="cat-top">
           <div className="cat-bar">
-          <Link href="/" className="m-back" aria-label="На главную">
+          <ButtonLink href="/" variant="plain" className="m-back" aria-label="На главную">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
-          </Link>
+          </ButtonLink>
           <SearchField
             className="cat-search"
             placeholder="Название кружка или направление"
@@ -271,9 +310,9 @@ export function Catalog({ initial }: { initial: Filters }) {
               changed={f.sort != null}
               onPick={(k) => set({ sort: k === (address ? "near" : "rating") ? undefined : k })}
             />
-            <button type="button" className={`chip${activeCount(f) ? " chip-out" : ""}`} onClick={() => setModal(true)}>
+            <Chip active={activeCount(f) > 0} aria-haspopup="dialog" onClick={() => setModal(true)}>
               <IFilter /> Фильтры {activeCount(f) > 0 && <span className="chip-badge">{activeCount(f)}</span>}
-            </button>
+            </Chip>
             <FilterPop
               label={f.priceMax ? `До ${rub(f.priceMax)}` : "Цена"}
               on={f.priceMax != null}
@@ -281,15 +320,7 @@ export function Catalog({ initial }: { initial: Filters }) {
               f={f}
               reset={{ priceMax: undefined }}
               apply={setF}
-              render={(v, pick) => (
-                <div className="chips">
-                  {MODAL_PRICES.map((p) => (
-                    <button key={p} type="button" className={`chip${v.priceMax === p ? " chip-on" : ""}`} onClick={() => pick({ priceMax: v.priceMax === p ? undefined : p })}>
-                      До {p}
-                    </button>
-                  ))}
-                </div>
-              )}
+              render={(v, pick) => <PriceChips value={v} pick={pick} />}
             />
             <FilterPop
               label={ageLabel(f)}
@@ -299,26 +330,13 @@ export function Catalog({ initial }: { initial: Filters }) {
               f={f}
               reset={{ ageFrom: undefined, ageTo: undefined }}
               apply={setF}
-              render={(v, pick) => (
-                <div className="chips chips-num">
-                  {AGES.map((a) => {
-                    const on = v.ageFrom === a && v.ageTo === a;
-                    return (
-                      <button key={a} type="button" className={`chip${on ? " chip-on" : ""}`} onClick={() => pick(on ? { ageFrom: undefined, ageTo: undefined } : { ageFrom: a, ageTo: a })}>
-                        {a}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              render={(v, pick) => <AgeChips value={v} pick={pick} />}
             />
-            <button type="button" className={`chip${f.trial ? " chip-on" : ""}`} onClick={() => set({ trial: f.trial ? undefined : true })}>
-              Бесплатное пробное занятие
-            </button>
+            <TrialChip value={f} pick={set} />
             {dirty && (
-              <button type="button" className="chip chip-reset" onClick={resetAll}>
+              <Chip className="chip-reset" onClick={resetAll}>
                 Сбросить всё
-              </button>
+              </Chip>
             )}
           </div>
           </div>
@@ -329,9 +347,9 @@ export function Catalog({ initial }: { initial: Filters }) {
               <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
               <b>Нет подходящих вариантов</b>
               Попробуйте изменить запрос или убрать часть фильтров
-              <button type="button" className="btn btn-lav" onClick={resetAll}>
+              <Button variant="lav" onClick={resetAll}>
                 Сбросить фильтры
-              </button>
+              </Button>
             </div>
           )}
 
@@ -339,9 +357,9 @@ export function Catalog({ initial }: { initial: Filters }) {
             {res?.items.map((c) => <ClubCard key={c.id} c={c} hl={c.id === active} />)}
           </div>
           {res && res.items.length < res.total && (
-            <button type="button" className="btn btn-lav btn-block cat-more" onClick={loadMore} disabled={more}>
+            <Button variant="lav" block className="cat-more" onClick={loadMore} disabled={more}>
               {more ? "Загружаем…" : "Показать ещё"}
-            </button>
+            </Button>
           )}
         </div>
 
@@ -361,9 +379,9 @@ export function Catalog({ initial }: { initial: Filters }) {
               popupItem && !mobile ? (
                 <>
                   <ClubCard c={popupItem} />
-                  <Link href={clubHref(popupItem.slug)} className="btn btn-primary btn-block map-pop-more">
+                  <ButtonLink href={clubHref(popupItem.slug)} block className="map-pop-more">
                     Подробнее
-                  </Link>
+                  </ButtonLink>
                 </>
               ) : null
             }
@@ -372,16 +390,14 @@ export function Catalog({ initial }: { initial: Filters }) {
       </div>
       {mobile && view === "map" && popupItem && active && (
         <div className="m-card">
-          <button type="button" className="map-pop-x" aria-label="Закрыть" onClick={() => setActive(null)}>
-            ✕
-          </button>
+          <CloseButton onClick={() => setActive(null)} />
           <ClubCard c={popupItem} />
         </div>
       )}
       {mobile && !(view === "map" && active) && (
-        <button type="button" className="btn btn-primary view-toggle" onClick={() => (setView(view === "map" ? "list" : "map"), setActive(null), window.scrollTo({ top: 0 }))}>
+        <Button className="view-toggle" onClick={() => (setView(view === "map" ? "list" : "map"), setActive(null), window.scrollTo({ top: 0 }))}>
           {view === "map" ? "Показать списком" : "На карте"}
-        </button>
+        </Button>
       )}
       {modal && <FiltersModal value={{ ...f }} address={!!address} onClose={() => setModal(false)} onApply={(v) => (setF(v), setModal(false))} />}
     </>
@@ -406,7 +422,6 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  const age = v.ageFrom != null && v.ageFrom === v.ageTo ? v.ageFrom : null;
   const toggle = <K extends keyof Filters>(k: K, val: Filters[K]) => set({ [k]: v[k] === val ? undefined : val } as Partial<Filters>);
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
@@ -414,33 +429,20 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         <div className="modal-head">
           <h2 className="h3">Фильтры</h2>
           <div className="modal-head-r">
-            <button type="button" className="link" onClick={() => setV({ q: v.q, sort: v.sort })}>Сбросить</button>
-            <button type="button" className="icon-btn" aria-label="Закрыть" onClick={onClose}>✕</button>
+            <Button variant="link" onClick={() => setV({ q: v.q, sort: v.sort })}>Сбросить</Button>
+            <CloseButton onClick={onClose} />
           </div>
         </div>
 
         <div className="filters-modal-body">
         <div className="fgroup">
           <p>Цена занятия, ₽</p>
-          <div className="chips">
-            {MODAL_PRICES.map((p) => (
-              <button key={p} type="button" className={`chip${v.priceMax === p ? " chip-on" : ""}`} onClick={() => toggle("priceMax", p)}>
-                До {p}
-              </button>
-            ))}
-            <button type="button" className={`chip${v.trial ? " chip-on" : ""}`} onClick={() => set({ trial: v.trial ? undefined : true })}>Бесплатное пробное занятие</button>
-          </div>
+          <PriceChips value={v} pick={set} includeTrial />
         </div>
 
         <div className="fgroup">
           <p>Возраст ребёнка, лет</p>
-          <div className="chips chips-num">
-            {AGES.map((a) => (
-              <button key={a} type="button" className={`chip${age === a ? " chip-on" : ""}`} onClick={() => set(age === a ? { ageFrom: undefined, ageTo: undefined } : { ageFrom: a, ageTo: a })}>
-                {a}
-              </button>
-            ))}
-          </div>
+          <AgeChips value={v} pick={set} />
         </div>
 
         {address && (
@@ -448,9 +450,9 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
             <p>Время пешком</p>
             <div className="chips">
               {WALKS.map((w) => (
-                <button key={w} type="button" className={`chip${v.walk === w ? " chip-on" : ""}`} onClick={() => toggle("walk", w)}>
+                <Chip key={w} selected={v.walk === w} onClick={() => toggle("walk", w)}>
                   До {w} мин
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
@@ -460,9 +462,9 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
           <p>Оценка в 2ГИС</p>
           <div className="chips">
             {RATINGS.map((r) => (
-              <button key={r} type="button" className={`chip${v.rating === r ? " chip-on" : ""}`} onClick={() => toggle("rating", r)}>
+              <Chip key={r} selected={v.rating === r} onClick={() => toggle("rating", r)}>
                 От {r.toLocaleString("ru-RU")}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
@@ -471,9 +473,9 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
           <p>Формат занятий</p>
           <div className="chips">
             {FMTS.map((k) => (
-              <button key={k} type="button" className={`chip${v.fmt?.includes(k) ? " chip-on" : ""}`} onClick={() => set({ fmt: toggleFmt(v.fmt, k) })}>
+              <Chip key={k} selected={!!v.fmt?.includes(k)} onClick={() => set({ fmt: toggleFmt(v.fmt, k) })}>
                 {FMT_NAME[k]}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
@@ -481,9 +483,9 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         </div>
 
         <div className="modal-foot">
-          <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => onApply(v)} disabled={count === 0}>
+          <Button large block onClick={() => onApply(v)} disabled={count === 0}>
             {count == null ? "Показать" : count === 0 ? "Ничего не нашлось" : `Показать ${count.toLocaleString("ru-RU")} ${plural(count, "кружок", "кружка", "кружков")}`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

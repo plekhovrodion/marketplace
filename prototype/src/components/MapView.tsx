@@ -5,6 +5,7 @@ import { Clusterer, type InputMarker } from "@2gis/mapgl-clusterer";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { MapPoint } from "@/lib/catalog";
 import { simplifyMap } from "@/lib/mapStyle";
+import { MapControls } from "./MapControls";
 import { asset } from "@/lib/base";
 
 type Props = {
@@ -332,23 +333,11 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
         </div>
       )}
       {controls && (
-        <div className="map-ctl">
-          <div className="map-ctl-zoom">
-            <button type="button" className="map-ctl-btn" onClick={() => zoomBy(1)} aria-label="Приблизить">+</button>
-            <button type="button" className="map-ctl-btn" onClick={() => zoomBy(-1)} aria-label="Отдалить">−</button>
-          </div>
-          {(home || onLocate) && (
-            <button
-              type="button"
-              className="map-ctl-btn"
-              onClick={home ? toHome : onLocate}
-              aria-label={home ? "К моему адресу" : "Определить моё местоположение"}
-              title={home ? "К моему адресу" : "Определить моё местоположение"}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21z" /></svg>
-            </button>
-          )}
-        </div>
+        <MapControls
+          zoomBy={zoomBy}
+          onLocate={home ? toHome : onLocate}
+          locateLabel={home ? "К моему адресу" : undefined}
+        />
       )}
     </>
   );

@@ -8,8 +8,9 @@ import { plural } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { CatIcon } from "./CatIcon";
+import { BackButton, Button, ClearButton } from "./Button";
 import { ISearch } from "./icons";
-import { asset, CATALOG_PATH, clubHref, searchHref } from "@/lib/base";
+import { CATALOG_PATH, clubHref, searchHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 type Cat = { slug: string; name: string; count: number };
@@ -143,12 +144,9 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
         }}
       >
         {open && mobile && (
-          <button type="button" className="sf-back" aria-label="Назад" onClick={close}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
-          </button>
+          <BackButton className="sf-back" label="Назад" onClick={close} />
         )}
-        <label className="sf-box">
+        <label className={s ? "sf-box sf-filled" : "sf-box"}>
           <ISearch />
           <input
             ref={input}
@@ -166,14 +164,12 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
             autoComplete="off"
           />
           {onValue && q && (
-            <button type="button" className="icon-btn sf-clear" aria-label="Очистить" onClick={() => (setQ(""), onQuery?.(""))}>
-              ✕
-            </button>
+            <ClearButton input={input} onClear={() => (setQ(""), onQuery?.(""))} />
           )}
           {button && s && !mobile && (
-            <button type="submit" className="btn btn-primary sf-go">
+            <Button type="submit" className="sf-go">
               Найти
-            </button>
+            </Button>
           )}
         </label>
       </form>
@@ -181,9 +177,9 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
         <div className="sf-menu" role="listbox">
           {s.length < 2 && <p className="sf-title">Популярные направления</p>}
           {rows.map((r, i) => (
-            <button key={r.key} type="button" role="option" aria-selected={i === hi} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={r.act}>
+            <Button key={r.key} variant="plain" role="option" aria-selected={i === hi} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={r.act}>
               {r.node}
-            </button>
+            </Button>
           ))}
         </div>
       )}

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { clubHref, catalogHref } from "../src/lib/base";
+import { bookHref, clubHref, catalogHref } from "../src/lib/base";
 import { allClubs, getClubBySlug } from "../src/lib/data";
 import { canonicalDestination } from "../src/lib/routes";
 
 describe("публичные адреса каталога", () => {
+  it("открывает заявку без даты и пробное занятие по разным ссылкам", () => {
+    expect(bookHref("42", "lead")).toBe("/kruzhok/zayavka/?id=42");
+    expect(bookHref("42", "trial")).toBe("/kruzhok/zapis/?id=42");
+    expect(bookHref("42")).toBe(bookHref("42", "trial"));
+  });
+
   it("использует стабильные, уникальные ЧПУ для всех организаций", () => {
     const clubs = allClubs();
     expect(new Set(clubs.map((club) => club.slug)).size).toBe(clubs.length);
@@ -44,6 +50,7 @@ describe.skipIf(!server)("переходы на локальном HTTP-серв
     ["/index.php", "/"],
     ["/kruzhki", "/catalog/"],
     ["/catalog", "/catalog/"],
+    [`/kruzhok/zayavka?id=${club.id}`, bookHref(club.id, "lead")],
     ["/kruzhki/?q=Футбол&priceMax=1000", catalogHref(new URLSearchParams("q=Футбол&priceMax=1000"))],
     [`/kruzhok/?id=${club.id}`, clubHref(club.slug)],
     [clubHref(club.slug).slice(0, -1), clubHref(club.slug)],

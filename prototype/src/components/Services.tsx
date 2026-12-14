@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { ApplyButton } from "./BookingChoice";
+import { Button, CloseButton } from "./Button";
 import { useRef, useState } from "react";
-import { bookHref } from "@/lib/base";
 import { photoUrl } from "@/lib/catalog";
 import { rub } from "@/lib/format";
 import type { Details, Service } from "@/lib/mock";
 
-export function Services({ clubId, photos, details }: { clubId: string; photos: string[]; details: Details }) {
+export function Services({ onApply, photos, details }: { onApply: () => void; photos: string[]; details: Details }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Service | null>(null);
   const image = (s: Service) => photoUrl(photos[(s.photo + 1) % photos.length]);
@@ -16,8 +16,8 @@ export function Services({ clubId, photos, details }: { clubId: string; photos: 
     <>
       <div className="services">
         {details.services.map((s) => (
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="service"
             key={s.title}
             aria-haspopup="dialog"
@@ -36,7 +36,7 @@ export function Services({ clubId, photos, details }: { clubId: string; photos: 
             <span className="service-price">
               <b>{rub(s.price)}</b> <span className="t14 muted">{s.lessons} занятий</span>
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <dialog
@@ -47,7 +47,7 @@ export function Services({ clubId, photos, details }: { clubId: string; photos: 
         onClose={(e) => { if (!e.currentTarget.open) setSelected(null); }}
       >
         <div className="service-content">
-          <button type="button" className="icon-btn" aria-label="Закрыть" onClick={() => dialog.current?.close()}>✕</button>
+          <CloseButton />
           {selected && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +60,10 @@ export function Services({ clubId, photos, details }: { clubId: string; photos: 
                   <div><dt>Длительность занятия</dt><dd>{details.lessonMinutes} мин</dd></div>
                   <div><dt>Стоимость за {selected.lessons} занятий</dt><dd>{rub(selected.price)}</dd></div>
                 </dl>
-                <Link href={bookHref(clubId)} className="btn btn-primary btn-block">Оставить заявку</Link>
+                <ApplyButton onApply={() => {
+                  dialog.current?.close();
+                  onApply();
+                }} />
               </div>
             </>
           )}

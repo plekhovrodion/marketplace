@@ -1,16 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { km, photoUrl, travel, type MapPoint } from "@/lib/catalog";
 import { minutes } from "@/lib/format";
-import { ripple } from "@/lib/ripple";
+import { ApplyButton } from "./BookingChoice";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
-import { ICar, IChevron, IExpand, IWalk } from "./icons";
-import { asset, bookHref } from "@/lib/base";
+import { ArrowButton, Button, CloseButton } from "./Button";
+import { ICar, IExpand, IWalk } from "./icons";
+import { asset } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
 
@@ -78,24 +78,20 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
     <>
       <div className={`gallery g-${shown.length}`}>
         {shown.map((p, i) => (
-          <button key={p} type="button" onClick={() => setOpen(i)} aria-label={`Фото ${i + 1}`}>
+          <Button key={p} variant="plain" onClick={() => setOpen(i)} aria-label={`Фото ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoUrl(p)} alt={i === 0 ? name : ""} />
             {i === shown.length - 1 && photos.length > shown.length && <span className="more">+{photos.length - shown.length}</span>}
-          </button>
+          </Button>
         ))}
       </div>
       {open != null && (
         <div className="lightbox" onClick={() => setOpen(null)}>
-          <button type="button" aria-label="Назад" onClick={(e) => (e.stopPropagation(), setOpen((open - 1 + photos.length) % photos.length))}>
-            <IChevron dir="left" />
-          </button>
+          <ArrowButton direction="left" label="Назад" onClick={(e) => (e.stopPropagation(), setOpen((open - 1 + photos.length) % photos.length))} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photoUrl(photos[open])} alt="" onClick={(e) => e.stopPropagation()} />
-          <button type="button" aria-label="Вперёд" onClick={(e) => (e.stopPropagation(), setOpen((open + 1) % photos.length))}>
-            <IChevron />
-          </button>
-          <button type="button" className="close" aria-label="Закрыть">✕</button>
+          <ArrowButton direction="right" label="Вперёд" onClick={(e) => (e.stopPropagation(), setOpen((open + 1) % photos.length))} />
+          <CloseButton onClick={() => setOpen(null)} />
           <p className="lightbox-count">
             {open + 1} из {photos.length}
           </p>
@@ -105,11 +101,10 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   );
 }
 
-type AsideClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; photo: string };
+type AsideClub = { id: string; name: string; address: string; lat: number; lng: number; photo: string };
 
-export function ClubAside({ club }: { club: AsideClub }) {
-  const { address, ready, openModal, locate } = useAddress();
-  const mobile = useMobile();
+export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => void }) {
+  const { address, locate } = useAddress();
   const t = address ? travel(km(address, club)) : null;
   const [big, setBig] = useState(false);
   useEffect(() => {
@@ -122,32 +117,23 @@ export function ClubAside({ club }: { club: AsideClub }) {
   return (
     <aside className="aside">
       <div className="where" id="where">
-        <div className="where-map" role="button" tabIndex={0} onClick={() => setBig(true)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setBig(true)} aria-label="Открыть карту">
+        <div className="where-map">
           <MapView center={club} zoom={14} points={pt} fit={false} controls={false} interactive={false} />
-          <span className="hero-map-expand" aria-hidden>
-            <IExpand />
-          </span>
+          <Button variant="plain" className="where-expand" aria-label="Открыть карту" aria-haspopup="dialog" onClick={() => setBig(true)}>
+            <span className="hero-map-expand"><IExpand /></span>
+          </Button>
         </div>
         <div className="where-body">
           <p className="where-address">{club.address}, Москва</p>
-          {ready && address && t ? (
+          {t && (
             <div className="travel">
               <span><IWalk /> {minutes(t.walk)} пешком</span>
               <span><ICar /> {minutes(t.car)} на машине</span>
             </div>
-          ) : (
-            <>
-              <p className="muted t14">Укажите свой адрес, чтобы узнать время в пути пешком и на машине.</p>
-              <button type="button" className="btn btn-lav btn-block" onClick={openModal}>
-                {mobile ? "Выбрать адрес" : "Указать адрес"}
-              </button>
-            </>
           )}
         </div>
       </div>
-      <Link href={bookHref(club.id)} className="btn btn-primary btn-xl btn-block btn-ripple" onPointerDown={ripple}>
-        Оставить заявку
-      </Link>
+      <ApplyButton onApply={onApply} />
       {big && createPortal(
         <div className="modal-backdrop" onMouseDown={() => setBig(false)}>
           <div className="modal map-modal" role="dialog" aria-modal="true" aria-label="Карта кружка" onMouseDown={(e) => e.stopPropagation()}>
@@ -156,7 +142,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
                 <h2 className="h3">{club.name}</h2>
                 <p className="muted">{club.address}, Москва</p>
               </div>
-              <button type="button" className="icon-btn" aria-label="Закрыть" onClick={() => setBig(false)}>✕</button>
+              <CloseButton onClick={() => setBig(false)} />
             </div>
             <div className="map-modal-map">
               <MapView center={club} zoom={15} points={pt} home={address} onLocate={() => locate()} fit={false} />
