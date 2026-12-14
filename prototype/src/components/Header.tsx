@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { IChevron } from "./icons";
 import { useAddress } from "./AddressProvider";
 import { asset } from "@/lib/base";
 
@@ -32,7 +33,7 @@ export function Crumbs({ items }: { items: { href?: string; label: string }[] })
     <nav className="crumbs" aria-label="Навигация">
       {items.map((it, i) => (
         <span key={i} style={{ display: "contents" }}>
-          {i > 0 && <i>›</i>}
+          {i > 0 && <IChevron />}
           {it.href ? <Link href={it.href}>{it.label}</Link> : <span>{it.label}</span>}
         </span>
       ))}

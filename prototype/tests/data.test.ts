@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SPORT_GROUP, km, travel } from "@/lib/catalog";
-import { countByCat, getClub, nearPoints, photosOf, search, similar, suggest, topRated } from "@/lib/data";
+import { countByCat, getClub, nearPoints, photosOf, search, similar, suggest, featuredClubs } from "@/lib/data";
 import { details } from "@/lib/mock";
 
 const HOME = { lat: 55.7337, lng: 37.5893 };
@@ -27,14 +27,20 @@ describe("каталог", () => {
     expect(search({ cat: "sport" }).total).toBe(countByCat().sport);
   });
 
-  it("цена, пробное, рейтинг, возраст", () => {
+  it("цена, пробное, возраст", () => {
     for (const c of all({ priceMax: 1000 })) expect(c.price).toBeLessThanOrEqual(1000);
     for (const c of all({ trial: true })) expect(c.trial).toBe(true);
-    for (const c of all({ rating: 4.8 })) expect(c.rating).toBeGreaterThanOrEqual(4.8);
     for (const c of all({ ageFrom: 7, ageTo: 7 })) {
       expect(c.ageMin).toBeLessThanOrEqual(7);
       expect(c.ageMax).toBeGreaterThanOrEqual(7);
     }
+  });
+
+  it("оценки 2ГИС передаются без подстановок, фильтр исключает пустые", () => {
+    const items = all({});
+    expect(items.some(c => c.rating === null)).toBe(true);
+    expect(items.every(c => c.rating === getClub(c.id)?.rating)).toBe(true);
+    expect(all({ rating: 4.8 })).toEqual(items.filter(c => c.rating != null && c.rating >= 4.8));
   });
 
   it("время пешком считается от адреса", () => {
@@ -68,8 +74,8 @@ describe("каталог", () => {
     for (let i = 1; i < near.length; i++) expect(near[i].km!).toBeGreaterThanOrEqual(near[i - 1].km!);
     const price = search({ sort: "price" }).items;
     for (let i = 1; i < price.length; i++) expect(price[i].price).toBeGreaterThanOrEqual(price[i - 1].price);
-    const rating = search({ sort: "rating" }).items;
-    for (let i = 1; i < rating.length; i++) expect(rating[i].rating).toBeLessThanOrEqual(rating[i - 1].rating);
+    const rated = all({ sort: "rating" });
+    for (let i = 1; i < rated.length; i++) expect(rated[i].rating ?? 0).toBeLessThanOrEqual(rated[i - 1].rating ?? 0);
     // с адресом по умолчанию — ближе к дому
     expect(search({ ...HOME }).items.map((c) => c.id)).toEqual(near.map((c) => c.id));
   });
@@ -83,12 +89,12 @@ describe("каталог", () => {
 });
 
 describe("подборки", () => {
-  it("высокий рейтинг: 4 кружка разных направлений", () => {
+  it("4 кружка разных направлений", () => {
     for (const from of [null, HOME]) {
-      const r = topRated(from);
+      const r = featuredClubs(from);
       expect(r).toHaveLength(4);
-      expect(new Set(r.map((c) => c.cats[0])).size).toBe(4);
       for (const c of r) expect(c.rating).toBeGreaterThanOrEqual(4.7);
+      expect(new Set(r.map((c) => c.cats[0])).size).toBe(4);
     }
   });
 
@@ -125,9 +131,23 @@ describe("мок-детали кружка", () => {
       const d = details(c);
       expect(d.week).toHaveLength(7);
       expect(d.week.filter(Boolean).length).toBeGreaterThanOrEqual(3);
-      for (const s of d.week) if (s) expect(s[1]).toBeGreaterThan(s[0]);
+      for (const span of d.week) {
+        if (!span) continue;
+        const [start, end] = span;
+        // У некоторых клубов рабочий день заканчивается после полуночи.
+        if (end < start) {
+          expect(c.hours).toContain(`${start}:00–${String(end).padStart(2, "0")}:00`);
+        } else if (start === end) {
+          // В модели хранятся целые часы, например 17:10–17:55 даёт [17, 17].
+          const short = c.hours?.match(new RegExp(`${start}:([0-5][0-9])–${end}:([0-5][0-9])`));
+          expect(Number(short?.[2])).toBeGreaterThan(Number(short?.[1]));
+        } else {
+          expect(end).toBeGreaterThan(start);
+        }
+      }
       expect(d.teachers.length).toBeGreaterThan(0);
       expect(d.services.length).toBeGreaterThan(0);
+      for (const s of d.services) expect(d.teachers.map(t => t.name)).toContain(s.teacher);
       expect(d.description.join(" ")).toContain(c.name);
       expect(photosOf(c).length).toBeGreaterThan(0);
     }

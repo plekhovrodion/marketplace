@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
@@ -75,7 +75,24 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
   );
 }
 
-export function TopRated() {
+export function HomeSection({ children }: { children: ReactNode }) {
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const node = section.current;
+    if (!node || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      node.classList.add("revealed");
+      observer.disconnect();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return <section ref={section} className="section">{children}</section>;
+}
+
+export function FeaturedClubs() {
   const { address, ready } = useAddress();
   const [items, setItems] = useState<ClubItem[] | null>(null);
   const seq = useRef(0);
@@ -97,9 +114,9 @@ export function TopRated() {
       .catch(() => {});
   }, [address, ready]);
   return (
-    <section className="section">
+    <HomeSection>
       <div className="section-head">
-        <h2 className="h2">Высокий рейтинг</h2>
+        <h2 className="h2">Высокий рейтинг в 2ГИС</h2>
         <Link href={catalogHref(new URLSearchParams({ sort: "rating", rating: "4.7" }))} className="chip chip-all">
           Все
           <IChevron />
@@ -121,6 +138,6 @@ export function TopRated() {
           </button>
         )}
       </div>
-    </section>
+    </HomeSection>
   );
 }

@@ -123,7 +123,7 @@ const ageLabel = (f: Filters) =>
 const activeCount = (f: Filters) =>
   [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating].filter((x) => x != null).length;
 
-const SORT_NAME = { near: "Ближе к дому", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
+const SORT_NAME = { near: "Ближе к дому", rating: "С высокой оценкой в 2ГИС", price: "Дешевле", expensive: "Дороже" } as const;
 type Sort = keyof typeof SORT_NAME;
 
 /** Сортировка — маленькая кнопка-иконка с меню «Сначала показывать» */
@@ -457,7 +457,7 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         )}
 
         <div className="fgroup">
-          <p>Оценка Учи.ру</p>
+          <p>Оценка в 2ГИС</p>
           <div className="chips">
             {RATINGS.map((r) => (
               <button key={r} type="button" className={`chip${v.rating === r ? " chip-on" : ""}`} onClick={() => toggle("rating", r)}>

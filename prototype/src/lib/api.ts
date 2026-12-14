@@ -70,8 +70,8 @@ export async function apiFetch(url: string): Promise<Response> {
     case "search":
       return json(d.suggest(p.get("q") ?? ""));
     case "top": {
-      let list = d.topRated(from, 12);
-      if (list.length < 8) list = d.topRated(null, 12);
+      let list = d.featuredClubs(from, 12);
+      if (list.length < 8) list = d.featuredClubs(null, 12);
       return json({ items: list.map((c) => d.toItem(c, from)) });
     }
   }

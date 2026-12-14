@@ -129,6 +129,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
           </span>
         </div>
         <div className="where-body">
+          <p className="where-address">{club.address}, Москва</p>
           {ready && address && t ? (
             <div className="travel">
               <span><IWalk /> {minutes(t.walk)} пешком</span>
@@ -136,7 +137,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
             </div>
           ) : (
             <>
-              <p className="muted t14" style={{ margin: "4px 0 16px" }}>Укажите адрес, чтобы узнать время в пути пешком и на машине.</p>
+              <p className="muted t14">Укажите свой адрес, чтобы узнать время в пути пешком и на машине.</p>
               <button type="button" className="btn btn-lav btn-block" onClick={openModal}>
                 {mobile ? "Выбрать адрес" : "Указать адрес"}
               </button>

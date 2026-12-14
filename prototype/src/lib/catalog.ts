@@ -20,8 +20,9 @@ export type Club = {
   /** цена одного занятия, ₽ */
   price: number;
   trial: boolean;
-  /** оценка Учи.ру */
-  rating: number;
+  /** Оценка из выгрузки 2ГИС */
+  rating: number | null;
+  reviews: number | null;
   online: boolean;
   photoSet: string;
   /** фото галереи, первое — на метке карты (scripts/assign-photos.py) */

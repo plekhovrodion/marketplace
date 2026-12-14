@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, formatPhone, phoneDigits, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { IChevron } from "./icons";
@@ -20,23 +20,13 @@ export type Booking = {
   at: number;
 };
 
-// время — «расплывчато»: часть дня, точное время клуб предложит сам
-const PARTS: { id: string; label: string; from: number; to: number }[] = [
-  { id: "morning", label: "Утро", from: 9, to: 12 },
-  { id: "day", label: "День", from: 12, to: 16 },
-  { id: "evening", label: "Вечер", from: 16, to: 20 },
-];
-export const partText = (id: string | null) => {
-  const p = PARTS.find((x) => x.id === id);
-  return p ? `${p.label.toLowerCase()}, ${p.from}:00–${p.to}:00` : null;
-};
+const PARTS = [
+  { id: "morning", time: "9:00–12:00" },
+  { id: "day", time: "12:00–16:00" },
+  { id: "evening", time: "16:00–20:00" },
+] as const;
 const CHANNELS = ["Звонок", "Telegram", "WhatsApp", "MAX"];
 
-const hash = (s: string) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function Booking({ club, week, initialTab }: { club: BookingClub; week: ([number, number] | null)[]; initialTab: "trial" | "lead" }) {
@@ -51,15 +41,10 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
     return out;
   }, []);
   const open = (d: Date) => week[d.getDay()] != null;
-  const partFree = (d: Date, p: (typeof PARTS)[number]) => {
-    const h = week[d.getDay()];
-    if (!h || h[0] >= p.to || h[1] <= p.from) return false;
-    return hash(`${club.id}${iso(d)}${p.id}`) % 5 !== 0; // часть слотов уже занята
-  };
-  const firstOpen = days.findIndex(open);
+  const schedule = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [date, setDate] = useState<number | null>(null);
-  const [part, setPart] = useState<string | null>(null);
+  const [part, setPart] = useState<(typeof PARTS)[number] | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [channel, setChannel] = useState("Звонок");
@@ -71,16 +56,21 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
   const month = MONTHS_NOM[shown[0].getMonth()] + (shown[shown.length - 1].getMonth() !== shown[0].getMonth() ? ` — ${MONTHS_NOM[shown[shown.length - 1].getMonth()]}` : "");
   const sel = date != null ? days[date] : null;
 
+  const scheduleErr = !sel && !part ? "Выберите день и время" : !sel ? "Выберите день" : !part ? "Выберите время" : null;
   const nameErr = tried && name.trim().length < 2 ? "Как к вам обращаться?" : null;
   const phoneErr = tried && phoneDigits(phone) !== 11 ? "Введите номер полностью: +7 и 10 цифр" : null;
   const trialLabel = club.trial ? "Записаться на пробное" : "Записаться на занятие";
 
   const submit = async () => {
     setTried(true);
+    if (tab === "trial" && scheduleErr) {
+      schedule.current?.focus();
+      return;
+    }
     if (name.trim().length < 2 || phoneDigits(phone) !== 11) return;
     setSending(true);
     const b: Booking = {
-      kind: tab, clubId: club.id, date: tab === "trial" && sel ? iso(sel) : null, part: tab === "trial" ? part : null,
+      kind: tab, clubId: club.id, date: tab === "trial" && sel ? iso(sel) : null, part: tab === "trial" ? part?.id ?? null : null,
       parentName: name.trim(), phone, channel, comment: comment.trim(), at: Date.now(),
     };
     try {
@@ -92,10 +82,9 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
     router.push(doneHref(club.id));
   };
 
-  const contacts = (n: number) => (
+  const contacts = (
     <section className="step">
       <div className="step-head">
-        <i>{n}</i>
         <h2>Ваши контакты</h2>
       </div>
       <div className="fields">
@@ -158,10 +147,9 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
       <div className="book">
         <div>
           {tab === "trial" && (
-            <section className="step">
+            <section className="step" ref={schedule} tabIndex={-1} aria-labelledby="schedule-title">
               <div className="step-head">
-                <i>1</i>
-                <h2>Выберите день и время</h2>
+                <h2 id="schedule-title">Выберите день и время</h2>
               </div>
               <span className="label">{month}</span>
               <div className="dates">
@@ -176,10 +164,8 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
                       type="button"
                       className={`date${date === i ? " on" : ""}`}
                       disabled={!open(d)}
-                      onClick={() => {
-                        setDate(date === i ? null : i);
-                        setPart(null);
-                      }}
+                      aria-pressed={date === i}
+                      onClick={() => setDate(i)}
                       title={open(d) ? dayLong(d) : "Клуб не работает"}
                     >
                       <small>{WD[d.getDay()]}</small>
@@ -191,25 +177,20 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
                   <IChevron />
                 </button>
               </div>
-              {sel && (
-                <div style={{ marginTop: 24 }}>
-                  <span className="label">Время</span>
-                  <div className="slots">
-                    {PARTS.map((p) => {
-                      const free = partFree(sel, p);
-                      return (
-                        <button key={p.id} type="button" className={`slot${part === p.id ? " on" : ""}`} disabled={!free} onClick={() => setPart(part === p.id ? null : p.id)}>
-                          <span>{p.label}</span>
-                          <small>{free ? `${p.from}:00–${p.to}:00` : "нет мест"}</small>
-                        </button>
-                      );
-                    })}
-                  </div>
+              <div style={{ marginTop: 24 }}>
+                <span className="label" id="time-label">Время</span>
+                <div className="slots slots-time" role="group" aria-labelledby="time-label">
+                  {PARTS.map((p) => (
+                    <button key={p.id} type="button" className={`slot${part === p ? " on" : ""}`} aria-pressed={part === p} onClick={() => setPart(p)}>
+                      <span>{p.time}</span>
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+              {tried && scheduleErr && <p className="err-text" role="alert">{scheduleErr}</p>}
             </section>
           )}
-          {contacts(tab === "trial" ? 2 : 1)}
+          {contacts}
         </div>
 
         <aside className="summary">
@@ -221,7 +202,7 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
               </div>
               <div className="sum-row">
                 <small>Дата и время</small>
-                <span key={`${sel}-${part}`}>{sel ? `${dayLong(sel)}, ${part ? partText(part) : "время уточнит клуб"}` : "Не выбраны — клуб позвонит и предложит"}</span>
+                <span>{sel ? dayLong(sel) : "Выберите день"}{part ? `, ${part.time}` : sel ? ", выберите время" : " и время"}</span>
               </div>
               <div className="sum-sep" />
               <div className="sum-cost">

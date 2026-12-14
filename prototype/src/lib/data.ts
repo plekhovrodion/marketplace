@@ -43,7 +43,7 @@ function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng:
   if (f.ageTo != null && c.ageMin > f.ageTo) return false;
   if (f.priceMax != null && c.price > f.priceMax) return false;
   if (f.trial && !c.trial) return false;
-  if (f.rating != null && c.rating < f.rating) return false;
+  if (f.rating != null && (c.rating == null || c.rating < f.rating)) return false;
   if (f.fmt?.includes("online") && !c.online) return false;
   if (f.fmt?.includes("individual") && !individual(c)) return false;
   if (f.walk != null && from && travel(km(from, c)).walk > f.walk) return false;
@@ -69,6 +69,10 @@ export function toItem(c: Club, from?: { lat: number; lng: number } | null): Clu
 /** запрос, совпадающий с названием направления («Футбол», «Спорт»), ищет по направлению целиком */
 const catByQuery = (q?: string) => (q ? CATEGORIES.find((k) => norm(k.name) === norm(q.trim()))?.slug : undefined);
 
+function byRating(a: Club, b: Club) {
+  return (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0);
+}
+
 export function search(f: Filters, offset = 0, limit = 24) {
   const qcat = catByQuery(f.q);
   if (qcat) f = { ...f, cat: qcat, q: undefined };
@@ -78,9 +82,9 @@ export function search(f: Filters, offset = 0, limit = 24) {
   const dist = from ? new Map(list.map((c) => [c.id, km(from, c)])) : null;
   const sort = f.sort ?? (from ? "near" : "rating");
   if (sort === "near" && dist) list = list.sort((a, b) => dist.get(a.id)! - dist.get(b.id)!);
-  else if (sort === "price") list = list.sort((a, b) => a.price - b.price || b.rating - a.rating);
-  else if (sort === "expensive") list = list.sort((a, b) => b.price - a.price || b.rating - a.rating);
-  else list = list.sort((a, b) => b.rating - a.rating || (dist ? dist.get(a.id)! - dist.get(b.id)! : 0) || a.name.localeCompare(b.name));
+  else if (sort === "price") list = list.sort((a, b) => a.price - b.price);
+  else if (sort === "expensive") list = list.sort((a, b) => b.price - a.price);
+  else list.sort(byRating);
   const points: MapPoint[] = list.map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? ""]);
   return { total: list.length, items: list.slice(offset, offset + limit).map((c) => toItem(c, from)), points };
 }
@@ -95,18 +99,18 @@ export function similar(c: Club, n = 4) {
     .map(([x]) => x);
 }
 
-/** «Высокий рейтинг» на главной: лучшие рядом с адресом (или по городу) из разных направлений. */
-export function topRated(from: { lat: number; lng: number } | null, n = 4) {
-  const pool = CLUBS.filter((c) => c.rating >= 4.7 && (!from || km(from, c) < 4));
+/** Подборка кружков разных направлений на главной. */
+export function featuredClubs(from: { lat: number; lng: number } | null, n = 4) {
+  const pool = CLUBS.filter((c) => c.rating != null && c.rating >= 4.7 && (!from || km(from, c) < 4)).sort(byRating);
   const seen = new Set<string>();
   const out: Club[] = [];
-  for (const c of pool.sort((a, b) => b.rating - a.rating || a.id.localeCompare(b.id))) {
+  for (const c of pool) {
     if (seen.has(c.cats[0]) || !photosOf(c).length) continue;
     seen.add(c.cats[0]);
     out.push(c);
     if (out.length === n) return out;
   }
-  // разных направлений не хватило — добираем лучшими из оставшихся
+  // разных направлений не хватило — добавляем остальные
   for (const c of pool) {
     if (out.length === n) break;
     if (!out.includes(c) && photosOf(c).length) out.push(c);
@@ -143,7 +147,7 @@ export function suggest(q: string) {
     const n = norm(c.name);
     return words.every((w) => n.split(/[^a-zа-я0-9]+/).some((x) => x.startsWith(w)));
   })
-    .sort((a, b) => b.rating - a.rating)
+    .sort(byRating)
     .slice(0, 4)
     .map((c) => ({ id: c.id, slug: c.slug, name: c.name, address: c.address, photo: photosOf(c)[0] ?? "" }));
   return { cats, clubs: byName };

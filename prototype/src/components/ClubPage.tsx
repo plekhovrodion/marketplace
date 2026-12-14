@@ -9,8 +9,9 @@ import { Crumbs, Header } from "@/components/Header";
 import { ICheck, IGlobe, ITg, IVk, IWa } from "@/components/icons";
 import { useData } from "@/lib/api";
 import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
-import { CITY, photoUrl } from "@/lib/catalog";
-import { ageText, rub } from "@/lib/format";
+import { Services } from "./Services";
+import { CITY } from "@/lib/catalog";
+import { ageText, plural, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
@@ -45,20 +46,22 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
           <div className="club-main">
             <Crumbs items={[{ href: "/", label: "Главная" }, { href: CATALOG_PATH, label: CITY.name }, { label: c.name }]} />
             <h1 className="display club-title">{c.name}</h1>
-            <div className="club-sub">
-              <span className="badge badge-inline tip" tabIndex={0}>
-                {c.rating.toFixed(1)}
-                <span className="tip-box" role="tooltip">
-                  <b>Оценка Учи.ру</b>
-                  Рассчитываем по отзывам родителей и проверке кружка
-                </span>
-              </span>
-              {c.trial && (
-                <span className="trial-tag" style={{ fontSize: 16 }}>
-                  <ICheck /> Бесплатное пробное занятие
-                </span>
-              )}
-            </div>
+            {(c.rating != null || c.trial) && (
+              <div className="club-sub">
+                {c.rating != null && (
+                  <span className="club-rating">
+                    <span className="badge badge-inline">{c.rating.toFixed(1).replace(".", ",")}</span>
+                    Оценка в 2ГИС
+                    {!!c.reviews && <span className="muted">· {c.reviews.toLocaleString("ru-RU")} {plural(c.reviews, "отзыв", "отзыва", "отзывов")}</span>}
+                  </span>
+                )}
+                {c.trial && (
+                  <span className="trial-tag" style={{ fontSize: 16 }}>
+                    <ICheck /> Бесплатное пробное занятие
+                  </span>
+                )}
+              </div>
+            )}
             <ClubTabs />
 
             <section id="about" className="block" style={{ paddingTop: 0 }}>
@@ -115,21 +118,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
 
             <section id="services" className="block">
               <h2 className="h3">Услуги</h2>
-              <div className="services">
-                {d.services.map((s) => (
-                  <div key={s.title} className="service">
-                    <div className="service-photo">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {photos.length > 0 && <img src={photoUrl(photos[(s.photo + 1) % photos.length])} alt="" loading="lazy" />}
-                    </div>
-                    <b>{s.title}</b>
-                    <p className="t14 muted">{s.subtitle}</p>
-                    <p style={{ marginTop: 4 }}>
-                      <b style={{ display: "inline" }}>{rub(s.price)}</b> <span className="t14 muted">{s.lessons} занятий</span>
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <Services clubId={c.id} photos={photos} details={d} />
             </section>
 
             <section id="team" className="block">

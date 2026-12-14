@@ -15,7 +15,7 @@ function rng(seed: string) {
 const pick = <T,>(r: () => number, a: T[]) => a[Math.floor(r() * a.length)];
 
 export type Teacher = { name: string; role: string; initials: string; color: string };
-export type Service = { title: string; subtitle: string; price: number; lessons: number; photo: number };
+export type Service = { title: string; subtitle: string; price: number; lessons: number; photo: number; teacher: string };
 export type Group = { id: string; days: string; time: string; level: string; size: number; left: number; teacher: string };
 export type Details = {
   teachers: Teacher[];
@@ -170,12 +170,7 @@ export function details(c: Club): Details {
   const tpl = T[key] ?? T.razvitie;
   const services0 = SPORT_SERVICES[c.cats[0]] ?? tpl.services;
   const lessons = 8;
-  const services: Service[] = services0.slice(0, 3 + Math.floor(r() * 2)).map(([title, subtitle], i) => ({
-    title, subtitle, lessons: title.includes("интенсив") || title.includes("сборы") ? 10 : lessons,
-    price: Math.round((c.price * (title.includes("интенсив") || title.includes("сборы") ? 10 * 1.4 : lessons) * (1 + i * 0.08)) / 100) * 100,
-    photo: i,
-  }));
-
+  const offered = services0.slice(0, 3 + Math.floor(r() * 2));
   const nT = 2 + Math.floor(r() * 2);
   const teachers: Teacher[] = [];
   for (let i = 0; i < nT; i++) {
@@ -185,6 +180,12 @@ export function details(c: Club): Details {
     const role = i === 0 ? `Руководитель, ${tpl.roles[0]}` : tpl.roles[i % tpl.roles.length].replace(/^./, (x) => x.toUpperCase());
     teachers.push({ name, role, initials: name.split(" ").map((p) => p[0]).join(""), color: COLORS[Math.floor(r() * COLORS.length)] });
   }
+
+  const services: Service[] = offered.map(([title, subtitle], i) => ({
+    title, subtitle, lessons: title.includes("интенсив") || title.includes("сборы") ? 10 : lessons,
+    price: Math.round((c.price * (title.includes("интенсив") || title.includes("сборы") ? 10 * 1.4 : lessons) * (1 + i * 0.08)) / 100) * 100,
+    photo: i, teacher: teachers[i % teachers.length].name,
+  }));
 
   const week = parseWeek(c.hours, r);
   const groups: Group[] = [];

@@ -1,7 +1,7 @@
 """Моковые данные прототипа.
 
-Берёт реальные кружки Москвы из ../kruzhki-near/data/clubs.json (название, адрес, координаты, контакты, направления)
-и дописывает выдуманные поля: возраст, цену, пробное занятие, оценку Учи.ру, фото.
+Берёт реальные кружки Москвы из ../kruzhki-near/data/clubs.json (название, адрес, координаты, контакты, направления, рейтинг и количество отзывов 2ГИС)
+и дописывает выдуманные поля: возраст, цену, пробное занятие, фото.
 Детали (группы, педагоги, услуги, программа) генерируются в коде по id кружка — см. src/lib/mock.ts.
 
 Фото: scratchpad/photos/out → public/photos (наборы из секции Figma «Кадрирование фото»).
@@ -74,14 +74,14 @@ def main():
         age_max = max(age_min + 3, hi - int(r('a2') * 4))
         plo, phi = PRICE.get(main, (500, 1200))
         price = int((plo + (phi - plo) * r('p')) / 50) * 50
-        rating = round(4.2 + 0.8 * (r('r') ** 0.6), 1)
         address = re.sub(r',\s*Москва$', '', c['address'] or '').strip()
         clubs.append({
             'id': c['id'], 'name': name, 'address': address, 'lat': c['lat'], 'lng': c['lng'],
             'cats': cats, 'hours': c.get('hours'), 'phone': (c.get('phones') or [None])[0],
             'site': c.get('website'), 'vk': c.get('vk'), 'tg': c.get('telegram'), 'wa': c.get('whatsapp'),
             'ageMin': age_min, 'ageMax': min(age_max, 17), 'price': price,
-            'trial': True,  # пробное бесплатно у всех 'rating': min(rating, 5.0),
+            'trial': True,  # пробное бесплатно у всех
+            'rating': c.get('rating'), 'reviews': c.get('reviews'),
             'online': r('o') < 0.08,
         })
         if c['id'] in slugs:

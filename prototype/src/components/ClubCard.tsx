@@ -6,7 +6,7 @@ import { photoUrl, type ClubItem } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
 import { clubHref } from "@/lib/base";
 
-/** Карточка кружка: фото-карусель, оценка Учи.ру, адрес, возраст, цена. */
+/** Карточка кружка: фото-карусель, адрес, возраст, цена. */
 export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHover?: (id: string | null) => void }) {
   const [i, setI] = useState(0);
   const n = Math.min(c.photos.length, 5);
@@ -32,7 +32,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photoUrl(c.photos[i])} alt="" loading="lazy" />
         )}
-        <span className="badge" title="Оценка Учи.ру">{c.rating.toFixed(1)}</span>
+        {c.rating != null && <span className="badge" title="Оценка в 2ГИС">{c.rating.toFixed(1).replace(".", ",")} · 2ГИС</span>}
         {n > 1 && (
           <div className="card-dots">
             {c.photos.slice(0, n).map((_, k) => (
