@@ -11,7 +11,7 @@ import { useData } from "@/lib/api";
 import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
 import { Services } from "./Services";
 import { CITY } from "@/lib/catalog";
-import { ageText, plural, rub } from "@/lib/format";
+import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
@@ -49,11 +49,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             {(c.rating != null || c.trial) && (
               <div className="club-sub">
                 {c.rating != null && (
-                  <span className="club-rating">
-                    <span className="badge badge-inline">{c.rating.toFixed(1).replace(".", ",")}</span>
-                    Оценка в 2ГИС
-                    {!!c.reviews && <span className="muted">· {c.reviews.toLocaleString("ru-RU")} {plural(c.reviews, "отзыв", "отзыва", "отзывов")}</span>}
-                  </span>
+                  <span className="badge badge-inline" aria-label={`Рейтинг 2ГИС ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>
                 )}
                 {c.trial && (
                   <span className="trial-tag" style={{ fontSize: 16 }}>
@@ -144,10 +140,13 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
 
             <section id="program" className="block prose">
-              <h2 className="h3">Программа</h2>
-              {d.program.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
+              <h2 className="h3">Пример программы</h2>
+              <h3>С чего начнёт ребёнок</h3>
+              <p>{d.program.start}</p>
+              <h3>Как проходят занятия</h3>
+              <p>{d.program.practice}</p>
+              <h3>Что получится в итоге</h3>
+              <p>{d.program.result}</p>
             </section>
           </div>
 

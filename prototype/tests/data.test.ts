@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { SPORT_GROUP, km, travel } from "@/lib/catalog";
+import { CATEGORIES, SPORT_GROUP, km, travel } from "@/lib/catalog";
 import { countByCat, getClub, nearPoints, photosOf, search, similar, suggest, featuredClubs } from "@/lib/data";
+import { exampleProgram } from "@/lib/programs";
 import { details } from "@/lib/mock";
 
 const HOME = { lat: 55.7337, lng: 37.5893 };
@@ -121,6 +122,14 @@ describe("подборки", () => {
 
 describe("мок-детали кружка", () => {
   const sample = search({}, 0, 300).items.map((c) => getClub(c.id)!);
+
+  it("у каждого направления свой пример программы без условных месяцев", () => {
+    const programs = CATEGORIES.map(c => exampleProgram(c.slug));
+    expect(new Set(programs.map(p => p.practice)).size).toBe(CATEGORIES.length);
+    for (const p of programs) {
+      for (const text of [p.start, p.practice, p.result]) expect(text).not.toMatch(/месяц/i);
+    }
+  });
 
   it("детерминированы", () => {
     expect(details(sample[0])).toEqual(details(sample[0]));
