@@ -854,7 +854,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .book-tabs button.on::after { scale: 1 1; }
 .book-tabs button:hover:not(.on)::after { scale: .3 1; background: rgba(54,47,115,.25); }
 .step-head { margin-bottom: 8px; }
-.step-hint { margin: 0 0 20px 48px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.step-hint { margin: 0 0 20px; color: var(--muted); font-size: 16px; line-height: 24px; }
 .step-head + .fields, .step-head + .label { margin-top: 12px; }
 .date { border-radius: 12px; }
 .slot { border-radius: 10px; }

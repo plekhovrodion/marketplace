@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { CHANNELS, PARTS, calendarReminder, normalizeContact } from "@/lib/booking";
+
+describe("контакты для записи и вопроса", () => {
+  it.each(CHANNELS)("принимает телефон для канала %s", (channel) => {
+    for (const phone of ["9000000000", "89000000000", "+7 (900) 000-00-00"]) {
+      expect(normalizeContact(channel, phone)).toBe("+7 (900) 000-00-00");
+    }
+    expect(normalizeContact(channel, "+7 900")).toBeNull();
+    expect(normalizeContact(channel, "")).toBeNull();
+  });
+  it("принимает ник или ссылку Telegram без телефона", () => {
+    for (const input of ["@demo_user", "demo_user", "https://t.me/demo_user"]) {
+      expect(normalizeContact("Telegram", input)).toBe("@demo_user");
+    }
+    expect(normalizeContact("WhatsApp", "@demo_user")).toBeNull();
+    expect(normalizeContact("Telegram", "@ab")).toBeNull();
+  });
+  it("проверяет ссылку на личный профиль MAX", () => {
+    expect(normalizeContact("MAX", "max.ru/u/demo-user")).toBe("https://max.ru/u/demo-user");
+    expect(normalizeContact("MAX", "https://example.org/u/demo")).toBeNull();
+    expect(normalizeContact("Звонок", "max.ru/u/demo-user")).toBeNull();
+  });
+});
+
+describe("напоминание о заявке", () => {
+  it.each(PARTS)("сохраняет только дату и пожелание $time", ({ time }) => {
+    const ics = calendarReminder({ id: "1", name: "Тест" }, "2027-01-01", time, 0);
+    expect(ics).toContain("DTSTART;VALUE=DATE:20270101\r\n");
+    expect(ics).not.toMatch(/DTSTART:|DTEND|DURATION/);
+    expect(ics).toContain("STATUS:TENTATIVE");
+    expect(ics).toContain("TRANSP:TRANSPARENT");
+    expect(ics).toContain("Желаемое время — " + time);
+  });
+});

@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { MONTHS_NOM, WD, dayLong, formatPhone, phoneDigits, rub } from "@/lib/format";
+import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { IChevron } from "./icons";
+import { CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
 import { doneHref } from "@/lib/base";
 
 export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
@@ -14,18 +15,11 @@ export type Booking = {
   date: string | null;
   part: string | null;
   parentName: string;
-  phone: string;
-  channel: string;
+  contact: string;
+  channel: Channel;
   comment: string;
   at: number;
 };
-
-const PARTS = [
-  { id: "morning", time: "9:00–12:00" },
-  { id: "day", time: "12:00–16:00" },
-  { id: "evening", time: "16:00–20:00" },
-] as const;
-const CHANNELS = ["Звонок", "Telegram", "WhatsApp", "MAX"];
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -46,8 +40,11 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
   const [date, setDate] = useState<number | null>(null);
   const [part, setPart] = useState<(typeof PARTS)[number] | null>(null);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [channel, setChannel] = useState("Звонок");
+  const [channel, setChannel] = useState<Channel>("Звонок");
+  const [values, setValues] = useState<Partial<Record<Channel, string>>>({});
+  const field = contactFields[channel];
+  const phoneOnly = channel === "Звонок" || channel === "WhatsApp";
+  const contact = normalizeContact(channel, values[channel] ?? "");
   const [comment, setComment] = useState("");
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
@@ -58,7 +55,7 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
 
   const scheduleErr = !sel && !part ? "Выберите день и время" : !sel ? "Выберите день" : !part ? "Выберите время" : null;
   const nameErr = tried && name.trim().length < 2 ? "Как к вам обращаться?" : null;
-  const phoneErr = tried && phoneDigits(phone) !== 11 ? "Введите номер полностью: +7 и 10 цифр" : null;
+  const contactErr = tried && !contact ? field.error : null;
   const trialLabel = club.trial ? "Записаться на пробное" : "Записаться на занятие";
 
   const submit = async () => {
@@ -67,11 +64,11 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
       schedule.current?.focus();
       return;
     }
-    if (name.trim().length < 2 || phoneDigits(phone) !== 11) return;
+    if (name.trim().length < 2 || !contact) return;
     setSending(true);
     const b: Booking = {
       kind: tab, clubId: club.id, date: tab === "trial" && sel ? iso(sel) : null, part: tab === "trial" ? part?.id ?? null : null,
-      parentName: name.trim(), phone, channel, comment: comment.trim(), at: Date.now(),
+      parentName: name.trim(), contact, channel, comment: comment.trim(), at: Date.now(),
     };
     try {
       sessionStorage.setItem(`proto.booking.${club.id}`, JSON.stringify(b));
@@ -88,34 +85,39 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
         <h2>Ваши контакты</h2>
       </div>
       <div className="fields">
+        <div className="field-full">
+          <span className="label">Как удобнее связаться</span>
+          <div className="slots slots-ch">
+            {CHANNELS.map((ch) => (
+              <button key={ch} type="button" className={`slot${channel === ch ? " on" : ""}`} style={{ minWidth: 0 }} aria-pressed={channel === ch} onClick={() => setChannel(ch)}>
+                <span>{ch}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div>
           <label className="label" htmlFor="pname">Имя родителя</label>
           <input id="pname" className={`input${nameErr ? " err" : ""}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Анна" autoComplete="given-name" />
           {nameErr && <p className="err-text">{nameErr}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="phone">Телефон</label>
+          <label className="label" htmlFor="contact">{field.label}</label>
           <input
-            id="phone"
-            className={`input${phoneErr ? " err" : ""}`}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "") ? formatPhone(e.target.value) : "")}
-            onFocus={() => !phone && setPhone("+7")}
-            placeholder="+7 (___) ___-__-__"
-            inputMode="tel"
-            autoComplete="tel"
+            key={channel}
+            id="contact"
+            className={`input${contactErr ? " err" : ""}`}
+            value={values[channel] ?? ""}
+            onChange={(e) => setValues({ ...values, [channel]: e.target.value })}
+            onBlur={() => { if (contact) setValues({ ...values, [channel]: contact }); }}
+            placeholder={field.placeholder}
+            type={phoneOnly ? "tel" : "text"}
+            autoComplete={phoneOnly ? "tel" : "off"}
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={!!contactErr}
+            aria-describedby={contactErr ? "contact-error" : undefined}
           />
-          {phoneErr && <p className="err-text">{phoneErr}</p>}
-        </div>
-        <div className="field-full">
-          <span className="label">Как удобнее связаться</span>
-          <div className="slots slots-ch">
-            {CHANNELS.map((ch) => (
-              <button key={ch} type="button" className={`slot${channel === ch ? " on" : ""}`} style={{ minWidth: 0 }} onClick={() => setChannel(ch)}>
-                <span>{ch}</span>
-              </button>
-            ))}
-          </div>
+          {contactErr && <p id="contact-error" role="alert" className="err-text">{contactErr}</p>}
         </div>
         <div className="field-full">
           <label className="label" htmlFor="comment">
@@ -149,8 +151,9 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
           {tab === "trial" && (
             <section className="step" ref={schedule} tabIndex={-1} aria-labelledby="schedule-title">
               <div className="step-head">
-                <h2 id="schedule-title">Выберите день и время</h2>
+                <h2 id="schedule-title">Когда вам удобно прийти?</h2>
               </div>
+              <p className="step-hint">Выберите желаемый день и интервал. Точное время занятия вы согласуете с кружком.</p>
               <span className="label">{month}</span>
               <div className="dates">
                 <button type="button" className="dates-arrow" aria-label="Раньше" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
@@ -178,7 +181,7 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
                 </button>
               </div>
               <div style={{ marginTop: 24 }}>
-                <span className="label" id="time-label">Время</span>
+                <span className="label" id="time-label">Желаемое время</span>
                 <div className="slots slots-time" role="group" aria-labelledby="time-label">
                   {PARTS.map((p) => (
                     <button key={p.id} type="button" className={`slot${part === p ? " on" : ""}`} aria-pressed={part === p} onClick={() => setPart(p)}>
@@ -201,7 +204,7 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
                 <span>{club.trial ? "Пробное занятие" : "Разовое занятие"}</span>
               </div>
               <div className="sum-row">
-                <small>Дата и время</small>
+                <small>Желаемые дата и время</small>
                 <span>{sel ? dayLong(sel) : "Выберите день"}{part ? `, ${part.time}` : sel ? ", выберите время" : " и время"}</span>
               </div>
               <div className="sum-sep" />
@@ -210,10 +213,10 @@ export function Booking({ club, week, initialTab }: { club: BookingClub; week: (
                 {club.trial ? <span className="free">Бесплатно</span> : <span>{rub(club.price)}</span>}
               </div>
               <button type="button" className="btn btn-primary btn-lg btn-block" onClick={submit} disabled={sending} aria-busy={sending}>
-                {sending ? "Отправляем…" : trialLabel}
+                {sending ? "Отправляем…" : "Отправить заявку"}
               </button>
               <p className="sum-note">
-                Клуб подтвердит запись в течение часа. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
+                Кружок свяжется с вами в течение часа. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
               </p>
             </>
           ) : (

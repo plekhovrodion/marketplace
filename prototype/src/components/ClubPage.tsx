@@ -140,7 +140,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
 
             <section id="program" className="block prose">
-              <h2 className="h3">Пример программы</h2>
+              <h2 className="h3">Программа</h2>
               <h3>С чего начнёт ребёнок</h3>
               <p>{d.program.start}</p>
               <h3>Как проходят занятия</h3>

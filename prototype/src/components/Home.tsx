@@ -116,7 +116,7 @@ export function FeaturedClubs() {
   return (
     <HomeSection>
       <div className="section-head">
-        <h2 className="h2">Высокий рейтинг в 2ГИС</h2>
+        <h2 className="h2">Высокий рейтинг</h2>
         <Link href={catalogHref(new URLSearchParams({ sort: "rating", rating: "4.7" }))} className="chip chip-all">
           Все
           <IChevron />

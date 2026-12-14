@@ -5,38 +5,28 @@ import { useEffect, useState } from "react";
 import { useAddress } from "./AddressProvider";
 import type { Booking, BookingClub } from "./Booking";
 import { CATALOG_PATH, clubHref, bookHref } from "@/lib/base";
+import { PARTS, calendarReminder } from "@/lib/booking";
+import { dayLong } from "@/lib/format";
 
-
-/** .ics, чтобы добавить пробное занятие в календарь телефона или компьютера */
-function downloadIcs(club: BookingClub, b: Booking, lesson: number) {
-  if (!b.date) return;
-  const [y, m, d] = b.date.split("-").map(Number);
-  const h = ({ morning: 10, day: 13, evening: 17 } as Record<string, number>)[b.part ?? ""] ?? 16;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const start = new Date(y, m - 1, d, h, 0);
-  const end = new Date(start.getTime() + lesson * 60000);
-  const f = (t: Date) => `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}T${pad(t.getHours())}${pad(t.getMinutes())}00`;
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Uchi.ru//Kruzhki prototype//RU", "BEGIN:VEVENT",
-    `UID:${b.at}-${club.id}@uchi-proto`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Пробное занятие — ${club.name.replace(/[,;]/g, " ")}`, `LOCATION:${club.address.replace(/[,;]/g, " ")}\\, Москва`,
-    "DESCRIPTION:Время может измениться — клуб подтвердит его по телефону.", "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
+function downloadIcs(club: BookingClub, date: string, interval: string, at: number) {
+  const ics = calendarReminder(club, date, interval, at);
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "probnoe-zanyatie.ics";
+  a.download = "napominanie.ics";
   a.click();
   URL.revokeObjectURL(url);
 }
 
-export function Done({ club, minutes }: { club: BookingClub & { slug: string }; minutes: number }) {
+export function Done({ club }: { club: BookingClub & { slug: string } }) {
   const { address } = useAddress();
   const [b, setB] = useState<Booking | null | undefined>(undefined);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(`proto.booking.${club.id}`);
-      setB(raw ? (JSON.parse(raw) as Booking) : null);
+      if (!raw) return setB(null);
+      const saved = JSON.parse(raw);
+      setB({ ...saved, contact: saved.contact ?? saved.phone });
     } catch {
       setB(null);
     }
@@ -55,26 +45,28 @@ export function Done({ club, minutes }: { club: BookingClub & { slug: string }; 
       </div>
     );
 
-  const date = b.date ? new Date(`${b.date}T12:00:00`) : null;
-  // номер не должен переноситься посередине
-  const phone = <span style={{ whiteSpace: "nowrap" }}>{b.phone}</span>;
-  const via = b.channel === "Звонок" ? <>позвоним на {phone}</> : <>напишем в {b.channel} на {phone}</>;
+  const date = b.date;
+  const interval = PARTS.find(p => p.id === b.part)?.time;
+  const via = b.channel === "Звонок" ? "Телефон" : b.channel;
   const route = address
     ? `https://2gis.ru/moscow/directions/points/${address.lng},${address.lat}|${club.lng},${club.lat}`
     : `https://2gis.ru/moscow/geo/${club.lng},${club.lat}`;
 
   return (
     <div className="done">
-      <h1 className="h1">{b.kind === "trial" ? (club.trial ? "Вы записаны на пробное занятие" : "Вы записаны на занятие") : "Вопрос отправлен"}</h1>
-      <p className="muted t18">
-        {b.kind === "trial" ? "Клуб подтвердит запись в течение часа — " : "Клуб ответит в течение дня — "}
-        {via}
+      <h1 className="h1">{b.kind === "trial" ? "Заявка отправлена" : "Вопрос отправлен"}</h1>
+      <p className="t18">{club.name}</p>
+      {b.kind === "trial" && date && interval && (
+        <p className="t18">Желаемое время — {dayLong(new Date(date + "T12:00:00"))}, {interval}</p>
+      )}
+      <p className="muted t18" style={{ marginTop: 16 }}>
+        {b.kind === "trial" ? "Кружок свяжется с вами в течение часа, чтобы согласовать точное время занятия." : "Кружок ответит в течение дня."}
       </p>
-
+      <p className="t18" style={{ overflowWrap: "anywhere" }}>{via} · {b.contact}</p>
       <div className="done-actions">
-        {b.kind === "trial" && date ? (
-          <button type="button" className="btn btn-outline btn-lg" onClick={() => downloadIcs(club, b, minutes)}>
-            Добавить в календарь
+        {b.kind === "trial" && date && interval ? (
+          <button type="button" className="btn btn-outline btn-lg" onClick={() => downloadIcs(club, date, interval, b.at)}>
+            Добавить напоминание в календарь
           </button>
         ) : (
           <Link href={CATALOG_PATH} className="btn btn-outline btn-lg">

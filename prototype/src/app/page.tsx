@@ -8,7 +8,7 @@ import { countByCat, previewPoints } from "@/lib/data";
 import { plural } from "@/lib/format";
 
 const POPULAR: [string, string, string?][] = [
-  ["Оценка в 2ГИС от 4,8", "rating=4.8"],
+  ["Рейтинг от 4,8", "rating=4.8"],
   ["Бесплатное пробное", "trial=1"],
   ["До 1 500 ₽", "priceMax=1500"],
   ["7–10 лет", "ageFrom=7&ageTo=10"],
