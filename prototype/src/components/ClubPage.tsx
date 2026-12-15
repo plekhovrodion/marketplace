@@ -63,7 +63,6 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               <p className="club-confirmed">
                 <ICheck size={24} />
                 <span>
-                  {isExample && <strong>Пример: </strong>}
                   Организация подтвердила данные <time dateTime={confirmedAt}>
                     {new Date(confirmedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" })}
                   </time>
