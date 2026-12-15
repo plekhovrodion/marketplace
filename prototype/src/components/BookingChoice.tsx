@@ -9,11 +9,11 @@ export function ApplyButton({ onApply }: { onApply: () => void }) {
     <div className="apply">
       <Button block className="btn-sweep"
         aria-haspopup="dialog" onClick={onApply}>
-        Оставить заявку
+        Записаться
       </Button>
       <p className="discount-ticket">
         <strong>−10%</strong>
-        <span>на платные занятия при записи через Учи.ру</span>
+        <span>Скидка на платные занятия при записи через Учи.ру</span>
       </p>
     </div>
   );
@@ -46,9 +46,9 @@ export function BookingChoice({ ref, clubId, trial }: {
           </CloseButton>
         </div>
         <div className="choice-options">
-          <ChoiceLink href={bookHref(clubId)} image="/ill/booking-trial.svg"
+          <ChoiceLink href={bookHref(clubId)} image="/ill/booking-trial.svg?v=2"
             label={trial ? "Записаться на пробное" : "Записаться на занятие"} />
-          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/booking-application.svg" label="Оставить заявку" />
+          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/booking-application.svg?v=2" label="Оставить заявку" />
         </div>
       </div>
     </dialog>

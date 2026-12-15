@@ -271,7 +271,7 @@ ul, ol { list-style: none; }
 .facts > div { min-width: 0; }
 .socials { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .socials a { max-width: 100%; min-height: 36px; display: flex; align-items: center; gap: 10px; color: var(--purple-dark); }
-.socials svg { flex: none; background: var(--lav); border-radius: 10px; padding: 8px; width: 36px; height: 36px; }
+.socials svg { flex: none; width: 20px; height: 20px; }
 .socials a:hover { color: var(--ink); }
 .tag { display: inline-block; padding: 4px 12px; border-radius: 10px; background: var(--surface); margin: 0 6px 6px 0; }
 .block { padding: 40px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 60px; }
@@ -288,9 +288,9 @@ ul, ol { list-style: none; }
 .prose p + p { margin-top: 8px; }
 #program h3 { margin: 20px 0 4px; font-size: 18px; line-height: 26px; font-weight: 500; }
 .aside { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
-.where { border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.where-map { position: relative; height: 150px; background: #eef0f4; }
-.where-body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.where { position: relative; border-radius: 24px; overflow: hidden; padding: 150px 8px 8px; }
+.where-map { position: absolute; inset: 0; background: #eef0f4; }
+.where-body { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #fff; }
 .where-address { font-size: 18px; line-height: 26px; font-weight: 700; }
 .travel { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 10px 0 16px; }
 .travel span { display: inline-flex; align-items: center; gap: 6px; }
@@ -724,9 +724,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .prose { font-size: 18px; line-height: 26px; }
   .prose p + p { margin-top: 0; }
   .aside { gap: 16px; }
-  .where { background: var(--surface); box-shadow: none; padding-bottom: 8px; }
-  .where-map { height: 180px; margin-bottom: -24px; border-radius: 24px; overflow: hidden; }
-  .where-body { position: relative; z-index: 2; margin: 0 8px; padding: 16px; border-radius: 20px; background: #fff; display: flex; flex-direction: column; gap: 12px; }
+  .where { padding-top: 156px; }
   .travel { gap: 16px; margin: 0; font-size: 18px; line-height: 26px; }
   .travel span { gap: 8px; }
   .travel svg { width: 24px; height: 24px; }
@@ -933,7 +931,7 @@ textarea.input { border-radius: 12px; }
 html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
 .service-modal, .booking-choice { border: 0; padding: 0; margin: auto; color: var(--ink); }
 .service-modal::backdrop, .booking-choice::backdrop { background: rgba(30, 26, 70, .5); }
-.booking-choice { width: min(480px, 100vw - 32px); border-radius: 24px; }
+.booking-choice { width: min(560px, 100vw - 32px); border-radius: 24px; }
 .choice-content { padding: 24px; }
 .choice-content .modal-head { gap: 24px; margin-bottom: 32px; }
 .choice-content .h3 { font-size: 40px; line-height: 40px; }

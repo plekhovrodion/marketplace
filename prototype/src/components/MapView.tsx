@@ -2,7 +2,7 @@
 
 import { load } from "@2gis/mapgl";
 import { Clusterer, type InputMarker } from "@2gis/mapgl-clusterer";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { MapPoint } from "@/lib/catalog";
 import { simplifyMap } from "@/lib/mapStyle";
 import { MapControls } from "./MapControls";
@@ -29,6 +29,7 @@ type Props = {
   popup?: ReactNode;
   controls?: boolean;
   interactive?: boolean;
+  bottomOverlay?: RefObject<HTMLElement | null>;
   /** зум колесом; на главной выключен, чтобы карта не перехватывала прокрутку страницы */
   scrollZoom?: boolean;
 };
@@ -68,7 +69,7 @@ function spread(pts: MapPoint[]) {
   return out;
 }
 
-export default function MapView({ center, zoom = 11, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, scrollZoom = true }: Props) {
+export default function MapView({ center, zoom = 11, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, scrollZoom = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ mapgl: MapGL; map: GLMap; clusterer: Clusterer } | null>(null);
   const homeMarker = useRef<Destroyable | null>(null);
@@ -252,6 +253,21 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Центрируем метку в видимой части карты над карточкой адреса.
+  useEffect(() => {
+    const overlay = bottomOverlay?.current;
+    const container = box.current;
+    const map = state.current?.map;
+    if (!ready || !overlay || !container || !map) return;
+    const observer = new ResizeObserver(() => {
+      const bottom = container.getBoundingClientRect().bottom - overlay.getBoundingClientRect().top;
+      map.setPadding({ bottom: Math.max(0, bottom) }, { duration: 0 });
+    });
+    observer.observe(container);
+    observer.observe(overlay);
+    return () => observer.disconnect();
+  }, [ready, bottomOverlay]);
 
   const placePopup = useCallback(() => {
     const s = state.current;

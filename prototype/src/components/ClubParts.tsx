@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { km, photoUrl, travel, type MapPoint } from "@/lib/catalog";
 import { minutes } from "@/lib/format";
@@ -106,6 +106,7 @@ type AsideClub = { id: string; name: string; address: string; lat: number; lng: 
 export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => void }) {
   const { address, locate } = useAddress();
   const t = address ? travel(km(address, club)) : null;
+  const addressCard = useRef<HTMLDivElement>(null);
   const [big, setBig] = useState(false);
   useEffect(() => {
     if (!big) return;
@@ -118,12 +119,12 @@ export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => v
     <aside className="aside">
       <div className="where" id="where">
         <div className="where-map">
-          <MapView center={club} zoom={14} points={pt} fit={false} controls={false} interactive={false} />
+          <MapView center={club} zoom={14} points={pt} fit={false} controls={false} interactive={false} bottomOverlay={addressCard} />
           <Button variant="plain" className="where-expand" aria-label="Открыть карту" aria-haspopup="dialog" onClick={() => setBig(true)}>
             <span className="hero-map-expand"><IExpand /></span>
           </Button>
         </div>
-        <div className="where-body">
+        <div className="where-body" ref={addressCard}>
           <p className="where-address">{club.address}, Москва</p>
           {t && (
             <div className="travel">
