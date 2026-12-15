@@ -34,6 +34,9 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   if (!c) return <NotFound />;
   const { photosOf, similar, toItem } = data;
   const d = details(c);
+  const confirmedAt = c.confirmedAt ?? (process.env.NODE_ENV === "development" ? "2026-12-12" : null);
+  const confirmedDate = confirmedAt && new Date(confirmedAt);
+  const rating = c.rating?.toFixed(1);
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));
   const waLink = c.wa ? `https://wa.me/${c.wa.replace(/\D/g, "")}` : null;
@@ -53,24 +56,24 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
         <div className="club">
           <div className="club-main">
             <Crumbs items={[{ href: "/", label: "Главная" }, { href: CATALOG_PATH, label: CITY.name }, { label: c.name }]} />
-            <h1 className="display club-title">{c.name}</h1>
-            {(c.rating != null || c.trial) && (
-              <div className="club-sub">
-                {c.rating != null && (
-                  <span className="badge badge-inline" aria-label={`Рейтинг ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>
-                )}
-                {c.trial && (
-                  <span className="trial-tag" style={{ fontSize: 16 }}>
-                    <ICheck /> Бесплатное пробное занятие
-                  </span>
-                )}
-              </div>
-            )}
+            <div className="club-heading">
+              <h1 className="display club-title">
+                {c.name}{rating && <span className="badge badge-inline" aria-label={`Рейтинг ${rating}`}>{rating}</span>}
+              </h1>
+              {confirmedDate && !isNaN(confirmedDate.getTime()) && (
+                <p className="club-confirmed">
+                  <ICheck size={24} />
+                  <span>Организация подтвердила данные <time dateTime={confirmedAt ?? undefined}>
+                    {confirmedDate.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" })}
+                  </time></span>
+                </p>
+              )}
+            </div>
             <ClubTabs />
 
             <section id="about" className="block" style={{ paddingTop: 0 }}>
               <Gallery photos={photos} name={c.name} />
-              <div className="facts" style={{ borderBottom: 0, paddingBottom: 0 }}>
+              <div className="facts">
                 <div>
                   <h3>Адрес</h3>
                   <p>{c.address}, Москва</p>
@@ -104,7 +107,8 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
                   <div className="socials">
                     {links.map(({ url, label, Icon }) => {
                       if (!url) return null;
-                      const address = url.replace(/^https?:\/\//i, "").split("?")[0].replace(/\/$/, "");
+                      const address = url.replace(/^https?:\/\//i, "").split(/[?#]/)[0]
+                        .replace(/^(?:(?:www|m)\.)?(?:vk\.com|t\.me)\//i, "").replace(/\/$/, "") || label;
                       return (
                         <a key={label} href={url} target="_blank" rel="noreferrer" title={url} aria-label={`${label} — ${address}`}>
                           <Icon />
@@ -164,7 +168,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
           </div>
 
-          <ClubAside onApply={showChoice} club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
+          <ClubAside onApply={showChoice} club={{ id: c.id, trial: c.trial, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
         </div>
         <BookingChoice ref={choice} clubId={c.id} trial={c.trial} />
 

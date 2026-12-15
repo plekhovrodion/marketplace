@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { km, photoUrl, travel, type MapPoint } from "@/lib/catalog";
 import { minutes } from "@/lib/format";
+import { ClubBenefits } from "./ClubBenefits";
 import { ApplyButton } from "./BookingChoice";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
@@ -101,7 +102,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   );
 }
 
-type AsideClub = { id: string; name: string; address: string; lat: number; lng: number; photo: string };
+type AsideClub = { id: string; trial: boolean; name: string; address: string; lat: number; lng: number; photo: string };
 
 export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => void }) {
   const { address, locate } = useAddress();
@@ -134,6 +135,7 @@ export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => v
           )}
         </div>
       </div>
+      <ClubBenefits trial={club.trial} />
       <ApplyButton onApply={onApply} />
       {big && createPortal(
         <div className="modal-backdrop" onMouseDown={() => setBig(false)}>

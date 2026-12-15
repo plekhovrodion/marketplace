@@ -32,7 +32,6 @@ export function Services({ onApply, photos, details }: { onApply: () => void; ph
             </span>
             <b>{s.title}</b>
             <span className="t14 muted">{s.subtitle}</span>
-            <span className="service-teacher">{s.teacher}</span>
             <span className="service-price">
               <b>{rub(s.price)}</b> <span className="t14 muted">{s.lessons} занятий</span>
             </span>

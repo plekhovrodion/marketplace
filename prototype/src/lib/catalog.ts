@@ -11,6 +11,8 @@ export type Club = {
   lng: number;
   cats: string[];
   hours: string | null;
+  /** Дата подтверждения организацией в формате YYYY-MM-DD. */
+  confirmedAt?: string;
   phone: string | null;
   site: string | null;
   vk: string | null;

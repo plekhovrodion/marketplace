@@ -11,10 +11,6 @@ export function ApplyButton({ onApply }: { onApply: () => void }) {
         aria-haspopup="dialog" onClick={onApply}>
         Записаться
       </Button>
-      <p className="discount-ticket">
-        <strong>−10%</strong>
-        <span>Скидка на платные занятия при записи через Учи.ру</span>
-      </p>
     </div>
   );
 }

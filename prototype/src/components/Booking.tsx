@@ -1,5 +1,6 @@
 "use client";
 
+import { ClubBenefits } from "./ClubBenefits";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
@@ -183,38 +184,37 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
         {contacts}
       </div>
 
-      <aside className="summary">
-        {kind === "trial" ? (
-          <>
-            <div className="sum-row">
-              <small>Услуга</small>
-              <span>{club.trial ? "Пробное занятие" : "Разовое занятие"}</span>
-            </div>
-            <div className="sum-row">
-              <small>Желаемые дата и время</small>
-              <span>{sel ? dayLong(sel) : "Выберите день"}{part ? `, ${part.time}` : sel ? ", выберите время" : " и время"}</span>
-            </div>
-            <div className="sum-sep" />
-            <div className="sum-cost">
-              <span>Стоимость</span>
-              {club.trial ? <span className="free">Бесплатно</span> : <span>{rub(club.price)}</span>}
-            </div>
-          </>
-        ) : (
-          <>
+      <aside className="booking-aside">
+        <div className="summary">
+          {kind === "trial" ? (
+            <>
+              <div className="sum-row">
+                <small>Услуга</small>
+                <span>{club.trial ? "Пробное занятие" : "Разовое занятие"}</span>
+              </div>
+              <div className="sum-row">
+                <small>Желаемые дата и время</small>
+                <span>{sel ? dayLong(sel) : "Выберите день"}{part ? `, ${part.time}` : sel ? ", выберите время" : " и время"}</span>
+              </div>
+              <div className="sum-cost">
+                <span>Стоимость</span>
+                {club.trial ? <span className="free">Бесплатно</span> : <span>{rub(club.price)}</span>}
+              </div>
+            </>
+          ) : (
             <div className="sum-row">
               <small>Способ связи</small>
               <span key={channel}>{channel}</span>
             </div>
-            <div className="sum-sep" />
-          </>
-        )}
-        <Button large block onClick={submit} disabled={sending} aria-busy={sending}>
-          {sending ? "Отправляем…" : "Отправить заявку"}
-        </Button>
-        <p className="sum-note">
-          Кружок свяжется с вами в течение {kind === "trial" ? "часа" : "дня"}. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
-        </p>
+          )}
+          <Button large block onClick={submit} disabled={sending} aria-busy={sending}>
+            {sending ? "Отправляем…" : "Отправить заявку"}
+          </Button>
+          <p className="sum-note">
+            Кружок свяжется с вами в течение {kind === "trial" ? "часа" : "дня"}. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
+          </p>
+        </div>
+        <ClubBenefits trial={club.trial} />
       </aside>
     </div>
   );
