@@ -5,7 +5,7 @@ import { IChevron, IClose } from "./icons";
 
 type NativeProps = ComponentPropsWithRef<"button">;
 type Style = {
-  variant?: "primary" | "lav" | "outline" | "white" | "link" | "plain";
+  variant?: "primary" | "gray" | "lav" | "outline" | "white" | "link" | "plain";
   large?: boolean;
   block?: boolean;
   className?: string;

@@ -2,10 +2,10 @@ import { ButtonLink } from "./Button";
 import { CATALOG_PATH } from "@/lib/base";
 import { Header } from "./Header";
 
-export const PageLoading = () => (
+export const PageLoading = ({ hint }: { hint?: "map" | "club" }) => (
   <>
     <div className="wrap">
-      <Header />
+      <Header hint={hint} />
     </div>
     <main className="wrap page-loading" aria-busy="true" />
   </>

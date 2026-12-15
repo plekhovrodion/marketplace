@@ -30,7 +30,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
     if (legacy && c) window.location.replace(asset(clubHref(c.slug)));
   }, [legacy, c]);
   useTitle(c?.name);
-  if (!data) return <PageLoading />;
+  if (!data) return <PageLoading hint="club" />;
   if (!c) return <NotFound />;
   const { photosOf, similar, toItem } = data;
   const d = details(c);

@@ -44,6 +44,8 @@ ul, ol { list-style: none; }
 .btn-lg { padding: 16px 24px; font-size: 18px; border-radius: 16px; }
 .btn-primary { background: var(--purple); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--purple-dark); }
+.btn-gray { background: var(--surface); color: var(--ink); }
+.btn-gray:hover:not(:disabled) { background: rgb(54 47 115 / 10%); }
 .btn-white { background: #fff; color: var(--ink); }
 .btn-white:hover { background: var(--lav); }
 .btn-lav { background: var(--lav); color: var(--ink); }
