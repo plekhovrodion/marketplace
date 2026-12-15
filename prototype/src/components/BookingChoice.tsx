@@ -46,9 +46,9 @@ export function BookingChoice({ ref, clubId, trial }: {
           </CloseButton>
         </div>
         <div className="choice-options">
-          <ChoiceLink href={bookHref(clubId)} image="/ill/trial.svg"
+          <ChoiceLink href={bookHref(clubId)} image="/ill/booking-trial.svg"
             label={trial ? "Записаться на пробное" : "Записаться на занятие"} />
-          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/application.png" label="Оставить заявку" />
+          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/booking-application.svg" label="Оставить заявку" />
         </div>
       </div>
     </dialog>

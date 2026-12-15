@@ -941,20 +941,21 @@ html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
 .choice-content .modal-close:hover { background: rgb(54 47 115 / 10%); }
 .choice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .choice-option {
-  position: relative; overflow: hidden; min-height: 200px; padding: 20px;
+  display: flex; flex-direction: column; gap: 20px; overflow: hidden; min-height: 200px;
   border-radius: 16px; background: rgb(102 86 247 / 8%);
   font-size: 20px; font-weight: 700; line-height: 24px;
   transition: background-color .18s var(--ease);
 }
-.choice-option span { display: block; max-width: 130px; }
-.choice-option img { position: absolute; right: 0; bottom: 0; }
+.choice-option span { margin: 20px 20px 0; max-width: 130px; }
+.choice-option img { margin: auto 0 0 auto; max-height: 112px; max-width: 100%; }
 .choice-option:hover, .choice-option:focus-visible { background: #e7e3ff; }
 @media (max-width: 480px) {
   .choice-content { padding: 20px; }
   .choice-content .modal-head { gap: 12px; margin-bottom: 20px; }
   .choice-content .h3 { font-size: 32px; line-height: 32px; }
   .choice-options { gap: 12px; }
-  .choice-option { padding: 14px 10px; font-size: 17px; line-height: 22px; }
+  .choice-option { font-size: 17px; line-height: 22px; }
+  .choice-option span { margin: 14px 10px 0; }
   .choice-option img { max-width: 85%; }
 }
 .service-content { position: relative; }
