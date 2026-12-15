@@ -32,7 +32,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photoUrl(c.photos[i])} alt="" loading="lazy" />
         )}
-        {c.rating != null && <span className="badge" aria-label={`Рейтинг 2ГИС ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>}
+        {c.rating != null && <span className="badge" aria-label={`Рейтинг ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>}
         {n > 1 && (
           <div className="card-dots">
             {c.photos.slice(0, n).map((_, k) => (

@@ -147,7 +147,6 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
             <div className="step-head">
               <h2 id="schedule-title">Когда вам удобно прийти?</h2>
             </div>
-            <p className="step-hint">Выберите желаемый день и интервал. Точное время занятия вы согласуете с кружком.</p>
             <span className="label">{month}</span>
             <div className="dates">
               <ArrowButton className="dates-arrow" direction="left" label="Раньше" disabled={page === 0} onClick={() => setPage((p) => p - 1)} />

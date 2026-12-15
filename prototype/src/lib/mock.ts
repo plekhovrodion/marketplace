@@ -1,6 +1,6 @@
 // Выдуманные детали кружка: группы, педагоги, услуги, описание, программа.
 // Всё детерминировано по id — у одного кружка при каждом открытии одно и то же.
-import { CATEGORIES, catName, type Club } from "./catalog";
+import { CATEGORIES, catName, specialties, type Club } from "./catalog";
 import { exampleProgram, type Program } from "./programs";
 import { plural } from "./format";
 
@@ -99,8 +99,6 @@ const ALIAS: Record<string, string> = {
 const SPORT_SERVICES: Record<string, [string, string][]> = {
   futbol: [["Футбол для малышей", "Мяч, координация, игра"], ["Футбольная секция", "Техника и тактика"], ["Вратарская школа", "Индивидуальные тренировки"], ["Турниры", "Выезды на соревнования"]],
   plavanie: [["Обучение плаванию", "С нуля, в мелкой чаше"], ["Спортивное плавание", "Техника всех стилей"], ["Аквааэробика", "Для детей 4–7 лет"], ["Индивидуально", "Занятие с тренером"]],
-  edinoborstva: [["Карате", "Техника и аттестации на пояса"], ["Дзюдо", "Броски и самостраховка"], ["Самооборона", "Для подростков"], ["Соревнования", "Турниры и сборы"]],
-  gimnastika: [["Акробатика", "Кувырки, стойки, колесо"], ["Художественная гимнастика", "Предметы и хореография"], ["Растяжка", "Гибкость и осанка"], ["Батут", "Прыжки с тренером"]],
   tennis: [["Теннис для начинающих", "Мини-корт и мягкие мячи"], ["Групповые тренировки", "Техника ударов"], ["Индивидуально", "Занятие с тренером"], ["Турниры", "Детские соревнования"]],
   shakhmaty: [["Шахматы с нуля", "Как ходят фигуры"], ["Турнирная группа", "Дебюты и эндшпиль"], ["Онлайн-разборы", "Анализ партий"], ["Подготовка к разряду", "Турниры ФШР"]],
   teatr: [["Актёрское мастерство", "Сценическая речь и этюды"], ["Мюзикл", "Вокал, танец, сцена"], ["Театральная студия", "Спектакли для родителей"], ["Ораторское искусство", "Уверенная речь"]],
@@ -158,9 +156,15 @@ export function hoursText(week: Details["week"]) {
 
 export function details(c: Club): Details {
   const r = rng(c.id);
-  const key = T[c.cats[0]] ? c.cats[0] : ALIAS[c.cats[0]] ?? "razvitie";
+  const main = c.cats[0];
+  const direction = specialties.get(main);
+  const parent = direction?.parent ?? main;
+  const key = T[parent] ? parent : ALIAS[parent] ?? "razvitie";
   const tpl = T[key] ?? T.razvitie;
-  const services0 = SPORT_SERVICES[c.cats[0]] ?? tpl.services;
+  const specific = direction || main === "edinoborstva" || main === "gimnastika";
+  const services0: [string, string][] = specific
+    ? [[catName(main), "Занятия для начинающих"], ["Продолжающая группа", catName(main)], ["Индивидуальные занятия", catName(main)]]
+    : SPORT_SERVICES[main] ?? tpl.services;
   const lessons = 8;
   const offered = services0.slice(0, 3 + Math.floor(r() * 2));
   const nT = 2 + Math.floor(r() * 2);
@@ -169,7 +173,7 @@ export function details(c: Club): Details {
     const woman = r() < (key === "tantsy" || key === "razvitie" ? 0.8 : 0.45);
     let name = pick(r, woman ? WOMEN : MEN);
     while (teachers.some((t) => t.name === name)) name = pick(r, woman ? WOMEN : MEN);
-    const role = i === 0 ? `Руководитель, ${tpl.roles[0]}` : tpl.roles[i % tpl.roles.length].replace(/^./, (x) => x.toUpperCase());
+    const role = specific ? (key === "sport" ? "Тренер" : "Преподаватель") : i === 0 ? `Руководитель, ${tpl.roles[0]}` : tpl.roles[i % tpl.roles.length].replace(/^./, (x) => x.toUpperCase());
     teachers.push({ name, role, initials: name.split(" ").map((p) => p[0]).join(""), color: COLORS[Math.floor(r() * COLORS.length)] });
   }
 
@@ -206,7 +210,7 @@ export function details(c: Club): Details {
     `${c.name} — ${catName(c.cats[0]).toLowerCase()} для детей от ${ages}.`,
     c.cats[0] === "teatr" ? "Через игры и короткие этюды дети учатся говорить перед зрителями, слушать партнёра и работать над ролью."
       : c.cats[0] === "shakhmaty" ? "Изучаем шахматную тактику, играем учебные партии и вместе с тренером разбираем решения за доской."
-      : tpl.about,
+      : specific ? exampleProgram(main).start : tpl.about,
     `Занятия проходят в группах до ${groups[0]?.size ?? 8} человек, ${tpl.lesson} минут. Первое занятие — ${c.trial ? "бесплатное пробное: можно прийти и посмотреть, подойдёт ли ребёнку" : "платное, по цене разового"}.`,
   ];
   const program = exampleProgram(c.cats[0]);
@@ -219,15 +223,9 @@ export function details(c: Club): Details {
   };
 }
 
-/** Теги «Направления» на карточке: направления кружка и подходящие подвиды. */
+/** Показываем только направления из данных конкретного кружка. */
 export function tags(c: Club): string[] {
-  const out = c.cats.map(catName);
-  const extra: Record<string, string[]> = {
-    robototekhnika: ["3D-печать", "Инженерия"], programmirovanie: ["Python", "Разработка игр"], tantsy: ["Хореография"],
-    tvorchestvo: ["Рисование"], "inostrannye-yazyki": ["Английский"], muzyka: ["Вокал"],
-  };
-  for (const s of c.cats) out.push(...(extra[s] ?? []));
-  return [...new Set(out)].slice(0, 5);
+  return c.cats.map(catName);
 }
 
 export { CATEGORIES };

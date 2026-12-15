@@ -1,3 +1,4 @@
+import directions from "../../data/directions.json";
 import { asset } from "./base";
 // Общие типы и справочники — используются и на сервере, и в браузере.
 
@@ -74,30 +75,33 @@ export type Category = { slug: string; name: string; /** иллюстрация 
 // порядок плиток «Направления» на главной — как в макете
 export const CATEGORIES: Category[] = [
   { slug: "sport", name: "Спорт", ill: "sport", words: "спорт секция физкультура" },
-  { slug: "tvorchestvo", name: "Творчество", ill: "tvorchestvo", words: "творчество рисование изо живопись лепка керамика рукоделие арт художественн" },
-  { slug: "tantsy", name: "Танцы", ill: "tantsy", words: "танцы танец хореограф балет хип-хоп брейк" },
-  { slug: "razvitie", name: "Центры развития", ill: "razvitie", words: "развитие развивающ подготовка к школе" },
+  { slug: "tvorchestvo", name: "Творчество", ill: "tvorchestvo", words: "творчество художественное" },
+  { slug: "tantsy", name: "Танцы", ill: "tantsy", words: "танцы танец хореография" },
+  { slug: "razvitie", name: "Центры развития", ill: "razvitie", words: "развитие развивающий" },
   { slug: "dosug", name: "Досуг и развлечения", ill: "dosug", words: "досуг развлечения праздник" },
-  { slug: "inostrannye-yazyki", name: "Иностранные языки", ill: "inostrannye-yazyki", words: "английский язык языки немецкий китайский english" },
-  { slug: "muzyka", name: "Музыка", ill: "muzyka", words: "музыка вокал пение фортепиано гитара барабан музыкальн" },
-  { slug: "intellektualnoe-razvitie", name: "Интеллектуальное развитие", ill: "intellektualnoe-razvitie", words: "интеллект ментальная арифметика скорочтение логика математика" },
+  { slug: "inostrannye-yazyki", name: "Иностранные языки", ill: "inostrannye-yazyki", words: "язык языки иностранные" },
+  { slug: "muzyka", name: "Музыка", ill: "muzyka", words: "музыка музыкальная" },
+  { slug: "intellektualnoe-razvitie", name: "Интеллектуальное развитие", ill: "intellektualnoe-razvitie", words: "интеллект интеллектуальное развитие" },
   { slug: "futbol", name: "Футбол", words: "футбол мини-футбол" },
-  { slug: "robototekhnika", name: "Робототехника", words: "робот робототехника лего lego конструир arduino инженер" },
-  { slug: "programmirovanie", name: "Программирование", words: "программирование python питон it айти компьютер scratch разработка игр" },
-  { slug: "shakhmaty", name: "Шахматы", words: "шахматы шашки" },
+  { slug: "robototekhnika", name: "Робототехника", words: "робот робототехника лего lego arduino" },
+  { slug: "programmirovanie", name: "Программирование", words: "программирование it айти компьютер" },
+  { slug: "shakhmaty", name: "Шахматы", words: "шахматы шахматная chess" },
   { slug: "teatr", name: "Театр", words: "театр актёр актер актерское сцена" },
   { slug: "plavanie", name: "Плавание", words: "плавание бассейн" },
-  { slug: "edinoborstva", name: "Единоборства", words: "единоборства карате дзюдо бокс самбо тхэквондо борьба айкидо" },
-  { slug: "gimnastika", name: "Гимнастика и акробатика", words: "гимнастика акробатика растяжка стретчинг" },
+  { slug: "edinoborstva", name: "Единоборства", words: "единоборства боевые искусства" },
+  { slug: "gimnastika", name: "Гимнастика", words: "гимнастика гимнастике" },
   { slug: "tennis", name: "Теннис", words: "теннис" },
-  { slug: "basketbol-voleybol", name: "Баскетбол и волейбол", words: "баскетбол волейбол" },
-  { slug: "khokkey", name: "Хоккей и фигурное катание", words: "хоккей фигурное катание коньки" },
+  { slug: "khokkey", name: "Хоккей", words: "хоккей хоккея hockey" },
+  ...directions,
 ];
 
 /** Подкатегории спорта: «Спорт» на главной включает их все. */
-export const SPORT_GROUP = ["sport", "futbol", "plavanie", "edinoborstva", "gimnastika", "tennis", "khokkey", "basketbol-voleybol"];
+export const SPORT_GROUP = ["sport", "futbol", "plavanie", "edinoborstva", "gimnastika", "tennis", "khokkey",
+  ...directions.filter(d => d.parent === "sport" || d.parent === "edinoborstva").map(d => d.slug),
+];
 
-export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+export const specialties = new Map(directions.map(d => [d.slug, d]));
+export const catName = (slug: string) => slug === "basketbol-voleybol" ? "Баскетбол и волейбол" : CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
 
 export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
 

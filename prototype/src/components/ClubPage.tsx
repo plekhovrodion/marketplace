@@ -57,7 +57,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             {(c.rating != null || c.trial) && (
               <div className="club-sub">
                 {c.rating != null && (
-                  <span className="badge badge-inline" aria-label={`Рейтинг 2ГИС ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>
+                  <span className="badge badge-inline" aria-label={`Рейтинг ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>
                 )}
                 {c.trial && (
                   <span className="trial-tag" style={{ fontSize: 16 }}>

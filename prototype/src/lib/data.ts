@@ -13,13 +13,16 @@ export const getClubBySlug = (slug: string) => BY_SLUG.get(slug) ?? null;
 export const allClubs = () => CLUBS;
 export const photosOf = (c: Club) => c.photos ?? SETS[c.photoSet] ?? [];
 
-const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е");
+const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
+const categories = new Map(CATEGORIES.map(c => [c.slug, c]));
+const tokens = (s: string) => norm(s).split(" ").filter(w => w.length > 1);
+const prefixMatch = (hay: string[], words: string[]) => words.every(w => hay.some(x => x.startsWith(w)));
 
 // поисковая строка кружка: название, адрес, направления и их синонимы
 const HAY = new Map(
   CLUBS.map((c) => [
     c.id,
-    norm([c.name, c.address, ...c.cats.map((s) => { const k = CATEGORIES.find((x) => x.slug === s); return k ? `${k.name} ${k.words}` : s; })].join(" ")),
+    tokens([c.name, c.address, ...c.cats.map((s) => { const k = categories.get(s); return k ? `${k.name} ${k.words}` : s; })].join(" ")),
   ]),
 );
 
@@ -36,7 +39,8 @@ const individual = (c: Club) => (INDIVIDUAL ??= new Set(CLUBS.filter((x) => deta
 
 function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng: number } | null) {
   if (f.cat) {
-    const group = f.cat === "sport" ? SPORT_GROUP : [f.cat];
+    const group = f.cat === "sport" ? SPORT_GROUP
+      : f.cat === "basketbol-voleybol" ? ["basketbol", "voleybol"] : [f.cat];
     if (!c.cats.some((s) => group.includes(s))) return false;
   }
   if (f.ageFrom != null && c.ageMax < f.ageFrom) return false;
@@ -50,7 +54,7 @@ function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng:
   if (words.length) {
     const h = HAY.get(c.id)!;
     // слово засчитывается и по началу: «робот» найдёт «робототехника»
-    if (!words.every((w) => h.includes(w))) return false;
+    if (!prefixMatch(h, words)) return false;
   }
   return true;
 }
@@ -67,18 +71,33 @@ export function toItem(c: Club, from?: { lat: number; lng: number } | null): Clu
 }
 
 /** запрос, совпадающий с названием направления («Футбол», «Спорт»), ищет по направлению целиком */
-const catByQuery = (q?: string) => (q ? CATEGORIES.find((k) => norm(k.name) === norm(q.trim()))?.slug : undefined);
+const catByQuery = (q: string) => {
+  const exact = CATEGORIES.find(c => norm(c.name) === q);
+  if (exact) return exact.slug;
+  if (q === "баскетбол и волейбол") return "basketbol-voleybol";
+  const aliases = CATEGORIES.filter(c => c.words.split(" ").includes(q));
+  return aliases.length === 1 ? aliases[0].slug : undefined;
+};
+
+function parseQuery(q = "") {
+  const raw = norm(q);
+  const exact = catByQuery(raw);
+  if (exact) return { category: exact, words: tokens(raw) };
+  const clean = raw.replace(/(?:^| )(?:для детей|детский|детская|детские|секция|секции|кружок|занятия|по)(?= |$)/g, " ").trim().replace(/ +/g, " ");
+  const text = clean || raw;
+  return { category: catByQuery(text), words: tokens(text) };
+}
 
 function byRating(a: Club, b: Club) {
   return (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0);
 }
 
 export function search(f: Filters, offset = 0, limit = 24) {
-  const qcat = catByQuery(f.q);
-  if (qcat) f = { ...f, cat: qcat, q: undefined };
-  const words = f.q ? norm(f.q).split(/[\s,.;]+/).filter((w) => w.length > 1).map((w) => (w.length > 5 ? w.slice(0, w.length - 2) : w)) : [];
+  const { category, words } = parseQuery(f.q);
+  const terms = category ? [] : words;
+  if (category) f = { ...f, cat: category, q: undefined };
   const from = f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : null;
-  let list = CLUBS.filter((c) => matches(c, f, words, from));
+  let list = CLUBS.filter((c) => matches(c, f, terms, from));
   const dist = from ? new Map(list.map((c) => [c.id, km(from, c)])) : null;
   const sort = f.sort ?? (from ? "near" : "rating");
   if (sort === "near" && dist) list = list.sort((a, b) => dist.get(a.id)! - dist.get(b.id)!);
@@ -136,16 +155,14 @@ export function suggest(q: string) {
   const cat = (slug: string) => ({ slug, name: CATEGORIES.find((c) => c.slug === slug)!.name, count: counts[slug] ?? 0 });
   const s = norm(q.trim());
   if (s.length < 2) return { cats: POPULAR_CATS.map(cat), clubs: [] };
-  const words = s.split(/\s+/).filter(Boolean);
-  const cats = CATEGORIES.filter((c) => {
-    const hay = norm(`${c.name} ${c.words}`);
-    return words.every((w) => hay.split(/[\s-]+/).some((x) => x.startsWith(w)));
-  })
+  const { category, words } = parseQuery(s);
+  const cats = CATEGORIES.filter(c => counts[c.slug] && (category
+    ? c.slug === category
+    : prefixMatch(tokens(`${c.name} ${c.words}`), words)))
     .slice(0, 3)
     .map((c) => cat(c.slug));
   const byName = CLUBS.filter((c) => {
-    const n = norm(c.name);
-    return words.every((w) => n.split(/[^a-zа-я0-9]+/).some((x) => x.startsWith(w)));
+    return (!category || c.cats.includes(category)) && prefixMatch(tokens(c.name), words);
   })
     .sort(byRating)
     .slice(0, 4)

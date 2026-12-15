@@ -34,7 +34,7 @@ export function canonicalDestination(pathname: string, params: URLSearchParams):
     const moscow = oldMoscowPath.exec(path);
     if (!moscow) return null;
     const [, category, ageFrom, ageTo] = moscow;
-    if (category && !CATEGORIES.some((item) => item.slug === category)) return null;
+    if (category && category !== "basketbol-voleybol" && !CATEGORIES.some((item) => item.slug === category)) return null;
     const next = new URLSearchParams(params);
     if (category) next.set("cat", category);
     if (ageFrom && ageTo) {
