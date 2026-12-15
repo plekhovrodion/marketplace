@@ -143,7 +143,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
                     <span className="avatar" style={{ background: t.color }}>{t.initials}</span>
                     <div>
                       <b>{t.name}</b>
-                      <p className="t14 muted">{t.role}</p>
+                      <p className="person-role muted">{t.role}</p>
                     </div>
                   </div>
                 ))}

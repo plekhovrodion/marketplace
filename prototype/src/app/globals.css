@@ -11,7 +11,7 @@
   --green: #00b61a;
   --orange: #f27f0d;
   --white: #fff;
-  --page: 1152px;
+  --page: 1312px;
   --pad: 64px;
 }
 
@@ -168,6 +168,7 @@ ul, ol { list-style: none; }
 .pop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 260px; }
 .pop-grid button { text-align: center; padding: 8px 0; }
 .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+.cards2 .card-photo { border-radius: 16px; }
 .card.hl .card-photo { box-shadow: 0 0 0 3px var(--purple); }
 .empty { padding: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: var(--muted); }
 .empty img { margin-bottom: 16px; }
@@ -254,8 +255,8 @@ ul, ol { list-style: none; }
 .badge { position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px; background: #00b000; color: #fff; font-size: 14px; line-height: 20px; font-weight: 700; }
 .badge-inline { position: static; display: inline-block; margin-left: 10px; vertical-align: middle; font-family: var(--font-body), sans-serif; letter-spacing: normal; }
 .club-heading { margin-bottom: 20px; }
-.club-confirmed { display: flex; gap: 4px; color: var(--green); font-size: 16px; line-height: 24px; }
-.club-confirmed svg { flex: none; }
+.club-confirmed { display: flex; gap: 4px; color: var(--ink); font-size: 16px; line-height: 24px; }
+.club-confirmed svg { flex: none; color: var(--green); }
 .club-confirmed time { white-space: nowrap; }
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; position: sticky; top: 0; background: #fff; z-index: 10; padding-top: 12px; }
 .tabs a { padding-bottom: 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 16px; }
@@ -278,12 +279,16 @@ ul, ol { list-style: none; }
 .tag { display: inline-block; padding: 4px 12px; border-radius: 10px; background: var(--surface); margin: 0 6px 6px 0; }
 .block { padding: 40px 0; scroll-margin-top: 60px; }
 .block .h3 { margin-bottom: 20px; }
-.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.service-photo { aspect-ratio: 245 / 140; border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 32px 24px; }
+.service-photo { aspect-ratio: 245 / 140; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
 .service-photo img { width: 100%; height: 100%; object-fit: cover; }
-.service b { display: block; font-size: 16px; line-height: 24px; }
+.service { display: flex; flex-direction: column; align-items: stretch; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 16px; font-size: 16px; line-height: 22px; font-weight: 400; }
+.service strong { font-size: 18px; line-height: 24px; font-weight: 700; }
+.service-copy { display: grid; gap: 4px; }
+.service-price { margin-top: 8px; }
 .team { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
 .person { display: flex; align-items: center; gap: 14px; }
+.person .person-role { font-size: 16px; line-height: 22px; }
 .avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; }
 .prose p + p { margin-top: 8px; }
 #program h3 { margin: 20px 0 4px; font-size: 18px; line-height: 26px; font-weight: 500; }
@@ -416,7 +421,6 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .dir-tile img { transition: scale .4s var(--spring), rotate .4s var(--spring); }
 .dir-tile:hover { transform: translateY(-4px); }
 .dir-tile:hover img { scale: 1.08; rotate: -3deg; }
-.service-photo { overflow: hidden; }
 .service-photo img { transition: scale .5s var(--ease); }
 .cards2 { transition: opacity .2s var(--ease); }
 
@@ -653,7 +657,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .club-main > #services, .club-main > #team, .club-main > #description, .club-main > #program { order: 2; }
   .aside > .club-benefits { order: 1; margin-top: 16px; }
   .where { order: 1; margin: 28px 0 0; border-radius: 20px; }
-  .services { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .team { grid-template-columns: 1fr; }
   .aside > .apply { position: fixed; z-index: 50; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); }
   main:has(.club) { padding-bottom: 80px; }
@@ -698,7 +702,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 
 /* страница кружка по макету «Карточка кружка» 3960:30849 (только десктоп) */
 @media (min-width: 768px) {
-  .club { grid-template-columns: 1fr 360px; gap: 24px; padding-top: 16px; }
+  .club { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; padding-top: 16px; }
   .club-main { display: flex; flex-direction: column; gap: 32px; }
   .club-main > .crumbs { margin: 0 0 -20px; }
   .club-heading { margin: 0; }
@@ -717,14 +721,12 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .facts { gap: 24px; padding: 40px 0 0; font-size: 18px; line-height: 26px; }
   .facts h3 { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
   .tag { padding: 4px 12px; border-radius: 99px; background: #f5f5f8; margin: 0 8px 8px 0; font-size: 16px; line-height: 24px; }
-  .service-photo { aspect-ratio: auto; height: 140px; margin-bottom: 8px; }
-  .service b { font-size: 18px; line-height: 26px; }
-  .service .t14 { color: var(--ink); }
+  .service-photo { aspect-ratio: auto; height: 140px; }
   .team { gap: 16px; }
   .person { gap: 12px; }
   .avatar { width: 64px; height: 64px; }
   .person b { font-size: 18px; line-height: 26px; }
-  .person .t14 { color: var(--ink); }
+  .person .person-role { color: var(--ink); }
   .prose { font-size: 18px; line-height: 26px; }
   .prose p + p { margin-top: 0; }
   .aside { gap: 16px; }
@@ -732,7 +734,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .travel { gap: 16px; margin: 0; font-size: 18px; line-height: 26px; }
   .travel span { gap: 8px; }
   .travel svg { width: 24px; height: 24px; }
-  main:has(.club) > .section { padding: 40px 0; }
+  main:has(.club) > .section { padding: 128px 0 40px; }
   main:has(.club) > .section .h3 { font-size: 32px; line-height: 32px; }
   main:has(.club) > .section .grid4 { gap: 24px; }
 }
@@ -768,7 +770,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 /* средние экраны (ноутбук с крупным масштабом): правая колонка уже, ничего не обрезается */
 @media (min-width: 768px) and (max-width: 1180px) {
   .club { grid-template-columns: minmax(0, 1fr) 300px; }
-  .services { grid-template-columns: repeat(2, 1fr); }
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { overflow-x: auto; scrollbar-width: none; }
 }
 
@@ -915,10 +917,7 @@ textarea.input { border-radius: 12px; }
 }
 
 /* Услуга */
-.service { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; text-align: left; border-radius: 16px; }
 .service:is(:hover, :focus-visible) .service-photo img { scale: 1.04; }
-.service-price { margin-top: auto; padding-top: 4px; }
-.service-price b { display: inline; }
 html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
 .service-modal, .booking-choice { border: 0; padding: 0; margin: auto; color: var(--ink); }
 .service-modal::backdrop, .booking-choice::backdrop { background: rgba(30, 26, 70, .5); }
@@ -955,3 +954,13 @@ html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
 .service-info dl div { display: flex; justify-content: space-between; gap: 16px; }
 .service-info dt { color: var(--muted); font-size: 16px; }
 .service-info dd { margin: 0; text-align: right; }
+
+/* Доступность кружка: метро и путь от адреса родителя. */
+.club-access { display: grid; gap: 12px; font-size: 16px; line-height: 24px; }
+.metro-access, .home-access { display: flex; align-items: flex-start; gap: 8px; }
+.metro-symbol { flex: none; width: 24px; font-weight: 700; font-size: 20px; line-height: 24px; text-align: center; }
+.home-access svg { flex: none; width: 24px; height: 24px; }
+@media (min-width: 768px) {
+  .club-access { font-size: 18px; line-height: 26px; }
+  .metro-symbol { line-height: 26px; }
+}

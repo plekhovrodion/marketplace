@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { km, photoUrl, travel, type MapPoint } from "@/lib/catalog";
 import { minutes } from "@/lib/format";
+import { metroForClub, metroJourney } from "@/lib/metro";
 import { ClubBenefits } from "./ClubBenefits";
 import { ApplyButton } from "./BookingChoice";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ArrowButton, Button, CloseButton } from "./Button";
-import { ICar, IExpand, IWalk } from "./icons";
+import { IExpand, IWalk } from "./icons";
 import { asset } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
@@ -107,6 +108,8 @@ type AsideClub = { id: string; trial: boolean; name: string; address: string; la
 export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => void }) {
   const { address, locate } = useAddress();
   const t = address ? travel(km(address, club)) : null;
+  const metro = metroForClub(club.id);
+  const metroTrip = metro && metroJourney(metro);
   const addressCard = useRef<HTMLDivElement>(null);
   const [big, setBig] = useState(false);
   useEffect(() => {
@@ -127,10 +130,20 @@ export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => v
         </div>
         <div className="where-body" ref={addressCard}>
           <p className="where-address">{club.address}, Москва</p>
-          {t && (
-            <div className="travel">
-              <span><IWalk /> {minutes(t.walk)} пешком</span>
-              <span><ICar /> {minutes(t.car)} на машине</span>
+          {(metro || t) && (
+            <div className="club-access">
+              {metro && metroTrip && (
+                <p className="metro-access" title={`${metro.line}. Время приблизительное: по расстоянию до станции, без учёта маршрута, переходов и пробок.`}>
+                  <span className="metro-symbol" style={{ color: metro.color }} aria-label="Метро">М</span>
+                  <span>{metro.name} · {metro.method === "estimate" ? "~" : ""}{minutes(metroTrip.minutes)} {metroTrip.label}</span>
+                </p>
+              )}
+              {t && (
+                <p className="home-access" title="Приблизительное время по расстоянию от указанного вами адреса, без учёта маршрута, переходов и пробок.">
+                  <IWalk />
+                  <span>~{minutes(t.walk)} пешком от вашего адреса</span>
+                </p>
+              )}
             </div>
           )}
         </div>

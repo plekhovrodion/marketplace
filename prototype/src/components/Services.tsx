@@ -30,10 +30,12 @@ export function Services({ onApply, photos, details }: { onApply: () => void; ph
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {photos.length > 0 && <img src={image(s)} alt="" loading="lazy" />}
             </span>
-            <b>{s.title}</b>
-            <span className="t14 muted">{s.subtitle}</span>
+            <span className="service-copy">
+              <strong>{s.title}</strong>
+              <span>{s.subtitle}</span>
+            </span>
             <span className="service-price">
-              <b>{rub(s.price)}</b> <span className="t14 muted">{s.lessons} занятий</span>
+              <strong>{rub(s.price)}</strong> за {s.lessons} занятий
             </span>
           </Button>
         ))}
