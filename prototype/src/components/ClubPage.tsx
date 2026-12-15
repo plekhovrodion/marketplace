@@ -34,8 +34,8 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   if (!c) return <NotFound />;
   const { photosOf, similar, toItem } = data;
   const d = details(c);
-  const confirmedAt = c.confirmedAt ?? (process.env.NODE_ENV === "development" ? "2026-12-12" : null);
-  const confirmedDate = confirmedAt && new Date(confirmedAt);
+  const isExample = !c.confirmedAt || Number.isNaN(Date.parse(c.confirmedAt));
+  const confirmedAt = isExample ? "2026-12-12" : c.confirmedAt!;
   const rating = c.rating?.toFixed(1);
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));
@@ -60,14 +60,15 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               <h1 className="display club-title">
                 {c.name}{rating && <span className="badge badge-inline" aria-label={`Рейтинг ${rating}`}>{rating}</span>}
               </h1>
-              {confirmedDate && !isNaN(confirmedDate.getTime()) && (
-                <p className="club-confirmed">
-                  <ICheck size={24} />
-                  <span>Организация подтвердила данные <time dateTime={confirmedAt ?? undefined}>
-                    {confirmedDate.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" })}
-                  </time></span>
-                </p>
-              )}
+              <p className="club-confirmed">
+                <ICheck size={24} />
+                <span>
+                  {isExample && <strong>Пример: </strong>}
+                  Организация подтвердила данные <time dateTime={confirmedAt}>
+                    {new Date(confirmedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" })}
+                  </time>
+                </span>
+              </p>
             </div>
             <ClubTabs />
 
