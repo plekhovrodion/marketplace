@@ -22,9 +22,9 @@ export function ApplyButton({ onApply }: { onApply: () => void }) {
 function ChoiceLink({ href, image, label }: { href: string; image: string; label: string }) {
   return (
     <ButtonLink variant="plain" href={href} className="choice-option">
+      <span>{label}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset(image)} width={152} height={124} alt="" />
-      {label}
+      <img src={asset(image)} alt="" />
     </ButtonLink>
   );
 }
@@ -39,13 +39,16 @@ export function BookingChoice({ ref, clubId, trial }: {
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="choice-content">
         <div className="modal-head">
-          <h2 id="choice-title" className="h3">Что вы хотите сделать?</h2>
-          <CloseButton />
+          <h2 id="choice-title" className="h3">Что вы хотите?</h2>
+          <CloseButton>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset("/icons/choice-close.svg")} alt="" width={24} height={24} />
+          </CloseButton>
         </div>
         <div className="choice-options">
-          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/application.svg" label="Оставить заявку" />
           <ChoiceLink href={bookHref(clubId)} image="/ill/trial.svg"
             label={trial ? "Записаться на пробное" : "Записаться на занятие"} />
+          <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/application.png" label="Оставить заявку" />
         </div>
       </div>
     </dialog>

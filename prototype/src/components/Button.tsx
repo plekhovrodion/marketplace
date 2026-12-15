@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentPropsWithRef, RefObject } from "react";
+import type { ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import { asset } from "@/lib/base";
 import { IChevron, IClose } from "./icons";
 
@@ -29,11 +29,15 @@ export function AddressButton(props: Omit<NativeProps & Style, "children">) {
   return <Button {...props}>Указать адрес</Button>;
 }
 
-export function CloseButton({ onClick, label = "Закрыть" }: { onClick?: () => void; label?: string }) {
+export function CloseButton({ onClick, label = "Закрыть", children = <IClose /> }: {
+  onClick?: () => void;
+  label?: string;
+  children?: ReactNode;
+}) {
   return (
     <Button variant="plain" className="modal-close" aria-label={label}
       onClick={onClick ?? ((e) => e.currentTarget.closest("dialog")?.close())}>
-      <IClose />
+      {children}
     </Button>
   );
 }
