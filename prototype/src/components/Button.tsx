@@ -26,7 +26,7 @@ export function ButtonLink({ variant, large, block, className, ...props }: Compo
 }
 
 export function AddressButton(props: Omit<NativeProps & Style, "children">) {
-  return <Button {...props}>Указать адрес</Button>;
+  return <Button {...props}>Указать свой адрес</Button>;
 }
 
 export function CloseButton({ onClick, label = "Закрыть" }: {
