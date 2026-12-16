@@ -2,15 +2,14 @@
 
 import type { Ref } from "react";
 import { asset, bookHref } from "@/lib/base";
-import { Button, ButtonLink, CloseButton } from "./Button";
+import { ButtonLink, CloseButton } from "./Button";
 
-export function ApplyButton({ onApply }: { onApply: () => void }) {
+export function ApplyButton({ clubId }: { clubId: string }) {
   return (
     <div className="apply">
-      <Button block className="btn-sweep"
-        aria-haspopup="dialog" onClick={onApply}>
-        Записаться
-      </Button>
+      <ButtonLink block className="btn-sweep" href={bookHref(clubId)}>
+        Оставить заявку или задать вопрос
+      </ButtonLink>
     </div>
   );
 }
@@ -42,7 +41,7 @@ export function BookingChoice({ ref, clubId, trial }: {
           </CloseButton>
         </div>
         <div className="choice-options">
-          <ChoiceLink href={bookHref(clubId)} image="/ill/booking-trial.svg?v=2"
+          <ChoiceLink href={bookHref(clubId, "trial")} image="/ill/booking-trial.svg?v=2"
             label={trial ? "Записаться на пробное" : "Записаться на занятие"} />
           <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/booking-application.svg?v=2" label="Оставить заявку" />
         </div>

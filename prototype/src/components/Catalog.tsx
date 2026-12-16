@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { MetroFilter, MetroPicker } from "./MetroFilter";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
@@ -160,7 +161,7 @@ const ageLabel = (f: Filters) =>
 
 /** сколько фильтров включено — число на чипе «Фильтры» (сортировка — отдельная кнопка) */
 const activeCount = (f: Filters) =>
-  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating].filter((x) => x != null).length;
+  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating, f.metro?.length || null].filter((x) => x != null).length;
 
 const SORT_NAME = { near: "Ближе к дому", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
 type Sort = keyof typeof SORT_NAME;
@@ -304,6 +305,7 @@ export function Catalog({ initial }: { initial: Filters }) {
 
           </div>
           <div className="filters">
+            <MetroFilter value={f.metro} onApply={metro => set({ metro })} />
             <SortPop
               value={sort}
               options={address ? ["near", "rating", "price", "expensive"] : ["rating", "price", "expensive"]}
@@ -435,6 +437,11 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         </div>
 
         <div className="filters-modal-body">
+        <div className="fgroup">
+          <p>Метро</p>
+          <MetroPicker value={v.metro} onChange={metro => set({ metro })} />
+        </div>
+
         <div className="fgroup">
           <p>Цена занятия, ₽</p>
           <PriceChips value={v} pick={set} includeTrial />

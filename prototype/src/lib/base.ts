@@ -22,6 +22,6 @@ export function catalogHref(params = new URLSearchParams()) {
 }
 
 export const searchHref = (query: string) => catalogHref(new URLSearchParams({ query }));
-export const bookHref = (id: string, kind: "lead" | "trial" = "trial") =>
+export const bookHref = (id: string, kind: "lead" | "trial" = "lead") =>
   `/kruzhok/${kind === "lead" ? "zayavka" : "zapis"}/?id=${encodeURIComponent(id)}`;
 export const doneHref = (id: string) => `/kruzhok/zapis/gotovo/?id=${id}`;

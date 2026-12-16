@@ -1,8 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { BookingChoice } from "./BookingChoice";
+import { useEffect } from "react";
 import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Crumbs, Header } from "@/components/Header";
@@ -22,8 +21,6 @@ export function LegacyClubPage() {
 }
 
 export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean }) {
-  const choice = useRef<HTMLDialogElement>(null);
-  const showChoice = () => choice.current?.showModal();
   const data = useData();
   const c = data?.getClub(id) ?? null;
   useEffect(() => {
@@ -132,7 +129,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
 
             <section id="services" className="block">
               <h2 className="h3">Услуги</h2>
-              <Services onApply={showChoice} photos={photos} details={d} />
+              <Services clubId={c.id} photos={photos} details={d} />
             </section>
 
             <section id="team" className="block">
@@ -168,9 +165,8 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
           </div>
 
-          <ClubAside onApply={showChoice} club={{ id: c.id, trial: c.trial, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
+          <ClubAside club={{ id: c.id, trial: c.trial, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
         </div>
-        <BookingChoice ref={choice} clubId={c.id} trial={c.trial} />
 
         {sim.length > 0 && (
           <section className="section">

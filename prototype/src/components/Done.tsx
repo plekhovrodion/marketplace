@@ -39,7 +39,7 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
         <h1 className="h1">Заявка не найдена</h1>
         <p className="muted t18">Похоже, страница открыта заново. Запишитесь ещё раз — это займёт минуту.</p>
         <div className="done-actions" style={{ maxWidth: 420, margin: "24px auto 0" }}>
-          <ButtonLink href={bookHref(club.id)} large>Записаться</ButtonLink>
+          <ButtonLink href={bookHref(club.id)} large>Оставить заявку</ButtonLink>
           <ButtonLink href={clubHref(club.slug)} variant="outline" large>К кружку</ButtonLink>
         </div>
       </div>

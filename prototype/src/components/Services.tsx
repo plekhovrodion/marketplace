@@ -7,7 +7,7 @@ import { photoUrl } from "@/lib/catalog";
 import { rub } from "@/lib/format";
 import type { Details, Service } from "@/lib/mock";
 
-export function Services({ onApply, photos, details }: { onApply: () => void; photos: string[]; details: Details }) {
+export function Services({ clubId, photos, details }: { clubId: string; photos: string[]; details: Details }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Service | null>(null);
   const image = (s: Service) => photoUrl(photos[(s.photo + 1) % photos.length]);
@@ -61,10 +61,7 @@ export function Services({ onApply, photos, details }: { onApply: () => void; ph
                   <div><dt>Длительность занятия</dt><dd>{details.lessonMinutes} мин</dd></div>
                   <div><dt>Стоимость за {selected.lessons} занятий</dt><dd>{rub(selected.price)}</dd></div>
                 </dl>
-                <ApplyButton onApply={() => {
-                  dialog.current?.close();
-                  onApply();
-                }} />
+                <ApplyButton clubId={clubId} />
               </div>
             </>
           )}

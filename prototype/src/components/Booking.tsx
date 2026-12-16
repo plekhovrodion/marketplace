@@ -1,6 +1,5 @@
 "use client";
 
-import { ClubBenefits } from "./ClubBenefits";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
@@ -8,6 +7,7 @@ import { useMobile } from "@/lib/useMobile";
 import { ArrowButton, Button } from "./Button";
 import { CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
 import { doneHref } from "@/lib/base";
+import { PhoneInput } from "./PhoneInput";
 
 export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
 export type Booking = {
@@ -32,8 +32,9 @@ function SlotButton({ selected, onClick, children }: { selected: boolean; onClic
   );
 }
 
-export function Booking({ club, week, kind }: { club: BookingClub; week: ([number, number] | null)[]; kind: Booking["kind"] }) {
+export function Booking({ club, week, kind: initialKind }: { club: BookingClub; week: ([number, number] | null)[]; kind: Booking["kind"] }) {
   const router = useRouter();
+  const [kind, setKind] = useState(initialKind);
   // на телефоне в ряд помещается 5 дней
   const VISIBLE = useMobile() ? 5 : 8;
   const days = useMemo(() => {
@@ -107,7 +108,17 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
         </div>
         <div>
           <label className="label" htmlFor="contact">{field.label}</label>
-          <input
+          {phoneOnly ? <PhoneInput
+            key={channel}
+            id="contact"
+            className={`input${contactErr ? " err" : ""}`}
+            value={values[channel] ?? ""}
+            onValueChange={(value) => setValues({ ...values, [channel]: value })}
+            placeholder={field.placeholder}
+            autoComplete="tel"
+            aria-invalid={!!contactErr}
+            aria-describedby={contactErr ? "contact-error" : undefined}
+          /> : <input
             key={channel}
             id="contact"
             className={`input${contactErr ? " err" : ""}`}
@@ -121,12 +132,12 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
             spellCheck={false}
             aria-invalid={!!contactErr}
             aria-describedby={contactErr ? "contact-error" : undefined}
-          />
+          />}
           {contactErr && <p id="contact-error" role="alert" className="err-text">{contactErr}</p>}
         </div>
         <div className="field-full">
           <label className="label" htmlFor="comment">
-            Комментарий <small>необязательно</small>
+            Вопрос или комментарий <small>необязательно</small>
           </label>
           <textarea
             id="comment"
@@ -143,6 +154,18 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
   return (
     <div className="book">
       <div>
+        {contacts}
+        {initialKind === "lead" && (
+          <label className="booking-opt-in">
+            <input
+              type="checkbox"
+              checked={kind === "trial"}
+              disabled={sending}
+              onChange={(e) => setKind(e.target.checked ? "trial" : "lead")}
+            />
+            <span>{club.trial ? "Хочу записаться на бесплатное пробное занятие" : "Хочу записаться на занятие"}</span>
+          </label>
+        )}
         {kind === "trial" && (
           <section className="step" ref={schedule} tabIndex={-1} aria-labelledby="schedule-title">
             <div className="step-head">
@@ -181,7 +204,6 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
             {tried && scheduleErr && <p className="err-text" role="alert">{scheduleErr}</p>}
           </section>
         )}
-        {contacts}
       </div>
 
       <aside className="booking-aside">
@@ -214,7 +236,6 @@ export function Booking({ club, week, kind }: { club: BookingClub; week: ([numbe
             Кружок свяжется с вами в течение {kind === "trial" ? "часа" : "дня"}. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
           </p>
         </div>
-        <ClubBenefits trial={club.trial} />
       </aside>
     </div>
   );

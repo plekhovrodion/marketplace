@@ -66,4 +66,12 @@ if __name__ == "__main__":
     result = build(raw, clubs)
     out = ROOT/"data/metro.json"
     out.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    grouped = {}
+    for station in result["stations"]:
+        lines = grouped.setdefault(station["name"], [])
+        line = {"name": station["line"], "color": station["color"]}
+        if line not in lines:
+            lines.append(line)
+    options = [{"name": name, "lines": lines} for name, lines in sorted(grouped.items())]
+    (ROOT/"data/metro-stations.json").write_text(json.dumps(options, ensure_ascii=False, separators=(",", ":")))
     print(f'{len(result["stations"])} станций, {len(result["clubs"])} из {len(clubs)} кружков')

@@ -1,3 +1,4 @@
+import { metroForClub } from "./metro";
 import clubsJson from "../../data/clubs.json";
 import setsJson from "../../data/photo-sets.json";
 import { details } from "./mock";
@@ -43,6 +44,7 @@ function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng:
       : f.cat === "basketbol-voleybol" ? ["basketbol", "voleybol"] : [f.cat];
     if (!c.cats.some((s) => group.includes(s))) return false;
   }
+  if (f.metro?.length && !f.metro.includes(metroForClub(c.id)?.name ?? "")) return false;
   if (f.ageFrom != null && c.ageMax < f.ageFrom) return false;
   if (f.ageTo != null && c.ageMin > f.ageTo) return false;
   if (f.priceMax != null && c.price > f.priceMax) return false;

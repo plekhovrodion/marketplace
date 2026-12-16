@@ -7,7 +7,7 @@ describe("публичные адреса каталога", () => {
   it("открывает заявку без даты и пробное занятие по разным ссылкам", () => {
     expect(bookHref("42", "lead")).toBe("/kruzhok/zayavka/?id=42");
     expect(bookHref("42", "trial")).toBe("/kruzhok/zapis/?id=42");
-    expect(bookHref("42")).toBe(bookHref("42", "trial"));
+    expect(bookHref("42")).toBe(bookHref("42", "lead"));
   });
 
   it("использует стабильные, уникальные ЧПУ для всех организаций", () => {

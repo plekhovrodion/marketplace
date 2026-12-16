@@ -105,7 +105,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
 
 type AsideClub = { id: string; trial: boolean; name: string; address: string; lat: number; lng: number; photo: string };
 
-export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => void }) {
+export function ClubAside({ club }: { club: AsideClub }) {
   const { address, locate } = useAddress();
   const t = address ? travel(km(address, club)) : null;
   const metro = metroForClub(club.id);
@@ -149,7 +149,7 @@ export function ClubAside({ club, onApply }: { club: AsideClub; onApply: () => v
         </div>
       </div>
       <ClubBenefits trial={club.trial} />
-      <ApplyButton onApply={onApply} />
+      <ApplyButton clubId={club.id} />
       {big && createPortal(
         <div className="modal-backdrop" onMouseDown={() => setBig(false)}>
           <div className="modal map-modal" role="dialog" aria-modal="true" aria-label="Карта кружка" onMouseDown={(e) => e.stopPropagation()}>

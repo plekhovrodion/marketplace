@@ -311,7 +311,7 @@ ul, ol { list-style: none; }
 .lightbox-count { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.8); }
 
 /* запись (вариант 2) */
-.book { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; }
+.book { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; padding-bottom: max(240px, 30vh); }
 .step { margin-bottom: 40px; }
 .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .step-head h2 { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 32px; line-height: 36px; }
@@ -855,6 +855,34 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 
 /* Запись и заявка */
 .booking-title { margin: 8px 0 32px; }
+.step:has(+ .booking-opt-in) { margin-bottom: 20px; }
+.booking-opt-in { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; font-size: 18px; line-height: 24px; font-weight: 700; cursor: pointer; }
+.booking-opt-in input { appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--purple); border-radius: 6px; background: #fff; cursor: pointer; transition: background-color .2s ease; }
+.booking-opt-in input:checked { background: var(--purple); }
+.booking-opt-in input::before { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); visibility: hidden; }
+.booking-opt-in input:checked::before { visibility: visible; }
+.booking-opt-in input:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+.booking-opt-in input:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (background-clip: text) {
+    .booking-opt-in > span {
+      background-image: linear-gradient(105deg, var(--ink) 43%, var(--purple) 48%, #a99aff 50%, var(--purple) 52%, var(--ink) 57%);
+      background-size: 250% 100%;
+      background-position: 100% 0;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: booking-text-sweep 3s ease-in-out infinite;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking-opt-in > span { color: var(--ink); background: none; animation: none; }
+}
+@keyframes booking-text-sweep {
+  from { background-position: 100% 0; }
+  55%, to { background-position: 0% 0; }
+}
 .step-head { margin-bottom: 8px; }
 .step-head + .fields, .step-head + .label { margin-top: 12px; }
 .date { border-radius: 12px; }
@@ -875,7 +903,7 @@ textarea.input { border-radius: 12px; }
 .fpop-head .link, .modal-head .link { font-weight: 700; }
 
 /* Кнопка записи */
-.apply .btn { height: 56px; padding: 0 24px; font-size: 18px; line-height: 24px; border-radius: 16px; }
+.apply .btn { min-height: 56px; padding: 6px 12px; font-size: 18px; line-height: 22px; white-space: normal; text-align: center; text-wrap: balance; border-radius: 16px; }
 .apply { display: grid; gap: 8px; }
 .btn-sweep { position: relative; overflow: hidden; isolation: isolate; }
 @media (prefers-reduced-motion: no-preference) {
@@ -918,7 +946,7 @@ textarea.input { border-radius: 12px; }
 
 /* Услуга */
 .service:is(:hover, :focus-visible) .service-photo img { scale: 1.04; }
-html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
+html:has(.service-modal[open], .booking-choice[open], .metro-modal[open]) { overflow: hidden; }
 .service-modal, .booking-choice { border: 0; padding: 0; margin: auto; color: var(--ink); }
 .service-modal::backdrop, .booking-choice::backdrop { background: rgba(30, 26, 70, .5); }
 .booking-choice { width: min(560px, 100vw - 32px); border-radius: 24px; }
@@ -964,3 +992,19 @@ html:has(.service-modal[open], .booking-choice[open]) { overflow: hidden; }
   .club-access { font-size: 18px; line-height: 26px; }
   .metro-symbol { line-height: 26px; }
 }
+
+/* Выбор метро в каталоге и общей панели фильтров. */
+.metro-modal { width: 440px; margin: auto; padding: 24px; border: 0; color: var(--ink); }
+.metro-modal::backdrop { background: rgba(30, 26, 70, .5); }
+.metro-description { margin-bottom: 20px; color: var(--muted); }
+.metro-picker { display: grid; gap: 12px; }
+.metro-search { width: 100%; min-width: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.metro-selected { display: flex; flex-wrap: wrap; gap: 8px; }
+.metro-selected button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; border-radius: 8px; background: var(--lav); font-size: 14px; line-height: 20px; }
+.metro-options { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+.metro-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 4px; cursor: pointer; border-radius: 8px; }
+.metro-option:hover { background: var(--surface); }
+.metro-option input { flex: none; width: 18px; height: 18px; accent-color: var(--purple); }
+.metro-line-colors { display: inline-flex; flex: none; gap: 3px; }
+.metro-line-colors i { width: 8px; height: 8px; border-radius: 50%; }
+.metro-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }

@@ -42,6 +42,7 @@ export function BookingPage({ kind }: { kind: Booking["kind"] }) {
         ]} />
         <h1 className="h1 booking-title">{title}</h1>
         <Booking
+          key={c.id}
           club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }}
           week={d.week}
           kind={kind}

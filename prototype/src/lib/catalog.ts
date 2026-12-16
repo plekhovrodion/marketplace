@@ -1,3 +1,4 @@
+import { normalizeMetro } from "./metroStations";
 import directions from "../../data/directions.json";
 import { asset } from "./base";
 // Общие типы и справочники — используются и на сервере, и в браузере.
@@ -67,6 +68,8 @@ export type Filters = {
   fmt?: Fmt[];
   /** не дальше N минут пешком от адреса */
   walk?: number;
+  /** Ближайшие станции метро, несколько значений объединяются через «или». */
+  metro?: string[];
   sort?: "near" | "rating" | "price" | "expensive";
   lat?: number;
   lng?: number;
@@ -129,6 +132,7 @@ export function filtersFromParams(p: URLSearchParams): Filters {
     rating: num("rating"),
     fmt: (fmt ?? "").split(",").reduce<Fmt[] | undefined>((acc, x) => ((FMTS as readonly string[]).includes(x) && !acc?.includes(x as Fmt) ? toggleFmt(acc, x as Fmt) : acc), undefined),
     walk: num("walk"),
+    metro: normalizeMetro(p.getAll("metro").flatMap(s => s.split(","))),
     sort: sort === "near" || sort === "rating" || sort === "price" || sort === "expensive" ? sort : undefined,
     lat: num("lat"),
     lng: num("lng"),
@@ -146,6 +150,8 @@ export function filtersToParams(f: Filters, withPoint = false): URLSearchParams 
   if (f.rating != null) p.set("rating", String(f.rating));
   if (f.fmt?.length) p.set("fmt", f.fmt.join(","));
   if (f.walk != null) p.set("walk", String(f.walk));
+  const metro = normalizeMetro(f.metro ?? []);
+  if (metro) p.set("metro", metro.join(","));
   if (f.sort) p.set("sort", f.sort);
   if (withPoint && f.lat != null && f.lng != null) {
     p.set("lat", f.lat.toFixed(5));
