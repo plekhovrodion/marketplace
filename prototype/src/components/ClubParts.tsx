@@ -179,28 +179,30 @@ export function ClubAside({ club }: { club: AsideClub }) {
   const points: MapPoint[] = [[club.id, club.lat, club.lng, ""]];
   const metro = metroForClub(club.id);
   const trip = metro && metroJourney(metro);
-  const directions = (
+  const location = (
     <>
+      <div>
+        <p className="fact-label">Адрес кружка</p>
+        <span>{/^Москва(?:,|$)/i.test(club.address) ? club.address : `Москва, ${club.address}`}</span>
+      </div>
       {metro && trip && (
-        <p className="route" title={metro.line}>
-          <b style={{ color: metro.color }} aria-label="Метро">М</b>
+        <div title={metro.line}>
+          <p className="fact-label">Метро</p>
           <span>{metro.name} • {minutes(trip.minutes)} {trip.label.replace(" до метро", "")}</span>
-        </p>
+        </div>
       )}
-      {address ? (
-        <p className="route">
-          <img src={asset("/club/walk.svg")} width={24} height={24} alt="" />
-          {minutes(travel(km(address, club)).walk)} пешком от вашего адреса
-        </p>
-      ) : (
-        <Button variant="link" className="route choose-address" onClick={() => { setBig(false); openModal(); }}>
-          <span aria-hidden="true" style={{ maskImage: `url("${asset("/club/walk.svg")}")` }} />
-          <span className="address-sweep">Выбрать адрес для расчёта пути</span>
-        </Button>
-      )}
+      <div>
+        <p className="fact-label">Время пешком</p>
+        {address ? (
+          <span>{minutes(travel(km(address, club)).walk)} от вашего адреса</span>
+        ) : (
+          <Button variant="link" className="choose-address" onClick={() => { setBig(false); openModal(); }}>
+            <span className="address-sweep">Выбрать адрес для расчёта пути</span>
+          </Button>
+        )}
+      </div>
     </>
   );
-  const location = <div><p className="fact-label">Адрес кружка</p><strong>Москва, {club.address}</strong></div>;
   return (
     <aside className="aside">
       <div className="location-card">
@@ -211,14 +213,13 @@ export function ClubAside({ club }: { club: AsideClub }) {
             <img className="map-pin" src={asset("/club/pin.svg")} width={42} height={68} alt="" />
           </> : <MapView center={club} zoom={14} points={points} clubPin fit={false} controls={false} interactive={false} />}
         </div>
-        <div className="location-body">{location}{directions}</div>
+        <div className="location-body">{location}</div>
       </div>
       <ClubBenefits trial={club.trial} clubId={club.id} />
       {big && <Popup kind="location-dialog" close={() => setBig(false)}>
         <h2 className="display" id="location-dialog-title">{club.name}</h2>
         <div className="map-details">
           {location}
-          <div><p className="fact-label">Как добраться</p>{directions}</div>
           <div><p className="fact-label">Время работы</p>{club.hours}</div>
         </div>
         <div className="location-map">
