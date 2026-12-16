@@ -31,8 +31,6 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   if (!c) return <NotFound />;
   const { photosOf, similar, toItem } = data;
   const d = details(c);
-  const isExample = !c.confirmedAt || Number.isNaN(Date.parse(c.confirmedAt));
-  const confirmedAt = isExample ? "2026-12-12" : c.confirmedAt!;
   const rating = c.rating?.toFixed(1);
   const photos = photosOf(c);
   const sim = similar(c).map((x) => toItem(x));
@@ -59,11 +57,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               </h1>
               <p className="club-confirmed">
                 <ICheck size={24} />
-                <span>
-                  Организация подтвердила данные <time dateTime={confirmedAt}>
-                    {new Date(confirmedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" })}
-                  </time>
-                </span>
+                <span>Организация следит за актуальностью данных</span>
               </p>
             </div>
             <ClubTabs />

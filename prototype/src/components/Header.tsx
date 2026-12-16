@@ -13,7 +13,7 @@ function AddressPrompt({ page }: { page?: HintPage }) {
   const { openModal, modalOpen } = useAddress();
   const prompt = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const key = page && `proto.addressHintDismissed.${page}`;
+  const key = page === "home" ? "proto.addressHintDismissed.home" : undefined;
 
   const dismiss = useCallback(() => {
     setVisible(false);
