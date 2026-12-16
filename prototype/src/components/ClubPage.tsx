@@ -2,18 +2,38 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { ClubAside, ClubTabs, Gallery } from "@/components/ClubParts";
+import { ClubAside, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Crumbs, Header } from "@/components/Header";
-import { ICheck, IGlobe, ITg, IVk, IWa } from "@/components/icons";
+import { ITg, IWa } from "@/components/icons";
 import { useData } from "@/lib/api";
 import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
 import { Services } from "./Services";
-import { CITY } from "@/lib/catalog";
-import { ageText, rub } from "@/lib/format";
+import type { Club } from "@/lib/catalog";
+import { ageText, formatPhone, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
+import { profile } from "@/lib/profile";
+import "./club.css";
+
+function Contacts({ c }: { c: Club }) {
+  const icon = (name: string) => <img width={20} height={20} alt="" src={asset(`/club/${name}.svg`)} />;
+  const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  if (!c.vk && !c.tg && !c.wa && !c.phone && !c.site) return null;
+  return (
+    <div>
+      <p className="fact-label">Контакты</p>
+      <div className="contacts">
+        {c.vk && <a target="_blank" rel="noreferrer" href={c.vk}>{icon("vk")}{label(c.vk).replace(/^vk\.com\//, "")}</a>}
+        {c.tg && <a target="_blank" rel="noreferrer" href={c.tg}><ITg />{label(c.tg).replace(/^t\.me\/(s\/)?/, "")}</a>}
+        {c.wa && <a href={`https://wa.me/${c.wa.replace(/\D/g, "")}`}><IWa />WhatsApp</a>}
+        {c.phone && <a href={`tel:+${c.phone.replace(/\D/g, "")}`}>{icon("phone")}{formatPhone(c.phone)}</a>}
+        {c.site && <a target="_blank" rel="noreferrer" href={c.site}>{icon("web")}{label(c.site)}</a>}
+      </div>
+    </div>
+  );
+}
 
 export function LegacyClubPage() {
   const id = useSearchParams().get("id") ?? "";
@@ -29,153 +49,53 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   useTitle(c?.name);
   if (!data) return <PageLoading hint="club" />;
   if (!c) return <NotFound />;
-  const { photosOf, similar, toItem } = data;
+  const { galleryFor, similar, toItem } = data;
   const d = details(c);
-  const rating = c.rating?.toFixed(1);
-  const photos = photosOf(c);
-  const sim = similar(c).map((x) => toItem(x));
-  const waLink = c.wa ? `https://wa.me/${c.wa.replace(/\D/g, "")}` : null;
-  const links = [
-    { url: c.vk, label: "ВКонтакте", Icon: IVk },
-    { url: waLink, label: "WhatsApp", Icon: IWa },
-    { url: c.tg, label: "Telegram", Icon: ITg },
-    { url: c.site, label: "Сайт", Icon: IGlobe },
-  ];
-
+  const info = profile(c, d);
+  const photos = galleryFor(c);
+  const sim = similar(c).map(x => toItem(x));
+  const hours = hoursText(d.week);
   return (
-    <>
-      <div className="wrap">
-        <Header hint="club" />
-      </div>
-      <main className="wrap">
+    <div className="profile wrap">
+      <Header hint="club" />
+      <main>
         <div className="club">
           <div className="club-main">
-            <Crumbs items={[{ href: "/", label: "Главная" }, { href: CATALOG_PATH, label: CITY.name }, { label: c.name }]} />
-            <div className="club-heading">
-              <h1 className="display club-title">
-                {c.name}{rating && <span className="badge badge-inline" aria-label={`Рейтинг ${rating}`}>{rating}</span>}
-              </h1>
-              <p className="club-confirmed">
-                <ICheck size={24} />
-                <span>Организация следит за актуальностью данных</span>
-              </p>
+            <div className="profile-heading">
+              <Crumbs items={[{ label: "Главная", href: "/" }, { label: "Кружки в Москве", href: CATALOG_PATH }, { label: c.name }]} />
+              <h1 className="h1">{c.name}</h1>
+              <p title="Демонстрационный статус прототипа"><img src={asset("/club/verified.svg")} width={24} height={24} alt="" />Организация следит за актуальностью данных</p>
             </div>
+            <Gallery photos={photos} name={c.name} />
             <ClubTabs />
-
-            <section id="about" className="block" style={{ paddingTop: 0 }}>
-              <Gallery photos={photos} name={c.name} />
+            <section id="about">
+              <h2 className="h3">О кружке</h2>
               <div className="facts">
-                <div>
-                  <h3>Адрес</h3>
-                  <p>{c.address}, Москва</p>
-                </div>
-                <div>
-                  <h3>Время работы</h3>
-                  <p>{hoursText(d.week)}</p>
-                </div>
-                <div>
-                  <h3>Возраст и пол</h3>
-                  <p>
-                    {ageText(c.ageMin, c.ageMax)}
-                    <span className="dot">•</span>
-                    {d.gender}
-                  </p>
-                </div>
-                <div>
-                  <h3>Стоимость и формат</h3>
-                  <p>
-                    от {rub(c.price)} за занятие<span className="dot">•</span>
-                    {d.format}
-                    {c.online && (
-                      <>
-                        <span className="dot">•</span>Есть онлайн
-                      </>
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <h3>Контакты</h3>
-                  <div className="socials">
-                    {links.map(({ url, label, Icon }) => {
-                      if (!url) return null;
-                      const address = url.replace(/^https?:\/\//i, "").split(/[?#]/)[0]
-                        .replace(/^(?:(?:www|m)\.)?(?:vk\.com|t\.me)\//i, "").replace(/\/$/, "") || label;
-                      return (
-                        <a key={label} href={url} target="_blank" rel="noreferrer" title={url} aria-label={`${label} — ${address}`}>
-                          <Icon />
-                          <span className="ellipsis">{address}</span>
-                        </a>
-                      );
-                    })}
-                    {!links.some(({ url }) => url) && <span className="muted">Через форму заявки</span>}
-                  </div>
-                </div>
-                <div>
-                  <h3>Направления</h3>
-                  <div>
-                    {tags(c).map((t) => (
-                      <span key={t} className="tag">{t}</span>
-                    ))}
-                  </div>
-                </div>
+                <div><p className="fact-label">Время работы</p>{hours}</div>
+                <div><p className="fact-label">Возраст и пол</p>{ageText(c.ageMin, c.ageMax)} • {d.gender}</div>
+                <div><p className="fact-label">Направления</p>{info.directions ?? tags(c).join(" • ")}</div>
+                <div><p className="fact-label">Стоимость и формат</p>от {rub(c.price)} за занятие • {info.format}{c.online && " • Есть онлайн"}</div>
+                <Contacts c={c} />
               </div>
             </section>
-
-            <section id="services" className="block">
+            <section id="services">
               <h2 className="h3">Услуги</h2>
-              <Services clubId={c.id} photos={photos} details={d} />
+              <Services clubId={c.id} photos={photos} details={{ services: info.services, lessonMinutes: c.slug === "brick-star-lego" ? 60 : d.lessonMinutes }} />
             </section>
-
-            <section id="team" className="block">
-              <h2 className="h3">Команда</h2>
-              <div className="team">
-                {d.teachers.map((t) => (
-                  <div key={t.name} className="person">
-                    <span className="avatar" style={{ background: t.color }}>{t.initials}</span>
-                    <div>
-                      <b>{t.name}</b>
-                      <p className="person-role muted">{t.role}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section id="description" className="block prose">
-              <h2 className="h3">Описание</h2>
-              {d.description.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </section>
-
-            <section id="program" className="block prose">
-              <h2 className="h3">Программа</h2>
-              <h3>С чего начнёт ребёнок</h3>
-              <p>{d.program.start}</p>
-              <h3>Как проходят занятия</h3>
-              <p>{d.program.practice}</p>
-              <h3>Что получится в итоге</h3>
-              <p>{d.program.result}</p>
-            </section>
+            <Team people={info.team} />
+            <Schedule rows={info.rows} />
+            <section id="description"><h2 className="h3">Описание</h2>{info.description}</section>
           </div>
-
-          <ClubAside club={{ id: c.id, trial: c.trial, name: c.name, address: c.address, lat: c.lat, lng: c.lng, photo: photos[0] ?? "" }} />
+          <ClubAside club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, hours }} />
         </div>
-
         {sim.length > 0 && (
           <section className="section">
-            <div className="section-head">
-              <h2 className="h3">Похожие кружки</h2>
-            </div>
-            <div className="grid4">
-              {sim.map((x) => (
-                <ClubCard key={x.id} c={x} />
-              ))}
-            </div>
+            <div className="section-head"><h2 className="h3">Похожие кружки рядом</h2></div>
+            <div className="grid4">{sim.map(x => <ClubCard key={x.id} c={x} />)}</div>
           </section>
         )}
       </main>
-      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
-    </>
+      <footer>© 2026 UCHI.RU, ООО Учи.ру <span className="muted">Демонстрационные данные</span></footer>
+    </div>
   );
 }

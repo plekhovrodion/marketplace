@@ -12,6 +12,7 @@ type Props = {
   center: { lat: number; lng: number };
   zoom?: number;
   points: MapPoint[];
+  clubPin?: boolean;
   home?: { lat: number; lng: number; label?: string } | null;
   /** Кнопка со стрелкой без адреса: определить, где пользователь */
   onLocate?: () => void;
@@ -69,7 +70,7 @@ function spread(pts: MapPoint[]) {
   return out;
 }
 
-export default function MapView({ center, zoom = 11, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, scrollZoom = true }: Props) {
+export default function MapView({ center, zoom = 11, clubPin, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, scrollZoom = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ mapgl: MapGL; map: GLMap; clusterer: Clusterer } | null>(null);
   const homeMarker = useRef<Destroyable | null>(null);
@@ -96,7 +97,9 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
     const laid = spread(pts);
     pos.current = new Map(laid.map((x) => [x.p[0], [x.lng, x.lat]]));
     s.clusterer.load(
-      laid.map(({ p, lng, lat }) => ({ type: "html" as const, coordinates: [lng, lat], userData: { id: p[0], photo: p[3] }, html: photoHtml(p[3]).replace("<div ", `<div data-id="${p[0]}" `), anchor: [26, 26] })),
+      laid.map(({ p, lng, lat }) => ({ type: "html" as const, coordinates: [lng, lat], userData: { id: p[0], photo: p[3] }, html: clubPin
+        ? `<img alt="" src="${asset("/club/pin.svg")}" width="42" height="68" />`
+        : photoHtml(p[3]).replace("<div ", `<div data-id="${p[0]}" `), anchor: clubPin ? [21, 68] : [26, 26] })),
     );
     const target = fp && fp.length ? fp : pts;
     if (doFit && target.length > 0) {
@@ -350,6 +353,7 @@ export default function MapView({ center, zoom = 11, points, fitPoints, home, ac
       )}
       {controls && (
         <MapControls
+          clubIcons={clubPin}
           zoomBy={zoomBy}
           onLocate={home ? toHome : onLocate}
           locateLabel={home ? "К моему адресу" : undefined}

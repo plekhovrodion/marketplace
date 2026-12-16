@@ -14,6 +14,27 @@ export const getClubBySlug = (slug: string) => BY_SLUG.get(slug) ?? null;
 export const allClubs = () => CLUBS;
 export const photosOf = (c: Club) => c.photos ?? SETS[c.photoSet] ?? [];
 
+// Дополняем короткие галереи снимками из того же набора, затем из того же направления.
+const pools = new Map<string, Set<string>>();
+for (const c of CLUBS) {
+  const category = c.cats[0];
+  if (!pools.has(category)) pools.set(category, new Set());
+  for (const file of c.photos ?? []) pools.get(category)!.add(file);
+}
+export function galleryFor(c: Club) {
+  const photos = photosOf(c);
+  if (c.slug === "brick-star-lego") return [1, 2, 3, 4, 5].map(i => `brick-${i}.webp`).concat(photos);
+  if (photos.length >= 6) return photos;
+  const result = new Set(photos);
+  for (const pool of [SETS[c.photoSet], pools.get(c.cats[0])]) {
+    for (const file of pool ?? []) {
+      result.add(file);
+      if (result.size >= 6) return [...result];
+    }
+  }
+  return [...result];
+}
+
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
 const categories = new Map(CATEGORIES.map(c => [c.slug, c]));
 const tokens = (s: string) => norm(s).split(" ").filter(w => w.length > 1);
