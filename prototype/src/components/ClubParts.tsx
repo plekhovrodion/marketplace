@@ -121,9 +121,12 @@ export function Team({ people }: { people: Staff[] }) {
       <h2 className="h3">Команда</h2>
       <div className="team">
         {people.map(p => (
-          <button key={p.name} className="person" onClick={() => select(p)}>
+          <button key={p.name} className="person" aria-haspopup="dialog" onClick={() => select(p)}>
             <img src={asset("/club/" + (p.photo ?? "avatar.svg"))} alt="" width={80} height={80} />
-            <span>{surnameFirst(p.name)}<small>{p.role}</small></span>
+            <span>
+              <span className="person-name">{surnameFirst(p.name)}<img src={asset("/club/right.svg")} width={20} height={20} alt="" /></span>
+              <small>{p.role}</small>
+            </span>
           </button>
         ))}
       </div>
@@ -192,7 +195,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
       ) : (
         <Button variant="link" className="route choose-address" onClick={() => { setBig(false); openModal(); }}>
           <span aria-hidden="true" style={{ maskImage: `url("${asset("/club/walk.svg")}")` }} />
-          Выбрать адрес для расчёта пути
+          <span className="address-sweep">Выбрать адрес для расчёта пути</span>
         </Button>
       )}
     </>

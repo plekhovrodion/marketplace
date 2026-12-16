@@ -61,7 +61,7 @@ function AddressPrompt({ page }: { page?: HintPage }) {
   return (
     <div className="address-prompt" ref={prompt}>
       <AddressButton
-        variant={page === "home" ? "white" : page ? "gray" : "primary"}
+        variant={page === "home" ? "white" : "primary"}
         aria-haspopup="dialog"
         aria-describedby={showHint ? "hint-description" : undefined}
         onClick={enterAddress}

@@ -18,18 +18,18 @@ import { profile } from "@/lib/profile";
 import "./club.css";
 
 function Contacts({ c }: { c: Club }) {
-  const icon = (name: string) => <img width={20} height={20} alt="" src={asset(`/club/${name}.svg`)} />;
+  const icon = (name: string, alt: string) => <img className={name + "-icon"} width={20} height={20} alt={alt} src={asset(`/club/${name}.svg`)} />;
   const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   if (!c.vk && !c.tg && !c.wa && !c.phone && !c.site) return null;
   return (
     <div>
       <p className="fact-label">Контакты</p>
       <div className="contacts">
-        {c.vk && <a target="_blank" rel="noreferrer" href={c.vk}>{icon("vk")}{label(c.vk).replace(/^vk\.com\//, "")}</a>}
+        {c.vk && <a target="_blank" rel="noreferrer" href={c.vk}>{icon("vk", "ВКонтакте")}{label(c.vk).replace(/^vk\.com\//, "")}</a>}
         {c.tg && <a target="_blank" rel="noreferrer" href={c.tg}><ITg />{label(c.tg).replace(/^t\.me\/(s\/)?/, "")}</a>}
         {c.wa && <a href={`https://wa.me/${c.wa.replace(/\D/g, "")}`}><IWa />WhatsApp</a>}
-        {c.phone && <a href={`tel:+${c.phone.replace(/\D/g, "")}`}>{icon("phone")}{formatPhone(c.phone)}</a>}
-        {c.site && <a target="_blank" rel="noreferrer" href={c.site}>{icon("web")}{label(c.site)}</a>}
+        {c.phone && <a href={`tel:+${c.phone.replace(/\D/g, "")}`}>{icon("phone", "Телефон")}{formatPhone(c.phone)}</a>}
+        {c.site && <a target="_blank" rel="noreferrer" href={c.site}>{icon("web", "Сайт")}{label(c.site)}</a>}
       </div>
     </div>
   );
@@ -80,7 +80,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
             </section>
             <section id="services">
               <h2 className="h3">Услуги</h2>
-              <Services clubId={c.id} photos={photos} details={{ services: info.services, lessonMinutes: c.slug === "brick-star-lego" ? 60 : d.lessonMinutes }} />
+              <Services services={info.services} />
             </section>
             <Team people={info.team} />
             <Schedule rows={info.rows} />

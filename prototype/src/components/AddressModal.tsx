@@ -8,7 +8,8 @@ import { useAddress } from "./AddressProvider";
 import { AddressButton, BackButton, Button, ClearButton, CloseButton } from "./Button";
 import { MapControls } from "./MapControls";
 import { asset } from "@/lib/base";
-import { apiFetch } from "@/lib/api";
+import { km } from "@/lib/catalog";
+import { apiFetch, findHouse } from "@/lib/api";
 
 type Suggestion = { id: string; title: string; subtitle: string; lat: number; lng: number };
 type City = { slug: string; name: string; lat: number; lng: number };
@@ -18,12 +19,6 @@ type Point = { lat: number; lng: number };
 const hasHouse = (t: string | null) => !!t && /,\s*\d+(?!-?[яйе]\b)[^,]*$/i.test(t);
 
 const MAX_KM = 45; // дальше этого расстояния от центра города данных у нас нет
-
-function km(a: Point, b: Point) {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
-}
 
 /** Окно адреса: одно поле «город, улица, дом» с подсказками и карта с точкой по центру. Сохранить можно только полный адрес. */
 const cities: City[] = [{ slug: "moskva", name: "Москва", lat: 55.7558, lng: 37.6173 }];
@@ -41,12 +36,12 @@ export function AddressModal() {
   const input = useRef<HTMLInputElement>(null);
   const mapRef = useRef<{ setCenter(c: number[], o?: unknown): unknown; setZoom(z: number, o?: unknown): unknown; getZoom(): number } | null>(null);
   const seq = useRef(0);
-  const geoSeq = useRef(0);
-  const skipGeo = useRef(false);
+  const [pin, setPin] = useState<Point | null>(null);
+  const [pinError, setPinError] = useState("");
 
   const near = [...cities].sort((a, b) => km(point, a) - km(point, b))[0];
   const covered = !!near && km(point, near) < MAX_KM;
-  const full = covered && hasHouse(label);
+  const full = covered && hasHouse(label) && (!open || q === label);
 
   // стартовая точка — сохранённый адрес или центр первого города
   useEffect(() => {
@@ -57,7 +52,8 @@ export function AddressModal() {
     setQ("");
     setItems([]);
     setOpen(!address && !mobile);
-    skipGeo.current = !!address;
+    setPin(null);
+    setPinError("");
   }, [modalOpen, address]);
 
   // карта
@@ -72,17 +68,29 @@ export function AddressModal() {
       map = m;
       simplifyMap(m);
       mapRef.current = m as unknown as typeof mapRef.current;
+      // Перемещения после выбора подсказки и привязки дома не запускают повторный поиск.
       m.on("centerstart", (e) => {
-        if (e.isUser) setOpen(false);
+        if (!e.isUser) return;
+        setPin(null);
+        setPinError("");
+        setOpen(false);
+        setLabel(null);
       });
-      m.on("centerend", () => {
+      m.on("centerend", (e) => {
+        if (!e.isUser) return;
         const [lng, lat] = m.getCenter();
         setPoint({ lat, lng });
+        setPin({ lat, lng });
       });
       m.on("click", (e) => {
         // на телефоне поле прыгает наверх по нажатию — тот же «клик» долетает до карты; его пропускаем
-        if (Date.now() - editAt.current < 600) return;
+        if (mobile && Date.now() - editAt.current < 600) return;
+        const [lng, lat] = e.lngLat;
         setOpen(false);
+        setLabel(null);
+        setPoint({ lat, lng });
+        setPin({ lat, lng });
+        setPinError("");
         m.setCenter(e.lngLat, { duration: 300 });
       });
     });
@@ -94,25 +102,33 @@ export function AddressModal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalOpen]);
 
-  // подпись для точки: определяем адрес по координатам
   useEffect(() => {
-    if (!modalOpen) return;
-    if (skipGeo.current) {
-      skipGeo.current = false;
-      return;
-    }
-    const my = ++geoSeq.current;
-    const t = setTimeout(async () => {
+    if (!modalOpen || !pin || !covered) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
       try {
-        const r = await apiFetch(`/api/geocode?lat=${point.lat}&lng=${point.lng}`);
-        const j = (await r.json()) as { label: string | null };
-        if (my === geoSeq.current) setLabel(j.label);
+        const house = await findHouse(pin, controller.signal);
+        if (controller.signal.aborted) return;
+        if (!house) {
+          setPinError("Рядом нет дома с адресом. Переместите метку.");
+          return;
+        }
+        setPoint({ lat: house.lat, lng: house.lng });
+        setLabel(house.label);
+        const map = mapRef.current;
+        if (map) {
+          map.setCenter([house.lng, house.lat], { duration: 350 });
+          map.setZoom(Math.max(17, map.getZoom()), { duration: 350 });
+        }
       } catch {
-        if (my === geoSeq.current) setLabel(null);
+        if (!controller.signal.aborted) setPinError("Не удалось определить адрес. Попробуйте ещё раз.");
       }
-    }, 350);
-    return () => clearTimeout(t);
-  }, [point, modalOpen]);
+    }, 320);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [pin, covered, modalOpen]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -123,11 +139,11 @@ export function AddressModal() {
 
   // подсказки адресов: можно писать с городом («Казань Баумана 58») или без — тогда ищем рядом с картой
   useEffect(() => {
-    if (!modalOpen || q.trim().length < 3) {
+    const my = ++seq.current;
+    if (!modalOpen || !open || q.trim().length < 3) {
       setItems([]);
       return;
     }
-    const my = ++seq.current;
     const t = setTimeout(async () => {
       try {
         const res = await apiFetch(`/api/suggest?q=${encodeURIComponent(q)}&lat=${near.lat}&lng=${near.lng}`);
@@ -139,12 +155,14 @@ export function AddressModal() {
     }, 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, modalOpen]);
+  }, [q, modalOpen, open]);
 
   if (!modalOpen) return null;
 
   const moveTo = (p: Point, zoom: number, text: string | null) => {
-    skipGeo.current = text != null;
+    setPin(text ? null : p);
+    setPinError("");
+    setOpen(false);
     setPoint(p);
     setLabel(text);
     mapRef.current?.setCenter([p.lng, p.lat], { duration: 400 });
@@ -162,6 +180,7 @@ export function AddressModal() {
 
   const pickStreet = (s: Suggestion) => {
     const text = s.subtitle || s.title;
+    setItems([]);
     moveTo({ lat: s.lat, lng: s.lng }, hasHouse(text) ? 17 : 16, text);
     if (hasHouse(text)) {
       setQ(text);
@@ -175,6 +194,8 @@ export function AddressModal() {
   };
 
   const startEdit = () => {
+    setPin(null);
+    setPinError("");
     editAt.current = Date.now();
     setQ(label ?? "");
     setOpen(true);
@@ -230,8 +251,6 @@ export function AddressModal() {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={asset("/icons/search.svg")} alt="" width={22} height={22} />
   );
-  // что не так с адресом — подсказка вместо серой кнопки без объяснения
-  const problem = !covered ? "Пока мы знаем кружки только в Москве" : null;
   const fieldValue = open ? q : (label ?? "");
 
   return (
@@ -257,6 +276,7 @@ export function AddressModal() {
               ref={input}
               value={fieldValue}
               onChange={(e) => {
+                setItems([]);
                 setQ(e.target.value);
                 setOpen(true);
               }}
@@ -288,7 +308,7 @@ export function AddressModal() {
 
           <MapControls zoomBy={zoomBy} onLocate={locate} />
 
-          {label !== undefined && problem && (
+          {(!covered || pinError) && (
             <div className="addr-foot">
               {!covered ? (
                 <>
@@ -296,7 +316,7 @@ export function AddressModal() {
                   <p className="addr-warn">Пока мы знаем кружки только в Москве</p>
                 </>
               ) : (
-                <p className="addr-warn">{problem}</p>
+                <p className="addr-warn" role="status">{pinError}</p>
               )}
             </div>
           )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CITY, filtersFromParams } from "./catalog";
+import { CITY, filtersFromParams, km } from "./catalog";
 
 /** Справочник кружков грузится в браузер один раз отдельным файлом. */
 type Data = typeof import("./data");
@@ -45,6 +45,37 @@ const num = (p: URLSearchParams, k: string) => {
 };
 
 type Raw = { id: string; full_name?: string; address_name?: string; name?: string; point?: { lat: number; lon: number }; type: string };
+
+type Point = { lat: number; lng: number };
+const SNAP_RADIUS = 500; // метры
+
+export function nearestHouse(pin: Point, items: Raw[]) {
+  let closest: (Point & { label: string }) | null = null;
+  let distance = SNAP_RADIUS;
+  for (const item of items) {
+    if (item.type !== "building" || !item.point || !item.address_name) continue;
+    const label = item.address_name.split(" / ")[0];
+    if (!/,\s*\d/.test(label)) continue;
+    const point = { lat: item.point.lat, lng: item.point.lon };
+    const meters = km(pin, point) * 1000;
+    if (meters <= distance) {
+      distance = meters;
+      closest = { ...point, label };
+    }
+  }
+  return closest;
+}
+
+export async function findHouse(pin: Point, signal: AbortSignal) {
+  const params = new URLSearchParams({
+    lat: String(pin.lat), lon: String(pin.lng), type: "building",
+    radius: String(SNAP_RADIUS), sort: "distance", fields: "items.point,items.address_name", key: KEY,
+  });
+  const response = await fetch(`https://catalog.api.2gis.com/3.0/items/geocode?${params}`, { signal });
+  if (!response.ok) throw new Error("Не удалось найти дом");
+  const data = await response.json() as { result?: { items?: Raw[] } };
+  return nearestHouse(pin, data.result?.items ?? []);
+}
 
 /** То же, что раньше отвечал сервер по /api/…, только считается в браузере. */
 export async function apiFetch(url: string): Promise<Response> {
