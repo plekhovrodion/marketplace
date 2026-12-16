@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { MetroFilter, MetroPicker } from "./MetroFilter";
+import { MetroPicker } from "./MetroFilter";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
@@ -305,7 +305,6 @@ export function Catalog({ initial }: { initial: Filters }) {
 
           </div>
           <div className="filters">
-            <MetroFilter value={f.metro} onApply={metro => set({ metro })} />
             <SortPop
               value={sort}
               options={address ? ["near", "rating", "price", "expensive"] : ["rating", "price", "expensive"]}
