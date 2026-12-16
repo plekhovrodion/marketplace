@@ -17,6 +17,9 @@ export type Club = {
   phone: string | null;
   site: string | null;
   vk: string | null;
+  max?: string | null;
+  email?: string | null;
+  rutube?: string | null;
   tg: string | null;
   wa: string | null;
   ageMin: number;

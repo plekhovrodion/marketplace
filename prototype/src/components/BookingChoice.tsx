@@ -35,10 +35,7 @@ export function BookingChoice({ ref, clubId, trial }: {
       <div className="choice-content">
         <div className="modal-head">
           <h2 id="choice-title" className="h3">Что вы хотите?</h2>
-          <CloseButton>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/icons/choice-close.svg")} alt="" width={24} height={24} />
-          </CloseButton>
+          <CloseButton />
         </div>
         <div className="choice-options">
           <ChoiceLink href={bookHref(clubId, "trial")} image="/ill/booking-trial.svg?v=2"

@@ -4,6 +4,12 @@ export const IClose = ({ size = 20 }: { size?: number }) => (
   <svg {...P} width={size} height={size}><path d="M5 5l14 14M19 5 5 19" /></svg>
 );
 
+export const ILocation = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path fillRule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.1 7.4 11.8a1 1 0 0 0 1.2 0C13.4 21.1 20 15.4 20 10a8 8 0 0 0-8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+  </svg>
+);
+
 export const IWalk = () => (
   <svg {...P}><circle cx="13" cy="4" r="2" /><path d="M10 21l2-6 3 3v3M8 12l2-4 3 1 2 3 3 1M10 8l-1 5" /></svg>
 );

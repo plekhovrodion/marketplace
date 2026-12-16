@@ -20,12 +20,15 @@ import "./club.css";
 function Contacts({ c }: { c: Club }) {
   const icon = (name: string, alt: string) => <img className={name + "-icon"} width={20} height={20} alt={alt} src={asset(`/club/${name}.svg`)} />;
   const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  if (!c.vk && !c.tg && !c.wa && !c.phone && !c.site) return null;
+  if (!c.vk && !c.max && !c.email && !c.rutube && !c.tg && !c.wa && !c.phone && !c.site) return null;
   return (
     <div>
       <p className="fact-label">Контакты</p>
       <div className="contacts">
         {c.vk && <a target="_blank" rel="noreferrer" href={c.vk}>{icon("vk", "ВКонтакте")}{label(c.vk).replace(/^vk\.com\//, "")}</a>}
+        {c.max && <a target="_blank" rel="noreferrer" href={c.max}>{icon("max", "MAX")}{label(c.max).replace(/^max\.ru\//, "")}</a>}
+        {c.email && <a href={`mailto:${c.email}`}>{icon("mail", "Почта")}{c.email}</a>}
+        {c.rutube && <a target="_blank" rel="noreferrer" href={c.rutube}>{icon("rutube", "RUTUBE")}{label(c.rutube)}</a>}
         {c.tg && <a target="_blank" rel="noreferrer" href={c.tg}><ITg />{label(c.tg).replace(/^t\.me\/(s\/)?/, "")}</a>}
         {c.wa && <a href={`https://wa.me/${c.wa.replace(/\D/g, "")}`}><IWa />WhatsApp</a>}
         {c.phone && <a href={`tel:+${c.phone.replace(/\D/g, "")}`}>{icon("phone", "Телефон")}{formatPhone(c.phone)}</a>}
