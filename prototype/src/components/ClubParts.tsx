@@ -184,7 +184,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
       {metro && trip && (
         <p className="route" title={metro.line}>
           <b style={{ color: metro.color }} aria-label="Метро">М</b>
-          {metro.name} • {minutes(trip.minutes)} {trip.label.replace(" до метро", "")}
+          <span>{metro.name} • {minutes(trip.minutes)} {trip.label.replace(" до метро", "")}</span>
         </p>
       )}
       {address ? (
@@ -200,7 +200,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
       )}
     </>
   );
-  const location = <div><p className="fact-label">Адрес кружка</p>Москва, {club.address}</div>;
+  const location = <div><p className="fact-label">Адрес кружка</p><strong>Москва, {club.address}</strong></div>;
   return (
     <aside className="aside">
       <div className="location-card">
