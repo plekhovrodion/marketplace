@@ -1012,3 +1012,5 @@ html:has(.booking-choice[open], .metro-modal[open]) { overflow: hidden; }
   .filters-modal .modal-foot { gap: 8px; padding-inline: 16px; }
   .filters-modal .modal-foot .btn { padding-inline: 12px; font-size: 16px; white-space: normal; }
 }
+
+.filters .chip, .filters-modal .chip, .metro-modal .chip { border-radius: 10px; }

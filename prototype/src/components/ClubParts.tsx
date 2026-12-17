@@ -199,10 +199,6 @@ export function ClubAside({ club }: { club: AsideClub }) {
         <Button variant="link" className="route choose-address" onClick={() => { setBig(false); openModal(); }}>
           <span className="walk-icon" aria-hidden style={{ maskImage: `url("${asset("/club/walk.svg")}")` }} />
           <span>Выбрать адрес для расчёта пути</span>
-          <svg className="address-outline" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M24 12C96 4 242 8 326 10C349 11 358 23 351 45C345 66 310 63 258 64C185 66 89 62 33 65C10 66 2 51 8 32C11 21 20 14 39 12"
-              pathLength="1" vectorEffect="non-scaling-stroke" />
-          </svg>
         </Button>
       )}
     </>
