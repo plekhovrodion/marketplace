@@ -18,7 +18,7 @@ import { profile } from "@/lib/profile";
 import "./club.css";
 
 function Contacts({ c }: { c: Club }) {
-  const icon = (name: string, alt: string) => <img className={name + "-icon"} width={20} height={20} alt={alt} src={asset(`/club/${name}.svg`)} />;
+  const icon = (name: string, alt: string) => <img className={name + "-icon"} width={24} height={24} alt={alt} src={asset(`/club/${name}.svg`)} />;
   const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   if (!c.vk && !c.max && !c.email && !c.rutube && !c.site) return null;
   return (

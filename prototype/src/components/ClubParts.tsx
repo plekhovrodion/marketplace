@@ -55,6 +55,32 @@ export function ClubTabs({ showContacts }: { showContacts: boolean }) {
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
+  const requested = useRef(0);
+  const loaded = useRef(new Set<number>());
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [automatic, setAutomatic] = useState(false);
+
+  function showPhoto(index: number) {
+    requested.current = index;
+    if (loaded.current.has(index)) setCurrent(index);
+  }
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setAutomatic(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!automatic || hovered || focused || open !== null || photos.length < 2) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) showPhoto((requested.current + 1) % photos.length);
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, [automatic, hovered, focused, open, photos.length]);
   useEffect(() => {
     if (open == null) return;
     const k = (e: KeyboardEvent) => {
@@ -76,15 +102,27 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
     );
   return (
     <>
-      <div className="club-gallery">
+      <div className="club-gallery"
+        onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+        onFocusCapture={() => setFocused(true)}
+        onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
         <Button variant="plain" className="gallery-main" onClick={() => setOpen(current)}
           aria-label={`Открыть фото ${current + 1} из ${photos.length}`}>
-          <img src={photoUrl(photos[current])} alt={name} />
+          {photos.map((photo, index) => (
+            <img key={photo + index} src={photoUrl(photo)} alt={index === current ? name : ""}
+              aria-hidden={index !== current} loading={index === 0 ? "eager" : "lazy"}
+              className={index <= current ? "is-visible" : ""}
+              onLoad={() => {
+                loaded.current.add(index);
+                if (requested.current === index) setCurrent(index);
+              }} />
+          ))}
         </Button>
         {photos.length > 1 && <div className="gallery-thumbs" aria-label="Фотографии кружка">
           {photos.map((photo, index) => (
             <Button key={photo + index} variant="plain" aria-label={`Показать фото ${index + 1}`}
-              aria-pressed={index === current} onClick={() => setCurrent(index)}>
+              aria-pressed={index === current} onMouseEnter={() => showPhoto(index)}
+              onFocus={() => showPhoto(index)} onClick={() => showPhoto(index)}>
               <img src={photoUrl(photo)} alt="" loading="lazy" width={48} height={48} />
             </Button>
           ))}
