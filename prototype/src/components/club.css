@@ -29,10 +29,14 @@
 .contacts svg, .contacts img { width: 20px; height: 20px; flex: none; }
 .contacts img.web-icon { object-fit: none; }
 .contacts a:hover, .profile .person:hover, .timetable button:hover { color: var(--purple); }
-.course { display: block; width: 100%; margin-bottom: 20px; padding: 0; background: none; border: 0; text-align: left; }
+.profile #services ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.course { display: grid; grid-template-columns: minmax(0, auto) minmax(24px, 1fr) max-content; align-content: start; column-gap: 8px; min-width: 0; width: 100%; margin-bottom: 0; padding: 0; background: none; border: 0; text-align: left; }
 .course:last-child { margin-bottom: 0; }
 #services ul + button { margin-top: 20px; }
-.course-note { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.course-note { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
+.course-subtitle { grid-column: 1 / 3; padding-right: 12px; overflow-wrap: anywhere; }
+.course-lessons { grid-column: 3; text-align: right; white-space: nowrap; }
+.course-note.course-teacher { display: block; }
 .course img { min-width: 0; flex: 1; height: 1px; }
 .course-note, .person small { font-size: 16px; line-height: 22px; margin-top: 4px; color: var(--muted); }
 .person small { display: block; }
@@ -106,7 +110,8 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .profile .grid4 .card-body { padding-top: 12px; }
 .profile .grid4 .card-price { margin-top: 12px; line-height: 26px; }
 .profile .grid4 .card-price small { line-height: 24px; }
-.profile .course-title { font-weight: 700; display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) 94px; gap: 8px; }
+.profile .course-title { font-weight: 700; display: grid; align-items: center; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 8px; }
+.profile .course-title > span { overflow-wrap: anywhere; }
 .profile .course img { width: 100%; }
 .course strong { text-align: right; font-weight: inherit; }
 .profile .where-map canvas, .location-map canvas { filter: saturate(.48) brightness(1.06); }
