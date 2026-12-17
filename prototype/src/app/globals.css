@@ -55,7 +55,7 @@ ul, ol { list-style: none; }
 .btn-block { display: flex; width: 100%; }
 .link { color: var(--purple); background: none; border: 0; padding: 0; }
 
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 16px; line-height: 24px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 16px; line-height: 24px; white-space: nowrap; }
 .chip:hover { background: rgba(54, 47, 115, .1); }
 .chip-on, .chip-on:hover { background: #f5f5f8; color: var(--ink); box-shadow: inset 0 0 0 2px var(--purple); }
 .chip-x { margin-right: -6px; opacity: .8; font-size: 14px; }
@@ -122,7 +122,7 @@ ul, ol { list-style: none; }
 .rail-btn.r { right: -24px; }
 .rail-btn:hover { scale: 1.08; }
 .rail-btn svg { width: 24px; height: 24px; }
-.chip-all { padding: 8px 14px; gap: 4px; border-radius: 8px; background: var(--lav); font-weight: 700; }
+.chip-all { padding: 8px 14px; gap: 4px; border-radius: 12px; background: var(--lav); font-weight: 700; }
 .chip-all svg { width: 20px; height: 20px; }
 .header > .btn, .address-prompt > .btn { padding: 16px 24px; font-size: 18px; line-height: 24px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
@@ -372,7 +372,7 @@ textarea.input { height: 104px; padding: 16px; resize: vertical; }
 
 .map-pop-more { margin-top: 12px; }
 .chips-lg { gap: 8px; }
-.chips-lg .chip { padding: 16px 24px; font-size: 18px; line-height: 24px; background: var(--lav); border-radius: 8px; }
+.chips-lg .chip { padding: 16px 24px; font-size: 18px; line-height: 24px; background: var(--lav); border-radius: 12px; }
 .chips-lg .chip:hover { background: #e7e3ff; }
 
 /* ───────── Микроанимации ───────── */
@@ -696,7 +696,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .cat-search .sf-box > svg { width: 24px; height: 24px; }
   .cat-search .sf-box input { padding: 0; font-size: 18px; line-height: 24px; }
   .cat-search .sf-box input::placeholder { color: rgba(54,47,115,.65); }
-  .filters .chip { padding: 8px 12px; border-radius: 8px; }
+  .filters .chip { padding: 8px 12px; border-radius: 12px; }
   .filters .chip > svg { width: 20px; height: 20px; }
   .filters .pop .chip { gap: 4px; }
   .cards2 .card-photo { aspect-ratio: auto; height: 160px; }
