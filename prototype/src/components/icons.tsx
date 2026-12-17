@@ -5,7 +5,7 @@ export const IClose = ({ size = 20 }: { size?: number }) => (
 );
 
 export const ILocation = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
     <path fillRule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.1 7.4 11.8a1 1 0 0 0 1.2 0C13.4 21.1 20 15.4 20 10a8 8 0 0 0-8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
   </svg>
 );

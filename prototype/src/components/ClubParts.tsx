@@ -192,7 +192,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
       )}
       {address ? (
         <p className="route">
-          <img src={asset("/club/walk.svg")} width={24} height={24} alt="" />
+          <img src={asset("/club/walk.svg")} width={20} height={20} alt="" />
           <span>{minutes(travel(km(address, club)).walk)} пешком от вашего адреса</span>
         </p>
       ) : (
