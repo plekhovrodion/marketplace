@@ -60,9 +60,9 @@ export function profile(c: Club, d: Details) {
         const [title, , , teacher, ages] = courses[i];
         return [day, time, title, ages, surnameFirst(team[teacher].name)];
       }),
-      description: "В Brick Star Lego дети собирают и программируют роботов из LEGO. Занимаемся в группах до 12 человек. Начать можно без опыта — на вводном занятии сотрудник поможет собрать и запустить модель.",
+      description: "В Brick Star Lego дети собирают и программируют роботов из LEGO. Занимаемся в группах до 10 человек. Начать можно без опыта — на вводном занятии сотрудник поможет собрать и запустить модель.",
       directions: "Робототехника • Программирование • Инженерия",
-      format: "В группах до 12 человек",
+      format: "В группах до 10 человек",
     };
   }
   const subject = catName(c.cats[0]);

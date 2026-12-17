@@ -217,7 +217,7 @@ export function details(c: Club): Details {
 
   return {
     teachers, services, description, program, groups, week,
-    format: r() < 0.8 ? "В группах" : "В группах и индивидуально",
+    format: r() < 0.8 ? "В группах до 10 человек" : "В группах до 10 человек и индивидуально",
     gender: key === "tantsy" && r() < 0.3 ? "Девочки" : "Мальчики и девочки",
     lessonMinutes: tpl.lesson,
   };
