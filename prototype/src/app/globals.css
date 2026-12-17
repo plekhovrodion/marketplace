@@ -871,7 +871,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .booking-opt-in input:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (background-clip: text) {
-    .booking-opt-in > span, .address-sweep {
+    .booking-opt-in > span {
       background-image: linear-gradient(105deg, var(--sweep-color, var(--ink)) 43%, var(--purple) 48%, #a99aff 50%, var(--purple) 52%, var(--sweep-color, var(--ink)) 57%);
       background-size: 250% 100%;
       background-position: 100% 0;
@@ -883,7 +883,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .booking-opt-in > span, .address-sweep { color: var(--sweep-color, var(--ink)); background: none; animation: none; }
+  .booking-opt-in > span { color: var(--sweep-color, var(--ink)); background: none; animation: none; }
 }
 @keyframes booking-text-sweep {
   from { background-position: 100% 0; }
