@@ -5,15 +5,15 @@
   font-size: 18px;
   line-height: 26px;
 }
-.profile .header { height: 88px; }
+.profile .header { height: 72px; }
 .profile .logo img { height: 24px; content: url('../../public/club/logo.svg'); }
-.profile .club { grid-template-columns: minmax(0,1fr) min(31vw,400px); gap: clamp(24px, 4.45vw,64px); padding: 32px 0; }
+.profile .club { grid-template-columns: minmax(0,1fr) min(31vw,400px); gap: clamp(24px, 4.45vw,64px); padding: 16px 0 32px; }
 .profile .club-main { gap: 40px; }
-.profile-heading { display: grid; gap: 16px; }
+.profile-heading { display: grid; gap: 16px; margin-bottom: -16px; }
 .profile-heading .h1 { line-height: 48px; overflow-wrap: anywhere; }
 .contacts a, .bonuses p { display: flex; align-items: center; gap: 8px; }
 .club-gallery { display: grid; gap: 16px; min-width: 0; }
-.gallery-main { position: relative; display: block; width: 100%; height: 360px; overflow: hidden; border: 0; padding: 0; border-radius: 24px; background: var(--surface); }
+.gallery-main { position: relative; display: block; width: 100%; height: 480px; overflow: hidden; border: 0; padding: 0; border-radius: 24px; background: var(--surface); }
 .gallery-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .gallery-main img.is-visible { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
@@ -58,7 +58,7 @@
 .timetable button { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .timetable button span { display: grid; gap: 2px; width: 16px; justify-content: center; }
 .timetable [aria-sort=ascending] img:last-child, .timetable [aria-sort=descending] img:first-child { opacity: .2; }
-.profile .aside { top: 131px; gap: 24px; align-self: start; }
+.profile .aside { top: 131px; margin-top: 32px; gap: 24px; align-self: start; }
 .location-card { display: block; width: 100%; cursor: pointer; border: 1px solid var(--edge); border-radius: 24px; overflow: hidden; }
 .profile .where-map { cursor: pointer; margin: 0; border-radius: 0; height: 180px; }
 .location-map, .profile .where-map { position: relative; background: var(--surface); overflow: hidden; }
