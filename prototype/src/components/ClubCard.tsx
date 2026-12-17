@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { photoUrl, type ClubItem } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
 import { clubHref } from "@/lib/base";
 
 /** Карточка кружка: фото-карусель, адрес, возраст, цена. */
 export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHover?: (id: string | null) => void }) {
-  const [i, setI] = useState(0);
+  const [active, setActive] = useState(0);
+  const requested = useRef(0);
+  const [preload, setPreload] = useState(false);
+  const [loaded, setLoaded] = useState<string[]>([]);
   const n = Math.min(c.photos.length, 5);
   // фото меняется по положению курсора: фото поделено на n полос, ведёшь мышью — листаешь
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (n < 2) return;
     const r = e.currentTarget.getBoundingClientRect();
-    setI(Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n))));
+    const index = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+    requested.current = index;
+    if (!index || loaded.includes(c.photos[index])) setActive(index);
   };
   return (
     <Link
@@ -22,21 +27,31 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
       className={`card${hl ? " hl" : ""}`}
       onMouseEnter={() => {
         // подгружаем остальные фото заранее, чтобы они менялись без задержки
-        c.photos.slice(1, n).forEach((f) => (new Image().src = photoUrl(f)));
+        if (n > 1) setPreload(true);
         onHover?.(c.id);
       }}
-      onMouseLeave={() => (setI(0), onHover?.(null))}
+      onMouseLeave={() => {
+        requested.current = 0;
+        setActive(0);
+        onHover?.(null);
+      }}
     >
       <div className="card-photo" onMouseMove={onMove}>
-        {n > 0 && (
+        {c.photos.slice(0, preload ? n : 1).map((photo, index) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photoUrl(c.photos[i])} alt="" loading="lazy" />
-        )}
+          <img key={photo + index} src={photoUrl(photo)} alt="" loading={index ? "eager" : "lazy"}
+            className={index <= active && (!index || loaded.includes(photo)) ? "visible" : ""}
+            onLoad={index ? () => {
+              setLoaded(previous => [...previous, photo]);
+              if (requested.current === index) setActive(index);
+            } : undefined}
+          />
+        ))}
         {c.rating != null && <span className="badge" aria-label={`Рейтинг ${c.rating.toFixed(1)}`}>{c.rating.toFixed(1)}</span>}
         {n > 1 && (
           <div className="card-dots">
             {c.photos.slice(0, n).map((_, k) => (
-              <i key={k} className={k === i ? "on" : ""} />
+              <i key={k} className={k === active ? "on" : ""} />
             ))}
           </div>
         )}

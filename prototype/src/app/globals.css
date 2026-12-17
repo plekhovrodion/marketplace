@@ -142,6 +142,11 @@ ul, ol { list-style: none; }
 .card { display: block; position: relative; min-width: 0; }
 .card-photo { position: relative; aspect-ratio: 210 / 152; border-radius: 24px; overflow: hidden; background: var(--surface); }
 .card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.card .card-photo img { position: absolute; inset: 0; opacity: 0; }
+.card .card-photo img.visible { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .card .card-photo img { transition: opacity 220ms ease-in-out; }
+}
 .card-dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 4px; }
 .card-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); }
 .card-dots i.on { background: #fff; }

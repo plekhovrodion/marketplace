@@ -174,23 +174,6 @@ type AsideClub = {
 export function ClubAside({ club }: { club: AsideClub }) {
   const { address, openModal, locate } = useAddress();
   const [big, setBig] = useState(false);
-  const card = useRef<HTMLDivElement>(null);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const waitForExit = useRef(false);
-  const cancelHover = () => {
-    window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = undefined;
-  };
-  useEffect(() => cancelHover, []);
-  const openMap = () => {
-    cancelHover();
-    setBig(true);
-  };
-  const closeMap = () => {
-    // Escape может оставить курсор над виджетом.
-    waitForExit.current = !!card.current?.matches(":hover");
-    setBig(false);
-  };
   const demo = club.slug === "brick-star-lego";
   const points: MapPoint[] = [[club.id, club.lat, club.lng, ""]];
   const metro = metroForClub(club.id);
@@ -213,7 +196,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
           <span>{minutes(travel(km(address, club)).walk)} пешком от вашего адреса</span>
         </p>
       ) : (
-        <Button variant="link" className="route choose-address" onClick={() => { cancelHover(); setBig(false); openModal(); }}>
+        <Button variant="link" className="route choose-address" onClick={() => { setBig(false); openModal(); }}>
           <span className="walk-icon" aria-hidden style={{ maskImage: `url("${asset("/club/walk.svg")}")` }} />
           <span className="address-sweep">Выбрать адрес для расчёта пути</span>
         </Button>
@@ -222,17 +205,11 @@ export function ClubAside({ club }: { club: AsideClub }) {
   );
   return (
     <aside className="aside">
-      <div className="location-card" ref={card}
-        onPointerMove={e => {
-          if (e.pointerType !== "mouse" || big || waitForExit.current) return;
-          if ((e.target as Element).closest(".choose-address")) return cancelHover();
-          if (hoverTimer.current === undefined) hoverTimer.current = window.setTimeout(openMap, 450);
-        }}
-        onPointerLeave={() => { cancelHover(); waitForExit.current = false; }}
-        onClick={e => { if (!(e.target as Element).closest(".choose-address")) openMap(); }}
+      <div className="location-card"
+        onClick={e => { if (!(e.target as Element).closest(".choose-address")) setBig(true); }}
       >
         <div className="where-map" role="button" tabIndex={0} aria-haspopup="dialog"
-          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMap(); } }} aria-label="Открыть карту">
+          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setBig(true); } }} aria-label="Открыть карту">
           {demo ? <>
             <img className="map-image" src={asset("/club/mini.png")} alt="" />
             <img className="map-pin" src={asset("/club/pin.svg")} width={42} height={68} alt="" />
@@ -241,7 +218,7 @@ export function ClubAside({ club }: { club: AsideClub }) {
         <div className="location-body">{location}</div>
       </div>
       <ClubBenefits trial={club.trial} clubId={club.id} />
-      {big && <Popup kind="location-dialog" close={closeMap}>
+      {big && <Popup kind="location-dialog" close={() => setBig(false)}>
         <h2 className="display" id="location-dialog-title">{club.name}</h2>
         <div className="map-details">
           {location}
