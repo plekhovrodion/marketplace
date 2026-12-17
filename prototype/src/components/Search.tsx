@@ -6,19 +6,14 @@ import { createPortal } from "react-dom";
 import { photoUrl } from "@/lib/catalog";
 import { plural } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
-import { useAddress } from "./AddressProvider";
 import { CatIcon } from "./CatIcon";
 import { BackButton, Button, ClearButton } from "./Button";
 import { ISearch } from "./icons";
-import { CATALOG_PATH, clubHref, searchHref } from "@/lib/base";
+import { clubHref, searchHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
 
 type Cat = { slug: string; name: string; count: number };
 type Club = { id: string; slug: string; name: string; address: string; photo: string };
-type Place = { id: string; title: string; subtitle: string; lat: number; lng: number };
-
-const hasHouse = (t: string) => /,\s*\d+[^,]*$/.test(t);
-
 type Props = {
   placeholder: string;
   className?: string;
@@ -32,20 +27,18 @@ type Props = {
 
 /**
  * Строка поиска с подсказками, как в макете «Поиск»: без текста — популярные направления,
- * с текстом — «Искать …», направления, адрес из 2ГИС и кружки по названию.
+ * с текстом — «Искать …», направления и кружки по названию.
  * На телефоне по фокусу раскрывается на весь экран.
  */
 export function SearchField({ placeholder, className = "", value, onValue, onQuery, button }: Props) {
   const router = useRouter();
   const mobile = useMobile();
-  const { setAddress, openModal } = useAddress();
   const [own, setOwn] = useState("");
   const q = value ?? own;
   const setQ = (v: string) => (onValue ? onValue(v) : setOwn(v));
   const [open, setOpen] = useState(false);
   const [cats, setCats] = useState<Cat[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
-  const [place, setPlace] = useState<Place | null>(null);
   const [hi, setHi] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -61,10 +54,6 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
       setCats(j.cats);
       setClubs(j.clubs);
       setHi(-1);
-      if (s.length >= 3) {
-        const a = (await apiFetch(`/api/suggest?q=${encodeURIComponent(s)}`).then((r) => r.json()).catch(() => ({ items: [] }))) as { items: Place[] };
-        if (my === seq.current) setPlace(a.items[0] ?? null);
-      } else setPlace(null);
     }, 150);
     return () => clearTimeout(t);
   }, [q, open]);
@@ -98,16 +87,6 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   };
   // направление — это просто запрос с его названием
   const goCat = (name: string) => goQuery(name);
-  const goPlace = (p: Place) => {
-    close();
-    const label = p.subtitle || p.title;
-    if (hasHouse(label)) {
-      setAddress({ lat: p.lat, lng: p.lng, label: p.title });
-      if (onValue) onValue("");
-      else router.push(CATALOG_PATH);
-    } else openModal();
-  };
-
   const s = q.trim();
   type Row = { key: string; act: () => void; node: React.ReactNode };
   const rows: Row[] = [];
@@ -118,8 +97,6 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
       act: () => goCat(c.name),
       node: <><span className="sf-ic"><CatIcon slug={c.slug} /></span><span>{c.name}<small>{c.count.toLocaleString("ru-RU")} {plural(c.count, "кружок", "кружка", "кружков")}</small></span></>,
     });
-  if (place)
-    rows.push({ key: "place", act: () => goPlace(place), node: <><span className="sf-ic"><CatIcon slug="place" /></span><span>{place.title}<small>Москва</small></span></> });
   for (const c of clubs)
     rows.push({
       key: c.id,

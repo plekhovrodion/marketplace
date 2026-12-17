@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { days, surnameFirst, type Lesson, type Staff } from "@/lib/profile";
-import { km, photoUrl, travel, type MapPoint } from "@/lib/catalog";
+import { photoUrl, type MapPoint } from "@/lib/catalog";
 import { minutes } from "@/lib/format";
 import { metroForClub, metroJourney } from "@/lib/metro";
 import { ILocation } from "./icons";
-import { ClubBenefits } from "./ClubBenefits";
+import { PageBack } from "./Header";
 import { useAddress } from "./AddressProvider";
 import { ArrowButton, Button, CloseButton } from "./Button";
 import { asset } from "@/lib/base";
@@ -15,7 +15,9 @@ import { asset } from "@/lib/base";
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading" /> });
 
 const TABS: [string, string][] = [
-  ["about", "О кружке"],
+  ["about", "Основное"],
+  ["contacts", "Контакты"],
+  ["address", "Адрес"],
   ["services", "Услуги"],
   ["team", "Команда"],
   ["schedule", "Расписание"],
@@ -23,8 +25,8 @@ const TABS: [string, string][] = [
 ];
 
 /** Вкладки-якоря: подсвечиваем ту, до которой доскроллили. */
-export function ClubTabs() {
-  const tabs = TABS;
+export function ClubTabs({ showContacts }: { showContacts: boolean }) {
+  const tabs = TABS.filter(([id]) => id !== "contacts" || showContacts);
   const [on, setOn] = useState("about");
   useEffect(() => {
     const h = () => {
@@ -52,6 +54,7 @@ export function ClubTabs() {
 
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const [open, setOpen] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
   useEffect(() => {
     if (open == null) return;
     const k = (e: KeyboardEvent) => {
@@ -71,17 +74,21 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
         <span>Кружок ещё не добавил фото — посмотрите описание и услуги ниже</span>
       </div>
     );
-  const shown = photos.slice(0, 5);
   return (
     <>
-      <div className={`gallery g-${shown.length}`}>
-        {shown.map((p, i) => (
-          <Button key={p} variant="plain" onClick={() => setOpen(i)} aria-label={`Фото ${i + 1}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(p)} alt={i === 0 ? name : ""} />
-            {i === shown.length - 1 && photos.length > shown.length && <span className="more">+{photos.length - shown.length}</span>}
-          </Button>
-        ))}
+      <div className="club-gallery">
+        <Button variant="plain" className="gallery-main" onClick={() => setOpen(current)}
+          aria-label={`Открыть фото ${current + 1} из ${photos.length}`}>
+          <img src={photoUrl(photos[current])} alt={name} />
+        </Button>
+        {photos.length > 1 && <div className="gallery-thumbs" aria-label="Фотографии кружка">
+          {photos.map((photo, index) => (
+            <Button key={photo + index} variant="plain" aria-label={`Показать фото ${index + 1}`}
+              aria-pressed={index === current} onClick={() => setCurrent(index)}>
+              <img src={photoUrl(photo)} alt="" loading="lazy" width={48} height={48} />
+            </Button>
+          ))}
+        </div>}
       </div>
       {open != null && (
         <div className="lightbox" onClick={() => setOpen(null)}>
@@ -106,7 +113,7 @@ function Popup({ kind, close, children }: { kind: string; close: () => void; chi
     <dialog ref={ref} className={kind} aria-labelledby={kind + "-title"} onClose={close}
       onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }}>
       <div>
-        <CloseButton />
+        {kind !== "location-dialog" && <CloseButton />}
         {children}
       </div>
     </dialog>
@@ -115,11 +122,12 @@ function Popup({ kind, close, children }: { kind: string; close: () => void; chi
 
 export function Team({ people }: { people: Staff[] }) {
   const [person, select] = useState<Staff | null>(null);
+  const [all, setAll] = useState(false);
   return (
     <section id="team">
       <h2 className="h3">Команда</h2>
       <div className="team">
-        {people.map(p => (
+        {(all ? people : people.slice(0, 4)).map(p => (
           <button key={p.name} className="person" aria-haspopup="dialog" onClick={() => select(p)}>
             <img src={asset("/club/" + (p.photo ?? "avatar.svg"))} alt="" width={80} height={80} />
             <span>
@@ -129,6 +137,7 @@ export function Team({ people }: { people: Staff[] }) {
           </button>
         ))}
       </div>
+      {people.length > 4 && <Button variant="link" className="team-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Свернуть" : "Показать все"}</Button>}
       {person && <Popup kind="staff-dialog" close={() => select(null)}>
         <img src={asset("/club/" + (person.portrait ?? person.photo ?? "avatar.svg"))} alt="" width={120} height={120} />
         <h2 id="staff-dialog-title" className="display">{person.name}</h2>
@@ -166,72 +175,56 @@ export function Schedule({ rows }: { rows: Lesson[] }) {
     </section>
   );
 }
-type AsideClub = {
-  id: string; slug: string; name: string; address: string; lat: number; lng: number;
-  trial: boolean; hours: string;
+type AddressClub = {
+  id: string; slug: string; name: string; address: string; lat: number; lng: number; hours: string;
 };
 
-export function ClubAside({ club }: { club: AsideClub }) {
-  const { address, openModal, locate } = useAddress();
+export function ClubAddress({ club }: { club: AddressClub }) {
+  const { address, locate } = useAddress();
   const [big, setBig] = useState(false);
   const demo = club.slug === "brick-star-lego";
   const points: MapPoint[] = [[club.id, club.lat, club.lng, ""]];
   const metro = metroForClub(club.id);
   const trip = metro && metroJourney(metro);
-  const location = (
-    <>
-      <p className="route">
-        <ILocation />
-        <span>{/^Москва(?:,|$)/i.test(club.address) ? club.address : `Москва, ${club.address}`}</span>
-      </p>
-      {metro && trip && (
-        <p className="route" title={metro.line}>
-          <b style={{ color: metro.color }} aria-label="Метро">М</b>
-          <span>{metro.name} • {minutes(trip.minutes)} {trip.label.replace(" до метро", "")}</span>
-        </p>
-      )}
-      {address ? (
-        <p className="route">
-          <img src={asset("/club/walk.svg")} width={20} height={20} alt="" />
-          <span>{minutes(travel(km(address, club)).walk)} пешком от вашего адреса</span>
-        </p>
-      ) : (
-        <Button variant="link" className="route choose-address" onClick={() => { setBig(false); openModal(); }}>
-          <span className="walk-icon" aria-hidden style={{ maskImage: `url("${asset("/club/walk.svg")}")` }} />
-          <span>Выбрать адрес для расчёта пути</span>
-        </Button>
-      )}
-    </>
+  const label = /^Москва(?:,|$)/i.test(club.address) ? club.address : `Москва, ${club.address}`;
+  const metroRoute = metro && trip && (
+    <p className="route" title={metro.line}>
+      <b style={{ color: metro.color }} aria-label="Метро">М</b>
+      <span>{metro.name} • {minutes(trip.minutes)} {trip.label.replace(" до метро", "")}</span>
+    </p>
   );
   return (
-    <aside className="aside">
-      <div className="location-card"
-        onClick={e => { if (!(e.target as Element).closest(".choose-address")) setBig(true); }}
-      >
-        <div className="where-map" role="button" tabIndex={0} aria-haspopup="dialog"
-          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setBig(true); } }} aria-label="Открыть карту">
+    <section id="address">
+      <h2 className="h3">Адрес</h2>
+      <div className="location-card" role="button" tabIndex={0} aria-haspopup="dialog"
+        aria-label="Открыть карту"
+        onClick={() => setBig(true)}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setBig(true); } }}>
+        <div className="where-map">
           {demo ? <>
             <img className="map-image" src={asset("/club/mini.png")} alt="" />
             <img className="map-pin" src={asset("/club/pin.svg")} width={42} height={68} alt="" />
           </> : <MapView center={club} zoom={14} points={points} clubPin fit={false} controls={false} interactive={false} />}
         </div>
-        <div className="location-body">{location}</div>
+        <div className="location-body">
+          <p className="route"><ILocation /><span>{label}</span></p>
+          {metroRoute}
+        </div>
       </div>
-      <ClubBenefits trial={club.trial} clubId={club.id} />
       {big && <Popup kind="location-dialog" close={() => setBig(false)}>
-        <h2 className="display" id="location-dialog-title">{club.name}</h2>
+        <div className="location-header">
+          <PageBack onClick={() => setBig(false)} />
+          <h2 id="location-dialog-title" className="sr-only">Адрес кружка {club.name}</h2>
+        </div>
         <div className="map-details">
-          {location}
+          <div><p className="fact-label">Адрес</p><p>{label}</p></div>
+          {metroRoute && <div><p className="fact-label">Как добраться</p>{metroRoute}</div>}
           <div><p className="fact-label">Время работы</p>{club.hours}</div>
         </div>
         <div className="location-map">
-          {demo && <>
-            <img className="map-image" src={asset("/club/map.png")} alt="" />
-            <img className="map-pin" src={asset("/club/bigpin.svg")} width={42} height={68} alt="" />
-          </>}
           <MapView center={club} zoom={13} points={points} clubPin home={address} onLocate={() => locate()} fit={false} />
         </div>
       </Popup>}
-    </aside>
+    </section>
   );
 }

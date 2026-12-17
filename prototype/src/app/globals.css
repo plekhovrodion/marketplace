@@ -1014,3 +1014,15 @@ html:has(.booking-choice[open], .metro-modal[open]) { overflow: hidden; }
 }
 
 .filters .chip, .filters-modal .chip, .metro-modal .chip { border-radius: 10px; }
+
+/* Обновлённая навигация и общая панель фильтров. */
+.page-back { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); font-size: 16px; line-height: 24px; font-weight: 700; text-align: left; }
+.page-back img { flex: none; width: 24px; height: 24px; }
+.page-back:hover { color: var(--purple); }
+.booking-title { margin-top: 16px; }
+.catalog-filter-button { position: relative; flex: none; width: 56px; height: 56px; padding: 16px; border-radius: 12px; }
+.catalog-filter-button > svg { width: 24px; height: 24px; }
+.catalog-filter-button .chip-badge { position: absolute; right: -6px; top: -6px; }
+.catalog-filter-button[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--purple); }
+.panel > .page-back { margin-top: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

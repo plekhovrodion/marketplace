@@ -2,14 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { ClubAside, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
+import { ClubAddress, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
-import { Crumbs, Header } from "@/components/Header";
+import { PageBack, Header } from "@/components/Header";
 import { useData } from "@/lib/api";
 import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
 import { Services } from "./Services";
+import { ClubBenefits } from "./ClubBenefits";
 import type { Club } from "@/lib/catalog";
-import { ageText, formatPhone, rub } from "@/lib/format";
+import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
 import { NotFound, PageLoading } from "./PageStates";
@@ -19,19 +20,18 @@ import "./club.css";
 function Contacts({ c }: { c: Club }) {
   const icon = (name: string, alt: string) => <img className={name + "-icon"} width={20} height={20} alt={alt} src={asset(`/club/${name}.svg`)} />;
   const label = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  if (!c.vk && !c.max && !c.email && !c.rutube && !c.phone && !c.site) return null;
+  if (!c.vk && !c.max && !c.email && !c.rutube && !c.site) return null;
   return (
-    <div>
-      <p className="fact-label">Контакты</p>
+    <section id="contacts">
+      <h2 className="h3">Контакты</h2>
       <div className="contacts">
         {c.vk && <a target="_blank" rel="noreferrer" href={c.vk}>{icon("vk", "ВКонтакте")}{label(c.vk).replace(/^vk\.com\//, "")}</a>}
         {c.max && <a target="_blank" rel="noreferrer" href={c.max}>{icon("max", "MAX")}{label(c.max).replace(/^max\.ru\//, "")}</a>}
         {c.email && <a href={`mailto:${c.email}`}>{icon("mail", "Почта")}{c.email}</a>}
         {c.rutube && <a target="_blank" rel="noreferrer" href={c.rutube}>{icon("rutube", "RUTUBE")}{label(c.rutube)}</a>}
-        {c.phone && <a href={`tel:+${c.phone.replace(/\D/g, "")}`}>{icon("phone", "Телефон")}{formatPhone(c.phone)}</a>}
         {c.site && <a target="_blank" rel="noreferrer" href={c.site}>{icon("web", "Сайт")}{label(c.site)}</a>}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -62,31 +62,31 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
         <div className="club">
           <div className="club-main">
             <div className="profile-heading">
-              <Crumbs items={[{ label: "Главная", href: "/" }, { label: "Кружки в Москве", href: CATALOG_PATH }, { label: c.name }]} />
+              <PageBack fallback={CATALOG_PATH} />
               <h1 className="h1">{c.name}</h1>
-              <p title="Демонстрационный статус прототипа"><img src={asset("/club/verified.svg")} width={24} height={24} alt="" />Организация следит за актуальностью данных</p>
             </div>
-            <Gallery photos={photos} name={c.name} />
-            <ClubTabs />
+            <Gallery key={c.id} photos={photos} name={c.name} />
+            <ClubTabs showContacts={!!(c.vk || c.max || c.email || c.rutube || c.site)} />
             <section id="about">
-              <h2 className="h3">О кружке</h2>
+              <h2 className="h3">Основное</h2>
               <div className="facts">
                 <div><p className="fact-label">Время работы</p>{hours}</div>
                 <div><p className="fact-label">Возраст и пол</p>{ageText(c.ageMin, c.ageMax)} • {d.gender}</div>
                 <div><p className="fact-label">Направления</p>{info.directions ?? tags(c).join(" • ")}</div>
                 <div><p className="fact-label">Стоимость и формат</p>от {rub(c.price)} за занятие • {info.format}{c.online && " • Есть онлайн"}</div>
-                <Contacts c={c} />
               </div>
             </section>
+            <Contacts c={c} />
+            <ClubAddress key={c.id} club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours }} />
             <section id="services">
               <h2 className="h3">Услуги</h2>
-              <Services services={info.services} />
+              <Services key={c.id} services={info.services} />
             </section>
-            <Team people={info.team} />
+            <Team key={c.id} people={info.team} />
             <Schedule rows={info.rows} />
             <section id="description"><h2 className="h3">Описание</h2>{info.description}</section>
           </div>
-          <ClubAside club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, hours }} />
+          <aside className="aside"><ClubBenefits trial={c.trial} clubId={c.id} /></aside>
         </div>
         {sim.length > 0 && (
           <section className="section">

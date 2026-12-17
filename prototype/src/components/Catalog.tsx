@@ -2,16 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { MetroPicker } from "./MetroFilter";
-import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
 import { plural, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
-import { Crumbs, Header } from "./Header";
+import { PageBack, Header } from "./Header";
 import { Button, ButtonLink, Chip, CloseButton } from "./Button";
-import { IDown, IFilter } from "./icons";
+import { IFilter } from "./icons";
 import { SearchField } from "./Search";
 import { asset, catalogHref, clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
@@ -64,142 +63,10 @@ function AgeChips({ value, pick }: FilterOptions) {
   );
 }
 
-const noop = () => {};
-
-function useOutside(onClose: () => void, extra?: RefObject<HTMLElement | null>) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const h = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (ref.current?.contains(t) || extra?.current?.contains(t)) return;
-      onClose();
-    };
-    document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
-  }, [onClose, extra]);
-  return ref;
-}
-
-/**
- * Меню фильтра живёт поверх страницы (в body), а не внутри списка:
- * список прокручивается и обрезает всё, что выходит за его край, — из-за этого меню цены и возраста уезжали под карту.
- */
-function useFloating(open: boolean, width: number, right: boolean, close: () => void) {
-  const anchor = useRef<HTMLButtonElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  useEffect(() => {
-    if (!open || !anchor.current) return setPos(null);
-    const r = anchor.current.getBoundingClientRect();
-    const left = Math.max(8, Math.min(right ? r.right - width : r.left, window.innerWidth - width - 8));
-    setPos({ top: r.bottom + 8, left });
-    // список прокрутили или окно изменилось — меню отрывается от кнопки, закрываем
-    const h = () => close();
-    const scroller = anchor.current.closest(".panel");
-    scroller?.addEventListener("scroll", h);
-    window.addEventListener("resize", h);
-    return () => {
-      scroller?.removeEventListener("scroll", h);
-      window.removeEventListener("resize", h);
-    };
-  }, [open, width, right, close]);
-  return { anchor, pos };
-}
-
-/**
- * Фильтр-чип с панелью, как в макете: заголовок, «Сбросить», сетка значений.
- * На компьютере значение применяется сразу, на телефоне — шторка снизу и «Применить».
- */
-function FilterPop({ label, on, title, f, reset, apply, render, right }: {
-  label: string;
-  /** прижать панель к правому краю чипа, чтобы не вылезала за список */
-  right?: boolean;
-  on: boolean;
-  title: string;
-  f: Filters;
-  reset: Partial<Filters>;
-  apply: (v: Filters) => void;
-  render: (v: Filters, pick: (p: Partial<Filters>) => void) => ReactNode;
-}) {
-  const mobile = useMobile();
-  const [open, setOpen] = useState(false);
-  const [v, setV] = useState<Filters>(f);
-  const close = useCallback(() => setOpen(false), []);
-  const floating = useRef<HTMLDivElement>(null);
-  const { anchor, pos } = useFloating(open && !mobile, 320, !!right, close);
-  // шторка на телефоне живёт в body — клик «снаружи» её не закрывает, для этого есть фон
-  const ref = useOutside(mobile ? noop : close, floating);
-  const pick = (p: Partial<Filters>) => (mobile ? setV((x) => ({ ...x, ...p })) : (apply({ ...f, ...p }), close()));
-  const panel = (
-    <div className={`fpop${right ? " fpop-r" : ""}${mobile ? "" : " fpop-fixed"}`} role="dialog" aria-label={title} ref={floating} style={mobile || !pos ? undefined : pos}>
-      <div className="fpop-head">
-        <b>{title}</b>
-        <Button variant="link" onClick={() => (mobile ? setV((x) => ({ ...x, ...reset })) : (apply({ ...f, ...reset }), close()))}>
-          Сбросить
-        </Button>
-      </div>
-      {render(mobile ? v : f, pick)}
-      {mobile && (
-        <Button large block onClick={() => (apply(v), close())}>
-          Применить
-        </Button>
-      )}
-    </div>
-  );
-  return (
-    <div className="pop" ref={ref}>
-      <Chip ref={anchor} active={on} onClick={() => (setV(f), setOpen((x) => !x))} aria-expanded={open}>
-        {label} <IDown />
-      </Chip>
-      {open && !mobile && pos && createPortal(panel, document.body)}
-      {open && mobile && createPortal(<div className="sheet-wrap"><div className="sheet-backdrop" onClick={close} />{panel}</div>, document.body)}
-    </div>
-  );
-}
-
-const ageLabel = (f: Filters) =>
-  f.ageFrom == null && f.ageTo == null ? "Возраст" : f.ageFrom === f.ageTo ? `${f.ageFrom} ${plural(f.ageFrom!, "год", "года", "лет")}` : `${f.ageFrom ?? 2}–${f.ageTo ?? 17} лет`;
-
-/** сколько фильтров включено — число на чипе «Фильтры» (сортировка — отдельная кнопка) */
 const activeCount = (f: Filters) =>
-  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating, f.metro?.length || null].filter((x) => x != null).length;
+  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating, f.metro?.length || null].filter(value => value != null).length;
 
-const SORT_NAME = { near: "Ближе к дому", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
-type Sort = keyof typeof SORT_NAME;
-
-/** Сортировка — маленькая кнопка-иконка с меню «Сначала показывать» */
-function SortPop({ value, options, changed, onPick }: { value: Sort; options: Sort[]; changed: boolean; onPick: (s: Sort) => void }) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const floating = useRef<HTMLDivElement>(null);
-  const { anchor, pos } = useFloating(open, 300, false, close);
-  const ref = useOutside(close, floating);
-  return (
-    <div className="pop" ref={ref}>
-      <Chip ref={anchor} className="chip-icon" active={changed} onClick={() => setOpen((x) => !x)} aria-expanded={open} aria-label={`Сортировка: ${SORT_NAME[value]}`} title={SORT_NAME[value]}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4" />
-        </svg>
-      </Chip>
-      {open && pos && createPortal(
-        <div className="sort-pop" role="menu" ref={floating} style={pos}>
-          <b>Сначала показывать</b>
-          {options.map((k) => (
-            <Button key={k} variant="plain" role="menuitemradio" aria-checked={k === value} onClick={() => (onPick(k), close())}>
-              {SORT_NAME[k]}
-              {k === value && (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="m5 12.5 4.5 4.5L19 7.5" />
-                </svg>
-              )}
-            </Button>
-          ))}
-        </div>,
-        document.body,
-      )}
-    </div>
-  );
-}
-
+const SORT_NAME = { near: "Ближе ко мне", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
 export function Catalog({ initial }: { initial: Filters }) {
   const { address, ready, locate } = useAddress();
   const [f, setF] = useState<Filters>(initial);
@@ -224,7 +91,7 @@ export function Catalog({ initial }: { initial: Filters }) {
   // адресная строка повторяет фильтры — можно вернуться «Назад» и поделиться ссылкой
   useEffect(() => {
     const url = asset(catalogHref(filtersToParams(f)));
-    if (url !== location.pathname + location.search) history.replaceState(null, "", url + location.hash);
+    if (url !== location.pathname + location.search) history.replaceState(history.state, "", url + location.hash);
   }, [f]);
 
   useEffect(() => {
@@ -276,9 +143,6 @@ export function Catalog({ initial }: { initial: Filters }) {
       .then((j: { item: ClubItem | null }) => setPopupItem(j.item));
   }, [active, activeItem, query]);
 
-  const crumbs = [{ href: "/", label: "Главная" }, { href: undefined, label: CITY.name }];
-  const sort = f.sort ?? (address ? "near" : "rating");
-  const dirty = !!f.q || !!f.sort || activeCount(f) > 0;
   const resetAll = () => (setQ(""), setF({}));
 
   return (
@@ -288,13 +152,9 @@ export function Catalog({ initial }: { initial: Filters }) {
       </div>
       <div className={`catalog v-${view}`}>
         <div className="panel" ref={listRef}>
-          <Crumbs items={crumbs} />
+          <PageBack />
           <div className="cat-top">
           <div className="cat-bar">
-          <ButtonLink href="/" variant="plain" className="m-back" aria-label="На главную">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
-          </ButtonLink>
           <SearchField
             className="cat-search"
             placeholder="Название кружка или направление"
@@ -303,42 +163,11 @@ export function Catalog({ initial }: { initial: Filters }) {
             onQuery={(v) => (setQ(v), set({ q: v.trim() || undefined }))}
           />
 
-          </div>
-          <div className="filters">
-            <SortPop
-              value={sort}
-              options={address ? ["near", "rating", "price", "expensive"] : ["rating", "price", "expensive"]}
-              changed={f.sort != null}
-              onPick={(k) => set({ sort: k === (address ? "near" : "rating") ? undefined : k })}
-            />
-            <Chip active={activeCount(f) > 0} aria-haspopup="dialog" onClick={() => setModal(true)}>
-              <IFilter /> Фильтры {activeCount(f) > 0 && <span className="chip-badge">{activeCount(f)}</span>}
-            </Chip>
-            <FilterPop
-              label={f.priceMax ? `До ${rub(f.priceMax)}` : "Цена"}
-              on={f.priceMax != null}
-              title="Цена занятия, ₽"
-              f={f}
-              reset={{ priceMax: undefined }}
-              apply={setF}
-              render={(v, pick) => <PriceChips value={v} pick={pick} />}
-            />
-            <FilterPop
-              label={ageLabel(f)}
-              on={f.ageFrom != null || f.ageTo != null}
-              title="Возраст ребёнка, лет"
-              right
-              f={f}
-              reset={{ ageFrom: undefined, ageTo: undefined }}
-              apply={setF}
-              render={(v, pick) => <AgeChips value={v} pick={pick} />}
-            />
-            <TrialChip value={f} pick={set} />
-            {dirty && (
-              <Chip className="chip-reset" onClick={resetAll}>
-                Сбросить всё
-              </Chip>
-            )}
+          <Button variant="gray" className="catalog-filter-button" aria-label="Фильтры"
+            aria-haspopup="dialog" aria-expanded={modal} onClick={() => setModal(true)}>
+            <IFilter />
+            {activeCount(f) > 0 && <span className="chip-badge">{activeCount(f)}</span>}
+          </Button>
           </div>
           </div>
 
@@ -411,12 +240,18 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
   const { address: addr } = useAddress();
   const set = (patch: Partial<Filters>) => setV((x) => ({ ...x, ...patch }));
   useEffect(() => {
-    const t = setTimeout(() => {
+    let cancelled = false;
+    setCount(null);
+    const timer = setTimeout(() => {
       apiFetch(`/api/clubs?${filtersToParams({ ...v, lat: addr?.lat, lng: addr?.lng }, true)}&points=0`)
-        .then((r) => r.json())
-        .then((j: Result) => setCount(j.total));
+        .then(response => response.json())
+        .then((result: Result) => { if (!cancelled) setCount(result.total); })
+        .catch(() => { if (!cancelled) setCount(null); });
     }, 200);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [v, addr]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -433,6 +268,15 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         </div>
 
         <div className="filters-modal-body">
+        <div className="fgroup">
+          <p>Сначала показывать</p>
+          <div className="chips">
+            {(address ? ["near", "rating", "price", "expensive"] as const : ["rating", "price", "expensive"] as const).map(sort => (
+              <Chip key={sort} selected={(v.sort ?? (address ? "near" : "rating")) === sort}
+                onClick={() => set({ sort })}>{SORT_NAME[sort]}</Chip>
+            ))}
+          </div>
+        </div>
         <div className="fgroup">
           <p>Метро</p>
           <MetroPicker value={v.metro} onChange={metro => set({ metro })} />
@@ -486,7 +330,7 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         </div>
 
         <div className="modal-foot">
-          <Button large variant="gray" onClick={() => setV({ q: v.q, sort: v.sort })}>Сбросить</Button>
+          <Button large variant="gray" onClick={() => setV({ q: v.q })}>Сбросить</Button>
           <Button large onClick={() => onApply(v)} disabled={count === 0}>
             {count == null ? "Показать" : count === 0 ? "Ничего не нашлось" : `Показать ${count.toLocaleString("ru-RU")} ${plural(count, "кружок", "кружка", "кружков")}`}
           </Button>

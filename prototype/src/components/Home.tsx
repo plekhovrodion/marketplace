@@ -36,7 +36,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
       <div className="wrap hero-in">
         <Header hint="home" />
         <h1 className="display">Кружки и секции <span className="hl">рядом с домом</span></h1>
-        <SearchField className="hero-search" placeholder="Введите направление, название кружка или адрес" button />
+        <SearchField className="hero-search" placeholder="Введите направление или название кружка" button />
         <div className="hero-map">
           <MapView
             key={address ? `${address.lat},${address.lng}` : "city"}

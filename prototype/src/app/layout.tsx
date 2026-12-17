@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { AddressModal } from "@/components/AddressModal";
 import { AddressProvider } from "@/components/AddressProvider";
 import "./globals.css";
 import { asset } from "@/lib/base";
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <AddressProvider>
           {children}
-          <AddressModal />
           <div className="small-screen" role="alert">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
