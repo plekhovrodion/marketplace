@@ -429,10 +429,7 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
       <div className="modal filters-modal" role="dialog" aria-modal="true" aria-label="Фильтры" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2 className="h3">Фильтры</h2>
-          <div className="modal-head-r">
-            <Button variant="link" onClick={() => setV({ q: v.q, sort: v.sort })}>Сбросить</Button>
-            <CloseButton onClick={onClose} />
-          </div>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div className="filters-modal-body">
@@ -489,7 +486,8 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         </div>
 
         <div className="modal-foot">
-          <Button large block onClick={() => onApply(v)} disabled={count === 0}>
+          <Button large variant="gray" onClick={() => setV({ q: v.q, sort: v.sort })}>Сбросить</Button>
+          <Button large onClick={() => onApply(v)} disabled={count === 0}>
             {count == null ? "Показать" : count === 0 ? "Ничего не нашлось" : `Показать ${count.toLocaleString("ru-RU")} ${plural(count, "кружок", "кружка", "кружков")}`}
           </Button>
         </div>

@@ -1,0 +1,96 @@
+"use client";
+
+import { useId, useRef, useState, type ReactNode } from "react";
+import { ICheck, IDown } from "./icons";
+
+const normalize = (s: string) => s.toLocaleLowerCase("ru-RU").replace(/ё/g, "е").trim();
+
+export function Combobox<T extends { name: string }>({
+  options, selected, onToggle, label, placeholder, empty, renderOption,
+}: {
+  options: readonly T[];
+  selected?: string[];
+  onToggle: (name: string) => void;
+  label: string;
+  placeholder: string;
+  empty: string;
+  renderOption: (item: T) => ReactNode;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const term = normalize(query);
+  const matches = term ? options.filter(item => normalize(item.name).includes(term)) : options;
+
+  function close() {
+    setOpen(false);
+    setActive(-1);
+    setQuery("");
+  }
+
+  function choose(name: string) {
+    onToggle(name);
+    close();
+  }
+
+  return (
+    <div className="combobox">
+      <input ref={input} className="input" role="combobox" aria-label={label} placeholder={placeholder}
+        autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={id}
+        aria-activedescendant={open && matches[active] ? id + "-" + active : undefined}
+        value={query} onBlur={close} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+        onChange={e => {
+          setQuery(e.target.value);
+          setActive(-1);
+          setOpen(true);
+          list.current?.scrollTo(0, 0);
+        }}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Escape" && open) {
+            e.stopPropagation();
+            e.preventDefault();
+            close();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (!open) setOpen(true);
+            else if (matches[active]) choose(matches[active].name);
+            else if (matches.length === 1) choose(matches[0].name);
+          } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+            if (!matches.length) return;
+            const next = e.key === "ArrowDown" ? (active + 1) % matches.length
+              : active <= 0 ? matches.length - 1 : active - 1;
+            setActive(next);
+            requestAnimationFrame(() => list.current?.children[next]?.scrollIntoView({ block: "nearest" }));
+          }
+        }}
+      />
+      <button type="button" tabIndex={-1} className="field-clear" aria-label={open ? "Скрыть список" : "Показать список"}
+        onMouseDown={e => e.preventDefault()}
+        onClick={() => {
+          if (open) close();
+          else { input.current?.focus(); setOpen(true); }
+        }}>
+        <IDown />
+      </button>
+      {open && <div ref={list} id={id} role="listbox" aria-label={label} aria-multiselectable="true"
+        className="sf-menu combobox-menu" onMouseDown={e => e.preventDefault()}>
+        {matches.map((item, index) => {
+          const checked = !!selected?.includes(item.name);
+          return <div key={item.name} id={id + "-" + index} role="option" aria-selected={checked}
+            className={active === index ? "on" : ""} onMouseMove={() => setActive(index)}
+            onClick={() => choose(item.name)}>
+            {renderOption(item)}
+            {checked && <ICheck size={20} />}
+          </div>;
+        })}
+        {!matches.length && <p className="sf-title" role="status">{empty}</p>}
+      </div>}
+    </div>
+  );
+}
