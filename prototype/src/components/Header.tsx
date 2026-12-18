@@ -19,6 +19,23 @@ export function PageBack({ fallback = "/", onClick }: { fallback?: string; onCli
   const router = useRouter();
   const back = () => {
     if (onClick) return onClick();
+    const navigation = window.navigation;
+    if (navigation?.currentEntry) {
+      const currentIndex = navigation.currentEntry.index;
+      const currentUrl = new URL(window.location.href);
+      const previousPage = [...navigation.entries()].reverse().find(entry => {
+        if (entry.index >= currentIndex || !entry.url) return false;
+        const url = new URL(entry.url);
+        return url.origin === currentUrl.origin &&
+          (url.pathname !== currentUrl.pathname || url.search !== currentUrl.search);
+      });
+      if (previousPage) {
+        navigation.traverseTo(previousPage.key);
+      } else {
+        router.push(fallback);
+      }
+      return;
+    }
     const referrer = document.referrer;
     if (window.history.length > 1 && (!referrer || new URL(referrer).origin === window.location.origin)) {
       router.back();

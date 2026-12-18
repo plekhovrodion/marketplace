@@ -44,7 +44,13 @@ export function ClubTabs({ showContacts }: { showContacts: boolean }) {
   return (
     <nav className="tabs">
       {tabs.map(([id, label]) => (
-        <a key={id} href={`#${id}`} className={on === id ? "on" : ""} aria-current={on === id ? "location" : undefined}>
+        <a key={id} href={`#${id}`} className={on === id ? "on" : ""} aria-current={on === id ? "location" : undefined}
+          onClick={event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            history.replaceState(history.state, "", `#${id}`);
+            document.getElementById(id)?.scrollIntoView({ block: "start" });
+          }}>
           {label}
         </a>
       ))}
