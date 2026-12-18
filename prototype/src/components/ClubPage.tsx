@@ -60,12 +60,12 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
       <Header hint="club" />
       <main>
         <div className="club">
-          <div className="club-main">
+          <div className="club-main" key={c.id}>
             <div className="profile-heading">
               <PageBack fallback={CATALOG_PATH} />
               <h1 className="h1">{c.name}</h1>
             </div>
-            <Gallery key={c.id} photos={photos} name={c.name} />
+            <Gallery photos={photos} name={c.name} />
             <ClubTabs showContacts={!!(c.vk || c.max || c.email || c.rutube || c.site)} />
             <section id="about">
               <h2 className="h3">Основное</h2>
@@ -77,12 +77,12 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               </div>
             </section>
             <Contacts c={c} />
-            <ClubAddress key={c.id} club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours }} />
+            <ClubAddress club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours }} />
             <section id="services">
               <h2 className="h3">Услуги</h2>
-              <Services key={c.id} services={info.services} />
+              <Services services={info.services} />
             </section>
-            <Team key={c.id} people={info.team} />
+            <Team people={info.team} />
             <Schedule rows={info.rows} />
             <section id="description"><h2 className="h3">Описание</h2>{info.description}</section>
           </div>

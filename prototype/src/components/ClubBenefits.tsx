@@ -48,12 +48,14 @@ function PromotionTimer() {
 }
 
 export function ClubBenefits({ trial, clubId }: { trial: boolean; clubId: string }) {
-  const bonuses = [
+  const parentBenefits = [
     ...(trial ? ["Бесплатное пробное занятие"] : []),
     "Скидка 1000 ₽ на ежемесячный абонемент",
-    "3 онлайн-занятия с репетитором Учи.ру в подарок",
     "Скидки 90% на годовые пакеты Учи.ру",
+  ];
+  const childBenefits = [
     "50 яиц за оставление заявки",
+    "3 онлайн-занятия с репетитором Учи.ру в подарок",
   ];
   return (
     <section className="bonuses">
@@ -64,9 +66,15 @@ export function ClubBenefits({ trial, clubId }: { trial: boolean; clubId: string
           <h2 className="h3">Только при записи с Учи.ру</h2>
           <PromotionTimer />
         </div>
-        <div className="benefits-list">
-          {bonuses.map(text => <p key={text}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
-        </div>
+        {[
+          { title: "Для родителя", items: parentBenefits },
+          { title: "Для ребёнка", items: childBenefits },
+        ].map(({ title, items }) => (
+          <div className="benefits-list" key={title}>
+            <h3>{title}</h3>
+            {items.map(text => <p key={text}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
+          </div>
+        ))}
       </div>
       <ButtonLink href={bookHref(clubId)} variant="white" block>Оставить заявку</ButtonLink>
     </section>

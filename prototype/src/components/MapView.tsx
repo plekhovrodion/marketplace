@@ -4,6 +4,7 @@ import { load } from "@2gis/mapgl";
 import { Clusterer, type InputMarker } from "@2gis/mapgl-clusterer";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { MapPoint } from "@/lib/catalog";
+import { markerLayout } from "@/lib/mapLayout";
 import { simplifyMap } from "@/lib/mapStyle";
 import { MapControls } from "./MapControls";
 import { asset } from "@/lib/base";
@@ -61,31 +62,22 @@ const photoHtml = (photo: string, cls = "", name = "") =>
   `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('${asset(`/photos/${photo}`)}')"` : ""}>${captionHtml(name)}</div>`;
 
 /** Масштаб, с которого метки больше не группируются. */
-const FULL_ZOOM = 17;
+const FULL_ZOOM = 18;
 
-/** Кружки по одному адресу раскладываем веером вокруг точки, иначе метки ложатся одна на другую и вторую не открыть. */
-function spread(pts: MapPoint[]) {
-  const groups = new Map<string, MapPoint[]>();
-  for (const p of pts) {
-    const k = `${p[1].toFixed(4)},${p[2].toFixed(4)}`;
-    const g = groups.get(k);
-    if (g) g.push(p);
-    else groups.set(k, [p]);
-  }
-  const out: { p: MapPoint; lat: number; lng: number }[] = [];
-  for (const g of groups.values()) {
-    if (g.length === 1) {
-      out.push({ p: g[0], lat: g[0][1], lng: g[0][2] });
-      continue;
-    }
-    // ~45 м между соседями на круге: на масштабе FULL_ZOOM это больше ширины метки
-    const r = (45 * g.length) / (2 * Math.PI) / 111_000;
-    g.forEach((p, i) => {
-      const a = (2 * Math.PI * i) / g.length;
-      out.push({ p, lat: p[1] + r * Math.sin(a), lng: p[2] + (r * Math.cos(a)) / Math.cos((p[1] * Math.PI) / 180) });
-    });
-  }
-  return out;
+function spread(pts: MapPoint[], map: GLMap) {
+  const place = markerLayout();
+  const zoom = map.getZoom();
+  // Размещаем метки для нижней границы текущей ступени масштаба.
+  const scale = 2 ** (zoom - Math.floor(zoom));
+  return pts.map(p => {
+    const [lng, lat] = [p[2], p[1]];
+    if (zoom < FULL_ZOOM || pts.length < 2) return { p, lng, lat };
+    const [x, y] = map.project([lng, lat]);
+    const [left, top] = place(x / scale, y / scale);
+    if (left === x / scale && top === y / scale) return { p, lng, lat };
+    const shifted = map.unproject([left * scale, top * scale]);
+    return { p, lng: shifted[0], lat: shifted[1] };
+  });
 }
 
 export default function MapView({ center, zoom = 11, clubPin, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, rememberView, scrollZoom = true }: Props) {
@@ -104,22 +96,25 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
   const restoring = useRef(false);
   const [popPos, setPopPos] = useState<{ x: number; y: number; below: boolean } | null>(null);
   const [ready, setReady] = useState(false);
-  const draw = useRef({ points() {}, home() {}, active() {} });
-  // где на самом деле стоит метка (после раскладки веером)
+  const layoutZoom = useRef(0);
+  const draw = useRef({ points(_layoutOnly = false) {}, home() {}, active() {} });
+  // где на самом деле стоит метка (после разнесения соседних меток)
   const pos = useRef(new Map<string, [number, number]>());
   const at = (p: MapPoint): [number, number] => pos.current.get(p[0]) ?? [p[2], p[1]];
 
-  draw.current.points = () => {
+  draw.current.points = (layoutOnly = false) => {
     const s = state.current;
     if (!s) return;
     const { points: pts, fitPoints: fp, home: h, fit: doFit } = latest.current;
-    const laid = spread(pts);
+    layoutZoom.current = Math.floor(s.map.getZoom());
+    const laid = spread(pts, s.map);
     pos.current = new Map(laid.map((x) => [x.p[0], [x.lng, x.lat]]));
     s.clusterer.load(
       laid.map(({ p, lng, lat }) => ({ type: "html" as const, coordinates: [lng, lat], userData: { id: p[0], photo: p[3], name: p[4] }, html: clubPin
         ? `<img alt="" src="${asset("/club/pin.svg")}" width="42" height="68" />`
         : photoHtml(p[3], "", p[4]).replace("<div ", `<div data-id="${p[0]}" `), anchor: clubPin ? [21, 68] : [26, 26] })),
     );
+    if (layoutOnly) return;
     const target = fp && fp.length ? fp : pts;
     // Точки могут прийти позже карты. Пропускаем только первую подгонку при возврате.
     if (restoring.current && target.length) {
@@ -271,7 +266,7 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
         const lat = (so + n) / 2;
         const fitLng = Math.log2(((W - 160) * 360) / (256 * Math.max(east - w, 1e-6)));
         const fitLat = Math.log2(((H - 160) * 360) / (256 * Math.max((n - so) / Math.cos((lat * Math.PI) / 180), 1e-6)));
-        const target = Math.min(18, Math.max(map.getZoom() + 2, Math.min(fitLng, fitLat)));
+        const target = Math.min(FULL_ZOOM, Math.max(map.getZoom() + 2, Math.min(fitLng, fitLat)));
         map.setCenter([(w + east) / 2, lat], { duration: 450, easing: "easeOutCubic" });
         map.setZoom(target, { duration: 450, easing: "easeOutCubic" });
       };
@@ -289,6 +284,13 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
       root.addEventListener("mousemove", onMove);
       unlisten = () => root.removeEventListener("mousemove", onMove);
       state.current = { mapgl, map, clusterer };
+      map.on("zoomend", () => {
+        const next = Math.floor(map.getZoom());
+        if (disposed || next === layoutZoom.current || Math.max(next, layoutZoom.current) < FULL_ZOOM) return;
+        draw.current.points(true);
+        draw.current.active();
+        requestAnimationFrame(placePopup);
+      });
       draw.current.points();
       draw.current.home();
       draw.current.active();

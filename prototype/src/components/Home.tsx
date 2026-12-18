@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
 import { useAddress } from "./AddressProvider";
@@ -10,13 +10,12 @@ import { ArrowButton, ButtonLink, ChipLink } from "./Button";
 import { Header } from "./Header";
 import { IChevron, IExpand } from "./icons";
 import { SearchField } from "./Search";
-import { CATALOG_PATH, catalogHref, clubHref } from "@/lib/base";
-import { apiFetch, loadData } from "@/lib/api";
+import { CATALOG_PATH, catalogHref } from "@/lib/base";
+import { apiFetch } from "@/lib/api";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту…</div> });
 
 export function HomeHero({ points }: { points: MapPoint[] }) {
-  const router = useRouter();
   const { address } = useAddress();
   const center = address ?? CITY;
 
@@ -38,18 +37,16 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
         <SearchField className="hero-search" placeholder="Введите направление или название кружка" button />
         <div className="hero-map">
           <MapView
-            rememberView="home"
             key={address ? `${address.lat},${address.lng}` : "city"}
             center={center}
             zoom={address ? 14 : 11}
             points={address && near ? near : points}
             home={address}
             fit={false}
-            onSelect={async (id) => {
-              const club = (await loadData()).getClub(id);
-              if (club) router.push(clubHref(club.slug));
-            }}
+            controls={false}
+            interactive={false}
           />
+          <Link href={CATALOG_PATH} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
           <ButtonLink href={CATALOG_PATH} variant="plain" className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
           </ButtonLink>

@@ -232,9 +232,6 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
           <Button large block onClick={submit} disabled={sending} aria-busy={sending}>
             {sending ? "Отправляем…" : "Отправить заявку"}
           </Button>
-          <p className="sum-note">
-            Кружок свяжется с вами в течение {kind === "trial" ? "часа" : "дня"}. Нажимая кнопку, вы соглашаетесь на <a href="#" onClick={(e) => e.preventDefault()}>обработку персональных данных</a>
-          </p>
         </div>
       </aside>
     </div>

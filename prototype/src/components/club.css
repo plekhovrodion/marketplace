@@ -50,6 +50,13 @@
 .profile .person, .timetable button { border: 0; background: none; padding: 0; text-align: left; }
 .profile .person { gap: 16px; overflow-wrap: anywhere; }
 .person > img, .staff-dialog > div > img { object-fit: cover; border-radius: 50%; }
+.schedule-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.profile .schedule-heading h2 { margin: 0; }
+.schedule-arrows { display: flex; gap: 8px; }
+.schedule-arrows button { border: 0; box-shadow: none; padding: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface); }
+.schedule-arrows button:hover:not(:disabled) { color: var(--purple); background: var(--lav); }
+.schedule-arrows button:disabled { opacity: .4; cursor: default; }
+.schedule-arrows svg { width: 20px; height: 20px; }
 .timetable { overflow: auto; border-radius: 16px; border: 1px solid var(--edge); }
 .timetable table { width: 100%; min-width: 730px; table-layout: fixed; border-collapse: collapse; font-size: 16px; line-height: 24px; }
 .timetable th, .timetable td { padding: 16px; vertical-align: top; overflow-wrap: anywhere; }
@@ -69,7 +76,7 @@
 .route > :first-child { width: 20px; height: 20px; margin-top: 3px; text-align: center; font-size: 20px; line-height: 20px; }
 .profile .route > b { font-weight: 800; }
 .bonuses p img { flex: none; }
-.bonuses { position: relative; padding: 24px; border-radius: 24px; background: var(--purple); color: white; display: flex; flex-direction: column; max-height: calc(100dvh - 147px); gap: 24px; }
+.bonuses { position: relative; padding: 24px; border-radius: 24px; background: var(--purple); color: white; display: flex; flex-direction: column; gap: 24px; }
 .bonuses .benefits-shimmer { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .bonuses .benefits-shimmer::before {
@@ -83,9 +90,10 @@
 }
 .profile .bonuses h2, .profile .section-head h2 { margin: 0; }
 .benefit-mascot { position: absolute; right: 13px; top: -115px; width: 116px; height: 115px; object-fit: contain; }
-.benefits-body { display: grid; gap: 24px; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.benefits-body { display: grid; gap: 24px; align-content: start; }
 .benefits-heading { display: grid; gap: 12px; }
-.benefits-list { display: grid; gap: 16px; }
+.benefits-list { display: grid; gap: 10px; }
+.benefits-list h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 700; }
 .promotion-timer { display: flex; align-items: center; gap: 2px; font-size: 18px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .timer-unit { display: flex; gap: 2px; align-items: center; }
 .timer-digit { padding: 0 4px; border-radius: 4px; background: #ffffff26; text-align: center; }
@@ -93,6 +101,23 @@
 .bonuses p { align-items: flex-start; }
 .bonuses .btn { flex: none; background: white; color: var(--ink); padding: 14px 24px; font-size: 18px; line-height: 26px; border-radius: 12px; }
 .bonuses .btn:hover { background: var(--lav); }
+@media (max-height: 800px) {
+  .bonuses { padding: 20px; }
+  .bonuses, .benefits-body { gap: 16px; }
+  .benefits-list { gap: 8px; }
+}
+@media (max-height: 740px), (max-width: 1150px) and (max-height: 800px) {
+  .bonuses { padding: 16px; font-size: 16px; line-height: 22px; }
+  .profile .bonuses h2 { font-size: 26px; line-height: 28px; }
+  .benefits-heading { gap: 8px; }
+  .benefits-list { gap: 6px; }
+  .bonuses .btn { padding: 12px; }
+}
+@media (max-height: 660px) {
+  .profile .aside { top: 84px; }
+  .benefit-mascot { width: 76px; height: 75px; top: -75px; }
+  .bonuses, .benefits-body { gap: 12px; }
+}
 .profile .grid4 .card-photo { aspect-ratio: auto; height: 160px; }
 .profile footer { display: flex; justify-content: space-between; padding: 40px 0; font-size: 16px; line-height: 24px; }
 body:has(.profile dialog[open]) { overflow: hidden; }

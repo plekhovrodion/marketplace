@@ -26,14 +26,6 @@ const RATINGS = [4.5, 4.7, 4.9];
 
 type FilterOptions = { value: Filters; pick: (patch: Partial<Filters>) => void };
 
-function TrialChip({ value, pick }: FilterOptions) {
-  return (
-    <Chip selected={!!value.trial} onClick={() => pick({ trial: value.trial ? undefined : true })}>
-      Бесплатное пробное занятие
-    </Chip>
-  );
-}
-
 function PriceChips({ value, pick }: FilterOptions) {
   return (
     <div className="chips">
@@ -319,9 +311,14 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
           <PriceChips value={v} pick={set} />
         </div>
 
-        <div className="fgroup" role="group" aria-label="Бесплатное пробное занятие">
-          <TrialChip value={v} pick={set} />
-        </div>
+        <label className="fgroup trial-filter">
+          <input
+            type="checkbox"
+            checked={!!v.trial}
+            onChange={event => set({ trial: event.target.checked || undefined })}
+          />
+          Бесплатное пробное занятие
+        </label>
 
         <div className="fgroup">
           <p>Возраст ребёнка, лет</p>

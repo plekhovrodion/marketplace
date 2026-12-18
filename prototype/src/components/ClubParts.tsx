@@ -195,14 +195,45 @@ export function Team({ people }: { people: Staff[] }) {
 
 const columns = ["День", "Время", "Занятие", "Возраст, лет", "Преподаватель"];
 export function Schedule({ rows }: { rows: Lesson[] }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [arrows, setArrows] = useState({ left: false, right: false });
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box) return;
+    const update = () => {
+      const left = box.scrollLeft > 1;
+      const right = box.scrollWidth - box.clientWidth - box.scrollLeft > 1;
+      setArrows(prev => prev.left === left && prev.right === right ? prev : { left, right });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    observer.observe(box.firstElementChild!);
+    box.addEventListener("scroll", update);
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", update);
+    };
+  }, [rows.length]);
+  const scroll = (direction: number) => {
+    const box = viewport.current;
+    box?.scrollBy({ left: direction * box.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
   const [sort, setSort] = useState({ index: -1, dir: 1 });
   const { index, dir } = sort;
   const ordered = index < 0 ? rows : [...rows].sort((a,b) =>
     dir * String(a[index]).localeCompare(String(b[index]), "ru", { numeric: true }));
   return (
     <section id="schedule">
-      <h2 className="h3">Расписание занятий</h2>
-      {rows.length ? <div className="timetable">
+      <div className="schedule-heading">
+        <h2 className="h3">Расписание занятий</h2>
+        {rows.length > 0 && (arrows.left || arrows.right) && (
+          <div className="schedule-arrows">
+            <ArrowButton direction="left" label="Прокрутить расписание влево" disabled={!arrows.left} onClick={() => scroll(-1)} />
+            <ArrowButton direction="right" label="Прокрутить расписание вправо" disabled={!arrows.right} onClick={() => scroll(1)} />
+          </div>
+        )}
+      </div>
+      {rows.length ? <div className="timetable" ref={viewport}>
         <table>
           <thead><tr>{columns.map((title, i) => (
             <th key={title} aria-sort={i !== index ? "none" : dir === 1 ? "ascending" : "descending"}>

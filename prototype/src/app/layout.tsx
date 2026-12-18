@@ -21,6 +21,7 @@ const display = localFont({
 
 export const metadata: Metadata = {
   title: { default: "Кружки и секции рядом с домом — Учи.ру", template: "%s — Учи.ру" },
+  icons: { icon: asset("/club/pin.svg") },
   robots: { index: false, follow: false },
 };
 

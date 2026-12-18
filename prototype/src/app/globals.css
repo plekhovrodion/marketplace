@@ -97,13 +97,12 @@ ul, ol { list-style: none; }
 .hero h1 { text-align: center; font-size: 80px; line-height: 72px; letter-spacing: 0; margin: 32px 0 24px; }
 .hero-search { width: 600px; margin: 0 auto 40px; }
 .hero-map { position: relative; height: 560px; border-radius: 24px; overflow: hidden; background: #eef0f4; }
+.hero-map-link { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
 .hero-map-expand { color: var(--ink); position: absolute; top: 16px; right: 16px; z-index: 3; width: 48px; height: 48px; border-radius: 10px; background: #fff; display: grid; place-items: center; box-shadow: none; }
 .hero-map-expand svg { width: 24px; height: 24px; }
 /* подложка спокойнее: приглушаем цвета дорог и парков, фото меток не трогаем */
 .map-box canvas { filter: saturate(.75); }
-.hero-map .pin-photo { width: 64px; height: 64px; border-width: 2px; border-radius: 24px; }
-/* стопка по макету: три фото 52px со сдвигом 6px */
-.hero-map .pin-cluster .pin-photo { width: 52px; height: 52px; border-radius: 12px; }
+.hero-map .pin-photo[data-id] { width: 64px; height: 64px; border-width: 2px; }
 
 .section { padding-top: 56px; }
 /* главная по макету «Главная» 3960:30354 */
@@ -355,8 +354,6 @@ textarea.input { height: 104px; padding: 16px; resize: vertical; }
 .sum-row span { font-size: 18px; line-height: 24px; }
 .sum-cost { display: flex; justify-content: space-between; font-size: 18px; line-height: 24px; margin-bottom: 20px; }
 .free { color: var(--green); }
-.sum-note { margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.sum-note a { text-decoration: underline; }
 
 /* успех */
 .done { width: 640px; max-width: 100%; margin: 48px auto 0; text-align: center; }
@@ -566,7 +563,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
   .dir-tile img { left: auto; top: auto; right: -12px; bottom: 0; width: 136px; height: 136px; }
   .hero h1 { margin-top: 8px; }
   .hero-search .sf-box input { font-size: 16px; line-height: 24px; }
-  .hero-map .pin-photo { width: 52px; height: 52px; }
+  .hero-map .pin-photo[data-id] { width: 52px; height: 52px; }
   .footer { margin-top: 56px; }
 
   /* поиск на весь экран */
@@ -859,13 +856,15 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 /* Запись и заявка */
 .booking-title { margin: 8px 0 32px; }
 .step:has(+ .booking-opt-in) { margin-bottom: 20px; }
-.booking-opt-in { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; font-size: 18px; line-height: 24px; font-weight: 700; cursor: pointer; }
-.booking-opt-in input { appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--purple); border-radius: 6px; background: #fff; cursor: pointer; transition: background-color .2s ease; }
-.booking-opt-in input:checked { background: var(--purple); }
-.booking-opt-in input::before { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); visibility: hidden; }
-.booking-opt-in input:checked::before { visibility: visible; }
-.booking-opt-in input:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
-.booking-opt-in input:disabled { opacity: .5; cursor: default; }
+.booking-opt-in, .trial-filter { display: flex; align-items: center; gap: 12px; line-height: 24px; cursor: pointer; }
+.booking-opt-in { margin-bottom: 24px; font-size: 18px; font-weight: 700; }
+.trial-filter { width: fit-content; font-size: 16px; }
+:is(.booking-opt-in, .trial-filter) input { appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--purple); border-radius: 6px; background: #fff; cursor: pointer; transition: background-color .2s ease; }
+:is(.booking-opt-in, .trial-filter) input:checked { background: var(--purple); }
+:is(.booking-opt-in, .trial-filter) input::before { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); visibility: hidden; }
+:is(.booking-opt-in, .trial-filter) input:checked::before { visibility: visible; }
+:is(.booking-opt-in, .trial-filter) input:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+:is(.booking-opt-in, .trial-filter) input:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (background-clip: text) {
     .booking-opt-in > span {
