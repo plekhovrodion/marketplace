@@ -69,7 +69,7 @@
 .route > :first-child { width: 20px; height: 20px; margin-top: 3px; text-align: center; font-size: 20px; line-height: 20px; }
 .profile .route > b { font-weight: 800; }
 .bonuses p img { flex: none; }
-.bonuses { position: relative; padding: 24px; border-radius: 24px; background: var(--purple); color: white; display: grid; gap: 24px; }
+.bonuses { position: relative; padding: 24px; border-radius: 24px; background: var(--purple); color: white; display: flex; flex-direction: column; max-height: calc(100dvh - 147px); gap: 24px; }
 .bonuses .benefits-shimmer { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .bonuses .benefits-shimmer::before {
@@ -83,6 +83,7 @@
 }
 .profile .bonuses h2, .profile .section-head h2 { margin: 0; }
 .benefit-mascot { position: absolute; right: 13px; top: -115px; width: 116px; height: 115px; object-fit: contain; }
+.benefits-body { display: grid; gap: 24px; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .benefits-heading { display: grid; gap: 12px; }
 .benefits-list { display: grid; gap: 16px; }
 .promotion-timer { display: flex; align-items: center; gap: 2px; font-size: 18px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -90,7 +91,7 @@
 .timer-digit { padding: 0 4px; border-radius: 4px; background: #ffffff26; text-align: center; }
 .timer-separator { width: 6px; text-align: center; margin-inline: 2px; }
 .bonuses p { align-items: flex-start; }
-.bonuses .btn { background: white; color: var(--ink); padding: 14px 24px; font-size: 18px; line-height: 26px; border-radius: 12px; }
+.bonuses .btn { flex: none; background: white; color: var(--ink); padding: 14px 24px; font-size: 18px; line-height: 26px; border-radius: 12px; }
 .bonuses .btn:hover { background: var(--lav); }
 .profile .grid4 .card-photo { aspect-ratio: auto; height: 160px; }
 .profile footer { display: flex; justify-content: space-between; padding: 40px 0; font-size: 16px; line-height: 24px; }
@@ -106,15 +107,11 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .location-dialog > div { height: 100%; display: grid; grid-template-columns: 400px 1fr; grid-template-rows: auto 1fr; }
 .location-header { grid-column: 1 / -1; display: flex; align-items: center; padding: 24px 32px; }
 .map-details { padding: 32px; display: flex; flex-direction: column; gap: 32px; overflow: auto; }
-@media (max-height: 760px) {
-  .profile .aside { position: static; }
-}
 @media (max-width: 1279px) {
   .profile .club { gap: 24px; }
   .profile .team { grid-template-columns: 1fr; }
   .profile .tabs { gap: 14px; }
   .profile .tabs a { font-size: 16px; }
-  .profile .aside { position: static; }
 }
 .profile .tabs a.on, .profile #services .link { font-weight: 700; }
 .profile .tabs a::after { height: 3px; }

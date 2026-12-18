@@ -10,7 +10,7 @@ import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { PageBack, Header } from "./Header";
 import { Button, ButtonLink, Chip, CloseButton } from "./Button";
-import { IFilter } from "./icons";
+import { IFilter, ISidebar } from "./icons";
 import { SearchField } from "./Search";
 import { asset, catalogHref, clubHref } from "@/lib/base";
 import { apiFetch } from "@/lib/api";
@@ -34,7 +34,7 @@ function TrialChip({ value, pick }: FilterOptions) {
   );
 }
 
-function PriceChips({ value, pick, includeTrial }: FilterOptions & { includeTrial?: boolean }) {
+function PriceChips({ value, pick }: FilterOptions) {
   return (
     <div className="chips">
       {MODAL_PRICES.map((price) => (
@@ -42,7 +42,6 @@ function PriceChips({ value, pick, includeTrial }: FilterOptions & { includeTria
           До {price}
         </Chip>
       ))}
-      {includeTrial && <TrialChip value={value} pick={pick} />}
     </div>
   );
 }
@@ -77,6 +76,17 @@ export function Catalog({ initial }: { initial: Filters }) {
   const [more, setMore] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
+  const [listHidden, setListHidden] = useState(false);
+  useEffect(() => {
+    setListHidden(history.state?.clubListHidden === true);
+  }, []);
+  const toggleList = (hidden: boolean) => {
+    history.replaceState({ ...history.state, clubListHidden: hidden }, "");
+    setListHidden(hidden);
+    requestAnimationFrame(() => (hidden ? showListButton : hideListButton).current?.focus());
+  };
+  const hideListButton = useRef<HTMLButtonElement>(null);
+  const showListButton = useRef<HTMLButtonElement>(null);
   const mobile = useMobile();
   // на телефоне карта и список — два экрана, как в макете
   const [view, setView] = useState<"map" | "list">("map");
@@ -150,9 +160,15 @@ export function Catalog({ initial }: { initial: Filters }) {
       <div className="cat-header">
         <Header hint="map" />
       </div>
-      <div className={`catalog v-${view}`}>
-        <div className="panel" ref={listRef}>
-          <PageBack />
+      <div className={`catalog v-${view}${listHidden ? " list-hidden" : ""}`}>
+        <div className="panel" id="club-list" ref={listRef}>
+          <div className="catalog-navigation">
+            <PageBack />
+            <Button ref={hideListButton} variant="gray" className="list-toggle list-toggle-icon" aria-label="Скрыть список" title="Скрыть список" aria-expanded={!listHidden}
+              aria-controls="club-list" onClick={() => toggleList(true)}>
+              <ISidebar />
+            </Button>
+          </div>
           <div className="cat-top">
           <div className="cat-bar">
           <SearchField
@@ -194,7 +210,23 @@ export function Catalog({ initial }: { initial: Filters }) {
         </div>
 
         <div className="map-wrap">
+          {listHidden && (
+            <div className="list-show">
+              <PageBack />
+              <Button
+                ref={showListButton}
+                variant="gray"
+                className="list-toggle"
+                aria-expanded={false}
+                aria-controls="club-list"
+                onClick={() => toggleList(false)}
+              >
+                <ISidebar collapsed />Показать список
+              </Button>
+            </div>
+          )}
           <MapView
+            rememberView="catalog"
             center={address ?? CITY}
             zoom={address ? 13 : 10}
             points={points}
@@ -284,7 +316,11 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
 
         <div className="fgroup">
           <p>Цена занятия, ₽</p>
-          <PriceChips value={v} pick={set} includeTrial />
+          <PriceChips value={v} pick={set} />
+        </div>
+
+        <div className="fgroup" role="group" aria-label="Бесплатное пробное занятие">
+          <TrialChip value={v} pick={set} />
         </div>
 
         <div className="fgroup">

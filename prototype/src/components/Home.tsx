@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CITY, type ClubItem, type MapPoint } from "@/lib/catalog";
@@ -39,21 +38,18 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
         <SearchField className="hero-search" placeholder="Введите направление или название кружка" button />
         <div className="hero-map">
           <MapView
+            rememberView="home"
             key={address ? `${address.lat},${address.lng}` : "city"}
             center={center}
             zoom={address ? 14 : 11}
             points={address && near ? near : points}
             home={address}
             fit={false}
-            controls={false}
-            scrollZoom={false}
             onSelect={async (id) => {
               const club = (await loadData()).getClub(id);
               if (club) router.push(clubHref(club.slug));
             }}
-            onMapClick={() => router.push(CATALOG_PATH)}
           />
-          <Link href={CATALOG_PATH} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
           <ButtonLink href={CATALOG_PATH} variant="plain" className="hero-map-expand" aria-label="Открыть карту">
             <IExpand />
           </ButtonLink>

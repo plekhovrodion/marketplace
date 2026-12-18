@@ -45,7 +45,7 @@ export type ClubItem = Pick<Club, "id" | "slug" | "name" | "address" | "lat" | "
 };
 
 /** Точка на карте: [id, lat, lng, фото]. */
-export type MapPoint = [string, number, number, string];
+export type MapPoint = [string, number, number, string, string?];
 
 export const FMTS = ["group", "individual", "offline", "online"] as const;
 export type Fmt = (typeof FMTS)[number];

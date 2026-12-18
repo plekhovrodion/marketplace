@@ -102,7 +102,7 @@ ul, ol { list-style: none; }
 /* подложка спокойнее: приглушаем цвета дорог и парков, фото меток не трогаем */
 .map-box canvas { filter: saturate(.75); }
 .hero-map .pin-photo { width: 64px; height: 64px; border-width: 2px; border-radius: 24px; }
-/* стопка по макету: три фото 48px со сдвигом 6px */
+/* стопка по макету: три фото 52px со сдвигом 6px */
 .hero-map .pin-cluster .pin-photo { width: 52px; height: 52px; border-radius: 12px; }
 
 .section { padding-top: 56px; }
@@ -183,7 +183,7 @@ ul, ol { list-style: none; }
 .map-box { position: absolute; inset: 0; }
 
 /* метки на карте */
-.pin-photo { width: 52px; height: 52px; border-radius: 14px; border: 3px solid #fff; background: #d9d6f5 center / cover no-repeat; cursor: pointer; transition: transform .12s; }
+.pin-photo { position: relative; width: 52px; height: 52px; border-radius: 14px; border: 3px solid #fff; background: #d9d6f5 center / cover no-repeat; cursor: pointer; transition: transform .12s; }
 .pin-active { width: 64px; height: 64px; border-color: var(--purple); }
 .pin-cluster { position: relative; width: 64px; height: 64px; cursor: pointer; }
 .pin-cluster .pin-photo { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-width: 2px; border-radius: 12px; }
@@ -191,7 +191,7 @@ ul, ol { list-style: none; }
 .pin-cluster .pin-back2 { transform: translate(12px, 12px); }
 .pin-home { box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: var(--coral); border: 4px solid #fff; box-shadow: 0 0 0 1px rgba(54,47,115,.15); }
 .map-pop { position: absolute; z-index: 20; left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% - 44px)); width: 300px; background: #fff; border-radius: 20px; padding: 12px; }
-.map-pop.below { transform: translate(-50%, 44px); }
+.map-pop.below { transform: translate(-50%, 68px); }
 .map-ctl { position: absolute; right: 16px; top: 50%; translate: 0 -50%; z-index: 5; display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
 .map-ctl-zoom { display: flex; flex-direction: column; gap: 4px; }
 .map-ctl-btn { width: 56px; height: 56px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); font-size: 28px; line-height: 1; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(54,47,115,.08); }
@@ -788,9 +788,6 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .sort-pop button:hover { background: var(--surface); }
 .sort-pop svg { color: var(--purple); flex: none; }
 
-/* главная: любой клик по карте ведёт на страницу с картой */
-.hero-map-link { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
-
 /* экраны уже 1024 px пока не поддерживаем */
 .small-screen { display: none; }
 @media (max-width: 1023px) {
@@ -1024,5 +1021,17 @@ html:has(.booking-choice[open], .metro-modal[open]) { overflow: hidden; }
 .catalog-filter-button > svg { width: 24px; height: 24px; }
 .catalog-filter-button .chip-badge { position: absolute; right: -6px; top: -6px; }
 .catalog-filter-button[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--purple); }
-.panel > .page-back { margin-top: 0; }
+.catalog-navigation .page-back, .list-show .page-back { margin-top: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.catalog-navigation { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.list-toggle { font-size: 14px; line-height: 20px; padding: 10px 12px; white-space: nowrap; }
+.list-toggle svg { flex: none; width: 20px; height: 20px; }
+.catalog.list-hidden .panel { display: none; }
+.list-show { position: absolute; z-index: 25; left: 16px; top: 16px; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; background: #fff; }
+.pin-caption { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; width: max-content; max-width: 164px; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 700; text-align: center; }
+.pin-caption-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-caption-count { flex: none; color: var(--purple); }
+
+.list-toggle-icon { width: 40px; height: 40px; padding: 10px; }
+.pin-photo > .pin-caption { top: calc(100% + 12px); }

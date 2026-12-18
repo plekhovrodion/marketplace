@@ -31,7 +31,7 @@ type Props = {
   controls?: boolean;
   interactive?: boolean;
   bottomOverlay?: RefObject<HTMLElement | null>;
-  /** зум колесом; на главной выключен, чтобы карта не перехватывала прокрутку страницы */
+  rememberView?: "home" | "catalog";
   scrollZoom?: boolean;
 };
 
@@ -39,8 +39,26 @@ type MapGL = Awaited<ReturnType<typeof load>>;
 type GLMap = InstanceType<MapGL["Map"]>;
 type Destroyable = { destroy(): void };
 
-const photoHtml = (photo: string, cls = "") =>
-  `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('${asset(`/photos/${photo}`)}')"` : ""}></div>`;
+function captionHtml(name: string, count?: number) {
+  if (!name) return "";
+  const caption = document.createElement("span");
+  caption.className = "pin-caption";
+  const title = document.createElement("span");
+  title.className = "pin-caption-name";
+  title.textContent = name;
+  title.title = name;
+  caption.append(title);
+  if (count !== undefined) {
+    const badge = document.createElement("b");
+    badge.className = "pin-caption-count";
+    badge.textContent = `+${count}`;
+    caption.append(badge);
+  }
+  return caption.outerHTML;
+}
+
+const photoHtml = (photo: string, cls = "", name = "") =>
+  `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('${asset(`/photos/${photo}`)}')"` : ""}>${captionHtml(name)}</div>`;
 
 /** Масштаб, с которого метки больше не группируются. */
 const FULL_ZOOM = 17;
@@ -70,7 +88,7 @@ function spread(pts: MapPoint[]) {
   return out;
 }
 
-export default function MapView({ center, zoom = 11, clubPin, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, scrollZoom = true }: Props) {
+export default function MapView({ center, zoom = 11, clubPin, points, fitPoints, home, activeId, hoverId, onSelect, onMapClick, fit = true, onLocate, popup, controls = true, interactive = true, bottomOverlay, rememberView, scrollZoom = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ mapgl: MapGL; map: GLMap; clusterer: Clusterer } | null>(null);
   const homeMarker = useRef<Destroyable | null>(null);
@@ -83,6 +101,7 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
   latest.current = { points, fitPoints, home, fit, activeId, hoverId };
   const popRef = useRef<HTMLDivElement>(null);
   const panned = useRef(false);
+  const restoring = useRef(false);
   const [popPos, setPopPos] = useState<{ x: number; y: number; below: boolean } | null>(null);
   const [ready, setReady] = useState(false);
   const draw = useRef({ points() {}, home() {}, active() {} });
@@ -97,11 +116,16 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
     const laid = spread(pts);
     pos.current = new Map(laid.map((x) => [x.p[0], [x.lng, x.lat]]));
     s.clusterer.load(
-      laid.map(({ p, lng, lat }) => ({ type: "html" as const, coordinates: [lng, lat], userData: { id: p[0], photo: p[3] }, html: clubPin
+      laid.map(({ p, lng, lat }) => ({ type: "html" as const, coordinates: [lng, lat], userData: { id: p[0], photo: p[3], name: p[4] }, html: clubPin
         ? `<img alt="" src="${asset("/club/pin.svg")}" width="42" height="68" />`
-        : photoHtml(p[3]).replace("<div ", `<div data-id="${p[0]}" `), anchor: clubPin ? [21, 68] : [26, 26] })),
+        : photoHtml(p[3], "", p[4]).replace("<div ", `<div data-id="${p[0]}" `), anchor: clubPin ? [21, 68] : [26, 26] })),
     );
     const target = fp && fp.length ? fp : pts;
+    // Точки могут прийти позже карты. Пропускаем только первую подгонку при возврате.
+    if (restoring.current && target.length) {
+      restoring.current = false;
+      return;
+    }
     if (doFit && target.length > 0) {
       const lats = target.map((p) => p[1]);
       const lngs = target.map((p) => p[2]);
@@ -162,11 +186,17 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
     let unlisten = () => {};
     load().then((mapgl) => {
       if (disposed || !box.current) return;
+      const entry = window.navigation?.currentEntry?.key;
+      const saved = rememberView && history.state?.clubMap;
+      const view = saved && saved.scope === rememberView && saved.url === location.pathname + location.search ? saved : null;
+      restoring.current = !!view;
       const map = new mapgl.Map(box.current, {
-        center: [center.lng, center.lat],
-        zoom,
+        center: view?.center ?? [center.lng, center.lat],
+        zoom: view?.zoom ?? zoom,
         key: process.env.NEXT_PUBLIC_DGIS_API_KEY ?? "",
         zoomControl: false,
+        graphicsPreset: "light",
+        styleState: { trafficOn: false, parkingOn: false, immersiveRoadsOn: false, terrainEnabled: false },
         enableTrackResize: true,
         lang: "ru",
         disableRotationByUserInteraction: true,
@@ -176,6 +206,20 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
       });
       // упрощаем подложку: без иконок организаций и объёмных домов
       simplifyMap(map);
+      if (rememberView) {
+        const saveView = () => {
+          if (disposed || window.navigation?.currentEntry?.key !== entry) return;
+          const clubMap = {
+            scope: rememberView,
+            url: location.pathname + location.search,
+            center: map.getCenter(),
+            zoom: map.getZoom(),
+          };
+          history.replaceState({ ...history.state, clubMap }, "");
+        };
+        map.on("moveend", saveView);
+        map.on("zoomend", saveView);
+      }
       const clusterer = new Clusterer(map, {
         // крупная группировка: метки по 64px не должны наползать друг на друга
         radius: 260,
@@ -183,13 +227,16 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
         // кластер — фото первого кружка «стопкой» и число
         clusterStyle: (n, target) => {
           // стопка из фото трёх разных кружков: заднее, среднее, переднее
-          const photos = target.data.map((m) => (m as InputMarker & { userData?: { photo?: string } }).userData?.photo ?? "");
-          const uniq = [...new Set(photos.filter(Boolean))];
-          const [a = "", b = a, c = b] = uniq;
+          const clubs = target.data.map(marker =>
+            (marker as InputMarker & { userData?: { photo?: string; name?: string } }).userData);
+          const first = clubs[0];
+          const a = first?.photo ?? "";
+          const rest = [...new Set(clubs.slice(1).map(club => club?.photo).filter((photo): photo is string => !!photo && photo !== a))];
+          const [b = a, c = b] = rest;
           const el = document.createElement("div");
           el.className = "pin-cluster";
           el.dataset.coords = JSON.stringify(target.data.map((m) => m.coordinates));
-          el.innerHTML = photoHtml(c, "pin-back2") + photoHtml(b, "pin-back1") + photoHtml(a, "pin-front");
+          el.innerHTML = photoHtml(c, "pin-back2") + photoHtml(b, "pin-back1") + photoHtml(a, "pin-front") + captionHtml(first?.name ?? "", n);
           el.title = `${n} ${n % 10 === 1 && n % 100 !== 11 ? "кружок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "кружка" : "кружков"}`;
           return { type: "html", html: el, anchor: [32, 32] };
         },
@@ -201,11 +248,14 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
         const base = root.getBoundingClientRect();
         let best: HTMLElement | null = null;
         let bestD = Infinity;
+        const cx = x + base.left;
+        const cy = y + base.top;
+        const contains = (r: DOMRect) =>
+          cx >= r.left - 4 && cx <= r.right + 4 && cy >= r.top - 4 && cy <= r.bottom + 4;
         root.querySelectorAll<HTMLElement>(".pin-cluster, .pin-photo[data-id]").forEach((el) => {
           const r = el.getBoundingClientRect();
-          const cx = x + base.left;
-          const cy = y + base.top;
-          if (cx < r.left - 4 || cx > r.right + 4 || cy < r.top - 4 || cy > r.bottom + 4) return;
+          const caption = el.querySelector(".pin-caption");
+          if (!contains(r) && !(caption && contains(caption.getBoundingClientRect()))) return;
           const d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
           if (d < bestD) (best = el), (bestD = d);
         });
@@ -282,7 +332,7 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
     const H = box.current.clientHeight;
     const h = popRef.current?.offsetHeight ?? 280;
     const half = (popRef.current?.offsetWidth ?? 300) / 2 + 8;
-    const need = h + 56;
+    const need = h + 80;
     // карточка над точкой, если сверху хватает места; иначе под ней; если нигде — сдвигаем карту
     if (y < need && H - y < need && popRef.current && !panned.current) {
       panned.current = true;

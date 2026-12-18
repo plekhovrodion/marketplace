@@ -52,3 +52,7 @@ export const IPhone = () => (
 export const IGlobe = () => (
   <svg {...P}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" /></svg>
 );
+
+export const ISidebar = ({ collapsed = false }: { collapsed?: boolean }) => (
+  <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d={collapsed ? "m13 9 3 3-3 3" : "m16 9-3 3 3 3"} /></svg>
+);

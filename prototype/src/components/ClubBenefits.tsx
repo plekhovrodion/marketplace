@@ -59,12 +59,14 @@ export function ClubBenefits({ trial, clubId }: { trial: boolean; clubId: string
     <section className="bonuses">
       <span className="benefits-shimmer btn-sweep" aria-hidden="true" />
       <img className="benefit-mascot" src={asset("/club/sony.svg")} alt="" width={116} height={115} />
-      <div className="benefits-heading">
-        <h2 className="h3">Только при записи с Учи.ру</h2>
-        <PromotionTimer />
-      </div>
-      <div className="benefits-list">
-        {bonuses.map(text => <p key={text}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
+      <div className="benefits-body">
+        <div className="benefits-heading">
+          <h2 className="h3">Только при записи с Учи.ру</h2>
+          <PromotionTimer />
+        </div>
+        <div className="benefits-list">
+          {bonuses.map(text => <p key={text}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
+        </div>
       </div>
       <ButtonLink href={bookHref(clubId)} variant="white" block>Оставить заявку</ButtonLink>
     </section>

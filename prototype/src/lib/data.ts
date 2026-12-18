@@ -127,7 +127,7 @@ export function search(f: Filters, offset = 0, limit = 24) {
   else if (sort === "price") list = list.sort((a, b) => a.price - b.price);
   else if (sort === "expensive") list = list.sort((a, b) => b.price - a.price);
   else list.sort(byRating);
-  const points: MapPoint[] = list.map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? ""]);
+  const points: MapPoint[] = list.map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? "", c.name]);
   return { total: list.length, items: list.slice(offset, offset + limit).map((c) => toItem(c, from)), points };
 }
 
@@ -163,12 +163,12 @@ export function featuredClubs(from: { lat: number; lng: number } | null, n = 4) 
 /** Точки для карты-превью на главной: по одной-две на район, с разными фото. */
 export function previewPoints(n = 400): MapPoint[] {
   const step = Math.max(1, Math.floor(CLUBS.length / n));
-  return CLUBS.filter((_, i) => i % step === 0).map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? ""]);
+  return CLUBS.filter((_, i) => i % step === 0).map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? "", c.name]);
 }
 
 /** Точки в радиусе r км от адреса — для карты-превью, когда адрес указан. */
 export function nearPoints(from: { lat: number; lng: number }, r = 3): MapPoint[] {
-  return CLUBS.filter((c) => km(from, c) <= r).map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? ""]);
+  return CLUBS.filter((c) => km(from, c) <= r).map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? "", c.name]);
 }
 
 /** Подсказки поиска: направления и кружки по названию. Пустой запрос — популярные направления. */
