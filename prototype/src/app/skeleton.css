@@ -1,0 +1,59 @@
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.rewards.skeleton-stack {
+  align-items: center;
+  gap: 32px;
+}
+.skeleton-stack .reward-grid {
+  width: 100%;
+}
+span.skeleton {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.map-loading.skeleton {
+  pointer-events: none;
+}
+.skeleton,
+.card-photo.skeleton,
+.gallery-main.skeleton,
+img[data-loading],
+.cab .cab-photos label[aria-busy="true"] {
+  background-color: #efeff6;
+  background-image: linear-gradient(
+    105deg,
+    transparent 32%,
+    #ffffff9c 50%,
+    transparent 68%
+  );
+  background-size: 240% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton,
+  img[data-loading],
+  .cab-photos label[aria-busy="true"] {
+    animation: skeleton-shine 1.8s ease-in-out infinite;
+  }
+}
+@keyframes skeleton-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-stack,
+  [aria-busy="true"] .card[aria-hidden="true"],
+  img[data-loading] {
+    animation: none !important;
+  }
+}

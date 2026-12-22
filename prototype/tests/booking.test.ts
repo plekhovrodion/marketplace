@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHANNELS, PARTS, calendarReminder, normalizeContact } from "@/lib/booking";
+import { CHANNELS, PARTS, calendarReminder, normalizeContact, canBookDate } from "@/lib/booking";
 
 describe("контакты для записи и заявки", () => {
   it.each(CHANNELS)("принимает телефон для канала %s", (channel) => {
@@ -32,4 +32,11 @@ describe("напоминание о заявке", () => {
     expect(ics).toContain("TRANSP:TRANSPARENT");
     expect(ics).toContain("Желаемое время — " + time);
   });
+});
+
+it("разрешает пробное занятие с послезавтра, включая переход на следующий год", () => {
+  const now = new Date(2026, 11, 30, 23, 59);
+  expect(canBookDate(new Date(2026, 11, 30), now)).toBe(false);
+  expect(canBookDate(new Date(2026, 11, 31), now)).toBe(false);
+  expect(canBookDate(new Date(2027, 0, 1), now)).toBe(true);
 });

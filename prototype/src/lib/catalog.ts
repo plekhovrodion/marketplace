@@ -26,12 +26,17 @@ export type Club = {
   ageMax: number;
   /** цена одного занятия, ₽ */
   price: number;
+  /** Free trial, also used by the catalog filter. */
   trial: boolean;
+  /** Only set for paid trials. */
+  trialPrice?: number;
   /** Оценка из выгрузки 2ГИС */
   rating: number | null;
   reviews: number | null;
   online: boolean;
   photoSet: string;
+  keywords?: string[];
+  individual?: boolean;
   /** фото галереи, первое — на метке карты (scripts/assign-photos.py) */
   photos?: string[];
 };
@@ -113,7 +118,7 @@ export const catName = (slug: string) => slug === "basketbol-voleybol" ? "Бас
 
 export const CITY = { name: "Москва", prep: "в Москве", lat: 55.7558, lng: 37.6173 };
 
-export const photoUrl = (file: string) => asset(`/photos/${file}`);
+export const photoUrl = (file: string) => file.startsWith("data:image/") || file.startsWith(asset("/admin/")) ? file : asset(`/photos/${file}`);
 
 /** Фильтры ↔ строка запроса */
 export function filtersFromParams(p: URLSearchParams): Filters {

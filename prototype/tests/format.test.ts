@@ -36,6 +36,6 @@ describe("format", () => {
   });
 
   it("дата для сводки", () => {
-    expect(dayLong(new Date(2026, 11, 10))).toBe("Чт, 10 декабря");
+    expect(dayLong(new Date(2026, 11, 10))).toBe("Четверг, 10 декабря");
   });
 });

@@ -23,7 +23,8 @@ export const MONTHS = ["января", "февраля", "марта", "апре
 export const MONTHS_NOM = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 export const WD = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
-export const dayLong = (d: Date) => `${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const weekdays = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+export const dayLong = (d: Date) => `${weekdays[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
 /** +7 (916) 123-45-67 из любого набора цифр */
 export function formatPhone(raw: string) {

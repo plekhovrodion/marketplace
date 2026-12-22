@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AddressProvider } from "@/components/AddressProvider";
+import "mmr-gl/dist/mmr-gl.css";
 import "./globals.css";
+import "./skeleton.css";
 import { asset } from "@/lib/base";
 
 const body = localFont({
@@ -21,7 +23,7 @@ const display = localFont({
 
 export const metadata: Metadata = {
   title: { default: "Кружки и секции рядом с домом — Учи.ру", template: "%s — Учи.ру" },
-  icons: { icon: asset("/club/pin.svg") },
+  icons: { icon: asset("/icons/map-favicon.svg") },
   robots: { index: false, follow: false },
 };
 

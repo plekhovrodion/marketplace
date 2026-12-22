@@ -3,16 +3,16 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Booking } from "@/components/Booking";
-import { PageBack, Header } from "@/components/Header";
+import { Header } from "@/components/Header";
 import { useData } from "@/lib/api";
 import { bookHref, clubHref } from "@/lib/base";
 import { details } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
-import { NotFound, PageLoading } from "./PageStates";
+import { DataError, NotFound, PageLoading } from "./PageStates";
 
 export function BookingPage({ kind }: { kind: Booking["kind"] }) {
   const router = useRouter();
-  const sp = useSearchParams();
+  const sp = useSearchParams()!;
   const id = sp.get("id") ?? "";
   // Старые ссылки из опубликованного прототипа с общей страницей и табами.
   const legacyLead = kind === "trial" && sp.get("tab") === "lead";
@@ -21,25 +21,25 @@ export function BookingPage({ kind }: { kind: Booking["kind"] }) {
   }, [legacyLead, id, router]);
   const data = useData();
   const c = data?.getClub(id) ?? null;
-  const title = kind === "lead" ? "Оставить заявку" : c?.trial ? "Записаться на пробное занятие" : "Записаться на занятие";
+  const bookingKind = c?.trial || c?.trialPrice ? kind : "lead";
+  const title = bookingKind === "lead" ? "Оставить заявку" : "Записаться на пробное занятие";
   useTitle(c ? `${title} — ${c.name}` : undefined);
-  if (!data || legacyLead) return <PageLoading />;
+  if (data === undefined) return <DataError />;
+  if (!data || legacyLead) return <PageLoading hint="booking" />;
   if (!c) return <NotFound />;
   const { photosOf } = data;
   const d = details(c);
   return (
     <>
       <div className="wrap">
-        <Header />
+        <Header back={clubHref(c.slug)} />
       </div>
       <main className="wrap">
-        <PageBack fallback={clubHref(c.slug)} />
-        <h1 className="h1 booking-title">{title}</h1>
         <Booking
           key={c.id}
-          club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }}
+          club={{ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, trialPrice: c.trialPrice, price: c.price, photo: photosOf(c)[0] ?? "" }}
           week={d.week}
-          kind={kind}
+          kind={bookingKind}
         />
       </main>
     </>

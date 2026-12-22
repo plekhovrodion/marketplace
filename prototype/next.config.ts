@@ -9,6 +9,8 @@ const config = (phase: string): NextConfig => {
   const server = phase === PHASE_DEVELOPMENT_SERVER || process.env.CATALOG_SERVER === "1";
   return {
     reactStrictMode: true,
+    env: { NEXT_PUBLIC_OWNER_API: server ? "1" : "0" },
+    devIndicators: false,
     output: server ? undefined : "export",
     trailingSlash: true,
     skipTrailingSlashRedirect: server,

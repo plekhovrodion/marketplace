@@ -13,7 +13,7 @@ export function MetroPicker({ value, onChange }: {
   return (
     <div className="metro-picker">
       <Combobox options={METRO_STATIONS} selected={value} onToggle={toggle}
-        label="Поиск станции метро" placeholder="Название станции" empty="Станция не найдена"
+        label="Поиск станции метро" placeholder="Введите название станции" empty="Станция не найдена"
         renderOption={station => <>
           <span className="metro-line-colors" aria-hidden>
             {station.lines.map(line => <i key={line.name} style={{ backgroundColor: line.color }} />)}

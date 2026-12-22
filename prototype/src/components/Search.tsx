@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestionSkeleton } from "@/components/Skeleton";
+import { Photo } from "@/components/Photo";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -37,6 +39,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   const q = value ?? own;
   const setQ = (v: string) => (onValue ? onValue(v) : setOwn(v));
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
   const [cats, setCats] = useState<Cat[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [hi, setHi] = useState(-1);
@@ -49,11 +52,18 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
     const my = ++seq.current;
     const s = q.trim();
     const t = setTimeout(async () => {
-      const j = (await apiFetch(`/api/search?q=${encodeURIComponent(s)}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
-      if (my !== seq.current) return;
-      setCats(j.cats);
-      setClubs(j.clubs);
-      setHi(-1);
+      setPending(true);
+      try {
+        const j = (await apiFetch(`/api/search?q=${encodeURIComponent(s)}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
+        if (my !== seq.current) return;
+        setCats(j.cats);
+        setClubs(j.clubs);
+        setHi(-1);
+      } catch {
+        if (my === seq.current) { setCats([]); setClubs([]); }
+      } finally {
+        if (my === seq.current) setPending(false);
+      }
     }, 150);
     return () => clearTimeout(t);
   }, [q, open]);
@@ -103,7 +113,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
       act: () => (close(), router.push(clubHref(c.slug))),
       node: <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <span className="sf-ic sf-photo">{c.photo && <img src={photoUrl(c.photo)} alt="" />}</span>
+        <span className="sf-ic sf-photo">{c.photo && <Photo src={photoUrl(c.photo)} alt="" />}</span>
         <span>{c.name}<small>{c.address}, Москва</small></span>
       </>,
     });
@@ -150,9 +160,10 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
           )}
         </label>
       </form>
-      {open && rows.length > 0 && (
-        <div className="sf-menu" role="listbox">
+      {open && (rows.length > 0 || pending) && (
+        <div className="sf-menu" role="listbox" aria-busy={pending}>
           {s.length < 2 && <p className="sf-title">Популярные направления</p>}
+          {pending && !cats.length && !clubs.length && <SuggestionSkeleton />}
           {rows.map((r, i) => (
             <Button key={r.key} variant="plain" role="option" aria-selected={i === hi} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={r.act}>
               {r.node}

@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { ClubAddress, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
-import { PageBack, Header } from "@/components/Header";
+import { Header } from "@/components/Header";
 import { useData } from "@/lib/api";
 import { asset, CATALOG_PATH, clubHref } from "@/lib/base";
 import { Services } from "./Services";
@@ -13,7 +13,7 @@ import type { Club } from "@/lib/catalog";
 import { ageText, rub } from "@/lib/format";
 import { details, hoursText, tags } from "@/lib/mock";
 import { useTitle } from "@/lib/useTitle";
-import { NotFound, PageLoading } from "./PageStates";
+import { DataError, NotFound, PageLoading } from "./PageStates";
 import { profile } from "@/lib/profile";
 import "./club.css";
 
@@ -36,7 +36,7 @@ function Contacts({ c }: { c: Club }) {
 }
 
 export function LegacyClubPage() {
-  const id = useSearchParams().get("id") ?? "";
+  const id = useSearchParams()!.get("id") ?? "";
   return <ClubPage id={id} legacy />;
 }
 
@@ -47,6 +47,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
     if (legacy && c) window.location.replace(asset(clubHref(c.slug)));
   }, [legacy, c]);
   useTitle(c?.name);
+  if (data === undefined) return <DataError />;
   if (!data) return <PageLoading hint="club" />;
   if (!c) return <NotFound />;
   const { galleryFor, similar, toItem } = data;
@@ -57,12 +58,12 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   const hours = hoursText(d.week);
   return (
     <div className="profile wrap">
-      <Header hint="club" />
+
       <main>
         <div className="club">
           <div className="club-main" key={c.id}>
             <div className="profile-heading">
-              <PageBack fallback={CATALOG_PATH} />
+              <Header hint="club" back={CATALOG_PATH} />
               <h1 className="h1">{c.name}</h1>
             </div>
             <Gallery photos={photos} name={c.name} />

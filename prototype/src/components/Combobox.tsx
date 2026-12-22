@@ -6,7 +6,7 @@ import { ICheck, IDown } from "./icons";
 const normalize = (s: string) => s.toLocaleLowerCase("ru-RU").replace(/ё/g, "е").trim();
 
 export function Combobox<T extends { name: string }>({
-  options, selected, onToggle, label, placeholder, empty, renderOption,
+  options, selected, onToggle, label, placeholder, empty, renderOption, emptyAction, maxLength, matchesQuery,
 }: {
   options: readonly T[];
   selected?: string[];
@@ -14,6 +14,9 @@ export function Combobox<T extends { name: string }>({
   label: string;
   placeholder: string;
   empty: string;
+  maxLength?: number;
+  matchesQuery?: (item: T, term: string) => boolean;
+  emptyAction?: (query: string) => { label: string; onSelect?: () => void };
   renderOption: (item: T) => ReactNode;
 }) {
   const id = useId();
@@ -23,7 +26,14 @@ export function Combobox<T extends { name: string }>({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const term = normalize(query);
-  const matches = term ? options.filter(item => normalize(item.name).includes(term)) : options;
+  const matches = term ? options.filter(item => matchesQuery ? matchesQuery(item, term) : normalize(item.name).includes(term)) : options;
+
+  const action = !matches.length && term ? emptyAction?.(query.trim()) : undefined;
+  function request() {
+    if (!action?.onSelect) return;
+    action.onSelect();
+    close();
+  }
 
   function close() {
     setOpen(false);
@@ -38,9 +48,9 @@ export function Combobox<T extends { name: string }>({
 
   return (
     <div className="combobox">
-      <input ref={input} className="input" role="combobox" aria-label={label} placeholder={placeholder}
+      <input ref={input} maxLength={maxLength} className="input" role="combobox" aria-label={label} placeholder={placeholder}
         autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={id}
-        aria-activedescendant={open && matches[active] ? id + "-" + active : undefined}
+        aria-activedescendant={open && (matches[active] || (active === 0 && action?.onSelect)) ? id + "-" + active : undefined}
         value={query} onBlur={close} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
         onChange={e => {
           setQuery(e.target.value);
@@ -57,12 +67,16 @@ export function Combobox<T extends { name: string }>({
           } else if (e.key === "Enter") {
             e.preventDefault();
             if (!open) setOpen(true);
+            else if (action?.onSelect && active === 0) request();
             else if (matches[active]) choose(matches[active].name);
             else if (matches.length === 1) choose(matches[0].name);
           } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
             setOpen(true);
-            if (!matches.length) return;
+            if (!matches.length) {
+              if (action?.onSelect) setActive(0);
+              return;
+            }
             const next = e.key === "ArrowDown" ? (active + 1) % matches.length
               : active <= 0 ? matches.length - 1 : active - 1;
             setActive(next);
@@ -89,7 +103,12 @@ export function Combobox<T extends { name: string }>({
             {checked && <ICheck size={20} />}
           </div>;
         })}
-        {!matches.length && <p className="sf-title" role="status">{empty}</p>}
+        {!matches.length && <div className="combobox-empty">
+          <p className="sf-title" role="status">{empty}</p>
+          {action?.onSelect ? <div id={id + "-0"} role="option" aria-selected={false}
+            className={active === 0 ? "on" : ""} onMouseMove={() => setActive(0)}
+            onClick={request}>{action.label}</div> : action && <p className="sf-title">{action.label}</p>}
+        </div>}
       </div>}
     </div>
   );

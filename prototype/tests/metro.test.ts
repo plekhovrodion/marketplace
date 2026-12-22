@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { metroForClub, metroJourney } from "@/lib/metro";
+import { metroAt, metroForClub, metroJourney } from "@/lib/metro";
 import { allClubs } from "@/lib/data";
 import { km, travel } from "@/lib/catalog";
 import raw from "../data/metro.json";
@@ -38,6 +38,13 @@ describe("Ближайшее метро", () => {
       const nearest = Math.min(...raw.stations.map(s => km(club, s)));
       expect(km(club, selected)).toBeCloseTo(nearest, 6);
     }
+  });
+
+  it("для нового адреса рассчитывает тот же маршрут, что и для карточки в каталоге", () => {
+    const club = allClubs().find(c => c.id === "1766868480")!;
+    const route = metroForClub(club.id)!;
+    expect(metroAt({lat: club.lat, lng: club.lng})).toEqual(route);
+    expect(metroAt({...club, catalogId: club.id})).toBe(route);
   });
 
   it("не подставляет станцию неизвестному кружку", () => {

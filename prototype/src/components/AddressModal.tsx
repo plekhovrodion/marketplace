@@ -1,8 +1,8 @@
 "use client";
 
-import { load } from "@2gis/mapgl";
+import { MapSkeleton, SuggestionSkeleton } from "./Skeleton";
+import { loadVK, createMap, type VKMap, type Coordinates } from "@/lib/vkMap";
 import { useEffect, useRef, useState } from "react";
-import { simplifyMap } from "@/lib/mapStyle";
 import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { AddressButton, BackButton, Button, ClearButton, CloseButton } from "./Button";
@@ -28,13 +28,15 @@ export function AddressModal() {
   const mobile = useMobile();
   const editAt = useRef(0);
   const [q, setQ] = useState("");
+  const [mapPending, setMapPending] = useState(true);
+  const [pending, setPending] = useState(false);
   const [items, setItems] = useState<Suggestion[]>([]);
   const [point, setPoint] = useState<Point>({ lat: cities[0].lat, lng: cities[0].lng });
   const [label, setLabel] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const mapRef = useRef<{ setCenter(c: number[], o?: unknown): unknown; setZoom(z: number, o?: unknown): unknown; getZoom(): number } | null>(null);
+  const mapRef = useRef<VKMap | null>(null);
   const seq = useRef(0);
   const [pin, setPin] = useState<Point | null>(null);
   const [pinError, setPinError] = useState("");
@@ -60,44 +62,50 @@ export function AddressModal() {
   useEffect(() => {
     if (!modalOpen) return;
     let disposed = false;
-    let map: { destroy(): void } | null = null;
-    load().then((mapgl) => {
+    setMapPending(true);
+    let map: VKMap | null = null;
+    loadVK().then((vk) => {
       if (disposed || !box.current) return;
-      const start = address ? [address.lng, address.lat] : [cities[0].lng, cities[0].lat];
-      const m = new mapgl.Map(box.current, { center: start, zoom: address ? 16 : 11, key: process.env.NEXT_PUBLIC_DGIS_API_KEY ?? "", zoomControl: false, lang: "ru" });
+      const start: Coordinates = address ? [address.lng, address.lat] : [cities[0].lng, cities[0].lat];
+      const m = createMap(vk, box.current, start, address ? 16 : 11);
+      const finish = () => { if (!disposed) setMapPending(false); };
+      m.once("load", finish);
+      m.once("error", finish);
       map = m;
-      simplifyMap(m);
-      mapRef.current = m as unknown as typeof mapRef.current;
+      mapRef.current = m;
       // Перемещения после выбора подсказки и привязки дома не запускают повторный поиск.
-      m.on("centerstart", (e) => {
-        if (!e.isUser) return;
+      m.on("movestart", (e) => {
+        if (!e.originalEvent) return;
         setPin(null);
         setPinError("");
         setOpen(false);
         setLabel(null);
       });
-      m.on("centerend", (e) => {
-        if (!e.isUser) return;
-        const [lng, lat] = m.getCenter();
+      m.on("moveend", (e) => {
+        if (!e.originalEvent) return;
+        const { lng, lat } = m.getCenter();
         setPoint({ lat, lng });
         setPin({ lat, lng });
       });
       m.on("click", (e) => {
         // на телефоне поле прыгает наверх по нажатию — тот же «клик» долетает до карты; его пропускаем
         if (mobile && Date.now() - editAt.current < 600) return;
-        const [lng, lat] = e.lngLat;
+        const { lng, lat } = e.lngLat;
         setOpen(false);
         setLabel(null);
         setPoint({ lat, lng });
         setPin({ lat, lng });
         setPinError("");
-        m.setCenter(e.lngLat, { duration: 300 });
+        m.easeTo({ center: e.lngLat, duration: 300 });
       });
+    }).catch(() => {
+      if (!disposed) setMapPending(false);
+      if (!disposed) setPinError("Не удалось загрузить карту. Выберите адрес из списка.");
     });
     return () => {
       disposed = true;
       mapRef.current = null;
-      map?.destroy();
+      map?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalOpen]);
@@ -117,8 +125,7 @@ export function AddressModal() {
         setLabel(house.label);
         const map = mapRef.current;
         if (map) {
-          map.setCenter([house.lng, house.lat], { duration: 350 });
-          map.setZoom(Math.max(17, map.getZoom()), { duration: 350 });
+          map.easeTo({ center: [house.lng, house.lat], zoom: Math.max(17, map.getZoom()), duration: 350 });
         }
       } catch {
         if (!controller.signal.aborted) setPinError("Не удалось определить адрес. Попробуйте ещё раз.");
@@ -141,16 +148,20 @@ export function AddressModal() {
   useEffect(() => {
     const my = ++seq.current;
     if (!modalOpen || !open || q.trim().length < 3) {
+      setPending(false);
       setItems([]);
       return;
     }
     const t = setTimeout(async () => {
+      setPending(true);
       try {
         const res = await apiFetch(`/api/suggest?q=${encodeURIComponent(q)}&lat=${near.lat}&lng=${near.lng}`);
         const json = (await res.json()) as { items: Suggestion[] };
         if (my === seq.current) setItems(json.items);
       } catch {
         if (my === seq.current) setItems([]);
+      } finally {
+        if (my === seq.current) setPending(false);
       }
     }, 250);
     return () => clearTimeout(t);
@@ -165,8 +176,7 @@ export function AddressModal() {
     setOpen(false);
     setPoint(p);
     setLabel(text);
-    mapRef.current?.setCenter([p.lng, p.lat], { duration: 400 });
-    mapRef.current?.setZoom(zoom, { duration: 400 });
+    mapRef.current?.easeTo({ center: [p.lng, p.lat], zoom, duration: 400 });
   };
 
   // вернуть курсор в конец поля, чтобы можно было дописывать
@@ -203,7 +213,7 @@ export function AddressModal() {
     setTimeout(() => input.current?.select(), 50);
   };
 
-  const zoomBy = (d: number) => mapRef.current?.setZoom((mapRef.current.getZoom() ?? 11) + d, { duration: 250 });
+  const zoomBy = (d: number) => mapRef.current?.zoomTo((mapRef.current.getZoom() ?? 11) + d, { duration: 250 });
 
   const locate = () => {
     if (!navigator.geolocation) return showLocationError();
@@ -231,8 +241,9 @@ export function AddressModal() {
   };
 
   const list =
-    open && items.length > 0 ? (
-      <ul className="addr-list" role="listbox">
+    open && (pending || items.length > 0) ? (
+      <ul className="addr-list" role="listbox" aria-busy={pending}>
+        {pending && !items.length && <li><SuggestionSkeleton /></li>}
         {items.map((s) => (
           <li key={s.id}>
             <Button variant="plain" onClick={() => pickStreet(s)}>
@@ -301,6 +312,7 @@ export function AddressModal() {
         </form>
 
         <div className="addr-map">
+          {mapPending && <MapSkeleton />}
           <div ref={box} className="map-box" />
           <div className="addr-pin" aria-hidden="true" />
 

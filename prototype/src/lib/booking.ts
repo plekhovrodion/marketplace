@@ -1,11 +1,16 @@
 import { formatPhone } from "./format";
 
+export function canBookDate(day: Date, now = new Date()) {
+  const earliest = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+  return day >= earliest;
+}
+
 export const PARTS = [
   { id: "morning", time: "9:00–12:00" },
   { id: "day", time: "12:00–16:00" },
   { id: "evening", time: "16:00–20:00" },
 ] as const;
-export const CHANNELS = ["Звонок", "Telegram", "WhatsApp", "MAX"] as const;
+export const CHANNELS = ["Звонок", "Telegram", "MAX", "WhatsApp"] as const;
 export type Channel = typeof CHANNELS[number];
 
 export const contactFields = {

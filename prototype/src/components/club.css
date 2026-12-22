@@ -5,11 +5,11 @@
   font-size: 18px;
   line-height: 26px;
 }
-.profile .header { height: 72px; }
+
 .profile .logo img { height: 24px; content: url('../../public/club/logo.svg'); }
-.profile .club { grid-template-columns: minmax(0,1fr) min(31vw,400px); gap: clamp(24px, 4.45vw,64px); padding: 16px 0 32px; }
+.profile .club { grid-template-columns: minmax(0,1fr) min(31vw,400px); gap: clamp(24px, 4.45vw,64px); padding: 32px 0; }
 .profile .club-main { gap: 40px; }
-.profile-heading { display: grid; gap: 16px; margin-bottom: -16px; }
+.profile-heading { display: grid; gap: 40px; }
 .profile-heading .h1 { line-height: 48px; overflow-wrap: anywhere; }
 .contacts a, .bonuses p { display: flex; align-items: center; gap: 8px; }
 .club-gallery { display: grid; gap: 16px; min-width: 0; }
@@ -54,7 +54,7 @@
 .profile .schedule-heading h2 { margin: 0; }
 .schedule-arrows { display: flex; gap: 8px; }
 .schedule-arrows button { border: 0; box-shadow: none; padding: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface); }
-.schedule-arrows button:hover:not(:disabled) { color: var(--purple); background: var(--lav); }
+.schedule-arrows button:hover:not(:disabled) { color: var(--purple); background: var(--surface); }
 .schedule-arrows button:disabled { opacity: .4; cursor: default; }
 .schedule-arrows svg { width: 20px; height: 20px; }
 .timetable { overflow: auto; border-radius: 16px; border: 1px solid var(--edge); }
@@ -65,16 +65,16 @@
 .timetable button { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .timetable button span { display: grid; gap: 2px; width: 16px; justify-content: center; }
 .timetable [aria-sort=ascending] img:last-child, .timetable [aria-sort=descending] img:first-child { opacity: .2; }
-.profile .aside { top: 131px; margin-top: 32px; gap: 24px; align-self: start; }
-.location-card { display: block; width: 100%; cursor: pointer; border: 1px solid var(--edge); border-radius: 24px; overflow: hidden; }
-.profile .where-map { cursor: pointer; margin: 0; border-radius: 0; height: 180px; }
+.profile .aside { top: 32px; margin-top: 0; gap: 24px; align-self: start; }
+.location-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; min-height: 240px; width: 100%; cursor: pointer; border: 1px solid var(--edge); border-radius: 24px; overflow: hidden; }
+.profile .where-map { cursor: pointer; margin: 0; border-radius: 0; height: auto; }
 .location-map, .profile .where-map { position: relative; background: var(--surface); overflow: hidden; }
 .map-image { width: 100%; height: 100%; position: absolute; object-fit: cover; }
 .map-pin { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
-.location-body { display: grid; gap: 16px; padding: 24px; }
-.profile .route { display: grid; grid-template-columns: 20px 1fr; align-items: start; gap: 8px; line-height: 26px; }
+.location-body { grid-column: 2 / -1; display: grid; align-content: start; gap: 16px; padding: 24px; overflow-wrap: anywhere; }
+.route { display: grid; grid-template-columns: 20px 1fr; align-items: start; gap: 8px; line-height: 26px; }
 .route > :first-child { width: 20px; height: 20px; margin-top: 3px; text-align: center; font-size: 20px; line-height: 20px; }
-.profile .route > b { font-weight: 800; }
+.route > b { font-weight: 800; }
 .bonuses p img { flex: none; }
 .bonuses { position: relative; padding: 24px; border-radius: 24px; background: var(--purple); color: white; display: flex; flex-direction: column; gap: 24px; }
 .bonuses .benefits-shimmer { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; }
@@ -89,7 +89,6 @@
   16%, to { transform: translateX(75%); }
 }
 .profile .bonuses h2, .profile .section-head h2 { margin: 0; }
-.benefit-mascot { position: absolute; right: 13px; top: -115px; width: 116px; height: 115px; object-fit: contain; }
 .benefits-body { display: grid; gap: 24px; align-content: start; }
 .benefits-heading { display: grid; gap: 12px; }
 .benefits-list { display: grid; gap: 10px; }
@@ -100,24 +99,7 @@
 .timer-separator { width: 6px; text-align: center; margin-inline: 2px; }
 .bonuses p { align-items: flex-start; }
 .bonuses .btn { flex: none; background: white; color: var(--ink); padding: 14px 24px; font-size: 18px; line-height: 26px; border-radius: 12px; }
-.bonuses .btn:hover { background: var(--lav); }
-@media (max-height: 800px) {
-  .bonuses { padding: 20px; }
-  .bonuses, .benefits-body { gap: 16px; }
-  .benefits-list { gap: 8px; }
-}
-@media (max-height: 740px), (max-width: 1150px) and (max-height: 800px) {
-  .bonuses { padding: 16px; font-size: 16px; line-height: 22px; }
-  .profile .bonuses h2 { font-size: 26px; line-height: 28px; }
-  .benefits-heading { gap: 8px; }
-  .benefits-list { gap: 6px; }
-  .bonuses .btn { padding: 12px; }
-}
-@media (max-height: 660px) {
-  .profile .aside { top: 84px; }
-  .benefit-mascot { width: 76px; height: 75px; top: -75px; }
-  .bonuses, .benefits-body { gap: 12px; }
-}
+.bonuses .btn:hover { background: white; translate: none; }
 .profile .grid4 .card-photo { aspect-ratio: auto; height: 160px; }
 .profile footer { display: flex; justify-content: space-between; padding: 40px 0; font-size: 16px; line-height: 24px; }
 body:has(.profile dialog[open]) { overflow: hidden; }
@@ -125,12 +107,12 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .profile dialog::backdrop { background: #211b4d80; }
 .profile dialog .modal-close { position: absolute; top: 24px; right: 24px; }
 .profile dialog h2 { font-size: 40px; line-height: 40px; }
-.staff-dialog { width: 520px; border-radius: 24px; }
+.staff-dialog { width: 520px; border-radius: 28px; }
 .staff-dialog > div { display: grid; gap: 24px; padding: 32px; }
 .staff-dialog p + p, .staff-dialog b + p { margin-top: 8px; }
 .location-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; }
 .location-dialog > div { height: 100%; display: grid; grid-template-columns: 400px 1fr; grid-template-rows: auto 1fr; }
-.location-header { grid-column: 1 / -1; display: flex; align-items: center; padding: 24px 32px; }
+.location-header { grid-column: 1; display: flex; align-items: center; padding: 32px 32px 0; }
 .map-details { padding: 32px; display: flex; flex-direction: column; gap: 32px; overflow: auto; }
 @media (max-width: 1279px) {
   .profile .club { gap: 24px; }
@@ -153,7 +135,7 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .profile .course-title > span { overflow-wrap: anywhere; }
 .profile .course img { width: 100%; }
 .course strong { text-align: right; font-weight: inherit; }
-.profile .where-map canvas, .location-map canvas { filter: saturate(.48) brightness(1.06); }
+.profile .where-map canvas, .location-map canvas { filter: saturate(.75); }
 
 .profile .person-name { font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 .profile .person-name img { flex: none; }
@@ -161,4 +143,39 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 
 @media (hover: hover) {
   .timetable tbody tr:hover > td { background: var(--surface); }
+}
+
+.profile .compact-header { height: 24px; }
+.profile .location-map { grid-area: 1 / 2 / 3 / 3; }
+.profile .map-details { padding-top: 32px; }
+.profile .staff-dialog .modal-close { border-radius: 10px; }
+.profile .tabs { border: none; }
+.profile .grid4 .badge, .profile .grid4 .card-dots { display: none; }
+.profile .grid4 .card-photo { height: 160px; border-radius: 20px; }
+.profile .club-main .tabs a { font-size: 18px; }
+@media (max-width: 1279px) {
+  .profile .club-main .tabs a { font-size: 16px; }
+}
+
+.lightbox[open] {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+  display: grid; grid-template-rows: 60px minmax(0, 1fr) 96px; margin: 0; overflow: hidden;
+}
+.lightbox-count { align-self: center; text-align: center; font-size: 15px; font-weight: bold; }
+.photo-stage { min-height: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; grid-template-rows: 100%; }
+.photo-stage > img { grid-column: 2; width: 100%; height: 100%; object-fit: contain; }
+.photo-stage button, .profile .lightbox .modal-close {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--muted); color: white;
+  border: none; display: grid; place-items: center; justify-self: center; top: 8px; right: 12px;
+}
+.photo-stage button:hover, .profile .lightbox .modal-close:hover { background: var(--ink); }
+.lightbox .modal-close img { filter: brightness(0) invert(1); }
+.photo-strip { display: flex; gap: 8px; align-items: center; justify-content: safe center; overflow-x: auto; padding-inline: 16px; }
+.photo-strip button { width: 64px; height: 64px; padding: 0; border: none; border-radius: 12px; overflow: hidden; flex: none; }
+.photo-strip button[aria-pressed=true] { outline: 2px solid var(--purple); outline-offset: -2px; }
+.photo-strip img { width: 100%; height: 100%; object-fit: cover; }
+.location-dialog > div { position: relative; }
+.location-dialog > div::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 400px; pointer-events: none;
+  box-shadow: 3px 0 12px rgb(32 27 80 / 5%);
 }

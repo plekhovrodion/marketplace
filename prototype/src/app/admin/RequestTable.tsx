@@ -1,0 +1,48 @@
+import { type RequestRow, fee } from "./activity";
+export function Status({ status }: { status: string }) {
+  return (
+    <span className="cab-status" data-result={status}>
+      {status}
+    </span>
+  );
+}
+export function RequestTable({
+  rows,
+  onSelect,
+  cost = false,
+}: {
+  rows: RequestRow[];
+  onSelect: (row: RequestRow) => void;
+  cost?: boolean;
+}) {
+  return (
+    <div className="request-table">
+      <div className="request-line">
+        <span>{cost ? "Заявка" : "№"}</span>
+        <span>Родитель</span>
+        <span>Организация</span>
+        <span>Дата и время</span>
+        <span>{cost ? "Сумма" : "Статус"}</span>
+      </div>
+      {rows.map((row) => (
+        <button
+          className="request-line"
+          key={row.number}
+          onClick={() => onSelect(row)}
+        >
+          <span>№ {row.number}</span>
+          <span>
+            {row.parent}
+            <small>{row.contact}</small>
+          </span>
+          <span>
+            {row.club.name}
+            <small>{row.club.address}</small>
+          </span>
+          <span>{row.date}</span>
+          <span>{cost ? fee + " ₽" : <Status status={row.status} />}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

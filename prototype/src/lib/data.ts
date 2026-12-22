@@ -57,7 +57,7 @@ export function countByCat(): Record<string, number> {
 
 // у кого есть индивидуальные занятия — считаем один раз из мок-деталей
 let INDIVIDUAL: Set<string> | null = null;
-const individual = (c: Club) => (INDIVIDUAL ??= new Set(CLUBS.filter((x) => details(x).format.includes("индивидуально")).map((x) => x.id))).has(c.id);
+const individual = (c: Club) => c.individual ?? (INDIVIDUAL ??= new Set(CLUBS.filter((x) => details(x).format.includes("индивидуально")).map((x) => x.id))).has(c.id);
 
 function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng: number } | null) {
   if (f.cat) {
@@ -66,16 +66,16 @@ function matches(c: Club, f: Filters, words: string[], from: { lat: number; lng:
     if (!c.cats.some((s) => group.includes(s))) return false;
   }
   if (f.metro?.length && !f.metro.includes(metroForClub(c.id)?.name ?? "")) return false;
-  if (f.ageFrom != null && c.ageMax < f.ageFrom) return false;
+  if (f.ageFrom != null && c.ageMax && c.ageMax < f.ageFrom) return false;
   if (f.ageTo != null && c.ageMin > f.ageTo) return false;
-  if (f.priceMax != null && c.price > f.priceMax) return false;
+  if (f.priceMax != null && (!c.price || c.price > f.priceMax)) return false;
   if (f.trial && !c.trial) return false;
   if (f.rating != null && (c.rating == null || c.rating < f.rating)) return false;
   if (f.fmt?.includes("online") && !c.online) return false;
   if (f.fmt?.includes("individual") && !individual(c)) return false;
   if (f.walk != null && from && travel(km(from, c)).walk > f.walk) return false;
   if (words.length) {
-    const h = HAY.get(c.id)!;
+    const h = HAY.get(c.id) ?? tokens([c.name,c.address,...(c.keywords ?? []),...c.cats.map(s=>categories.get(s)?.words)].join(" "));
     // слово засчитывается и по началу: «робот» найдёт «робототехника»
     if (!prefixMatch(h, words)) return false;
   }
@@ -115,18 +115,19 @@ function byRating(a: Club, b: Club) {
   return (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0);
 }
 
-export function search(f: Filters, offset = 0, limit = 24) {
+export function search(f: Filters, offset = 0, limit = 24, local:Club[] = []) {
   const { category, words } = parseQuery(f.q);
   const terms = category ? [] : words;
   if (category) f = { ...f, cat: category, q: undefined };
   const from = f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : null;
-  let list = CLUBS.filter((c) => matches(c, f, terms, from));
+  let list = local.concat(CLUBS).filter((c) => matches(c, f, terms, from));
   const dist = from ? new Map(list.map((c) => [c.id, km(from, c)])) : null;
   const sort = f.sort ?? (from ? "near" : "rating");
   if (sort === "near" && dist) list = list.sort((a, b) => dist.get(a.id)! - dist.get(b.id)!);
   else if (sort === "price") list = list.sort((a, b) => a.price - b.price);
   else if (sort === "expensive") list = list.sort((a, b) => b.price - a.price);
   else list.sort(byRating);
+  if (!f.sort && !from && local.length) list.sort((a,b)=>Number(local.includes(b))-Number(local.includes(a)));
   const points: MapPoint[] = list.map((c) => [c.id, c.lat, c.lng, photosOf(c)[0] ?? "", c.name]);
   return { total: list.length, items: list.slice(offset, offset + limit).map((c) => toItem(c, from)), points };
 }
@@ -173,7 +174,7 @@ export function nearPoints(from: { lat: number; lng: number }, r = 3): MapPoint[
 
 /** Подсказки поиска: направления и кружки по названию. Пустой запрос — популярные направления. */
 const POPULAR_CATS = ["futbol", "tantsy", "tvorchestvo", "robototekhnika", "programmirovanie", "shakhmaty"];
-export function suggest(q: string) {
+export function suggest(q: string, local:Club[] = []) {
   const counts = countByCat();
   const cat = (slug: string) => ({ slug, name: CATEGORIES.find((c) => c.slug === slug)!.name, count: counts[slug] ?? 0 });
   const s = norm(q.trim());
@@ -184,7 +185,7 @@ export function suggest(q: string) {
     : prefixMatch(tokens(`${c.name} ${c.words}`), words)))
     .slice(0, 3)
     .map((c) => cat(c.slug));
-  const byName = CLUBS.filter((c) => {
+  const byName = local.concat(CLUBS).filter((c) => {
     return (!category || c.cats.includes(category)) && prefixMatch(tokens(c.name), words);
   })
     .sort(byRating)

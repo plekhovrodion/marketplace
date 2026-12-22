@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="63.8995" height="63.8995" viewBox="0 0 63.8995 63.8995" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 2136141680">
+<circle id="Ellipse 30473" cx="31.9498" cy="31.9498" r="31.9498" fill="#6656F7"/>
+<g id="Mask group">
+<mask id="mask0_0_88" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="7" y="7" width="49" height="49">
+<circle id="Ellipse 30475" cx="31.9519" cy="31.9481" r="23.9623" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_88)">
+<circle id="Ellipse 30482" cx="31.9519" cy="31.9481" r="23.9623" fill="white"/>
+<path id="Subtract" d="M22.4896 11.1441C30.7241 11.1441 37.3997 17.8197 37.3998 26.0542C37.3998 34.2887 30.7241 40.9644 22.4896 40.9644C20.0158 40.9643 17.683 40.3607 15.6293 39.2944L17.2572 33.2232C17.6031 31.9322 17.7763 31.2857 17.4223 30.9312C17.0678 30.5767 16.4214 30.7502 15.1303 31.0962L9.14003 32.6997C8.14203 30.6987 7.57948 28.4422 7.57948 26.0542C7.57954 17.8198 14.2552 11.1441 22.4896 11.1441Z" fill="#332B44"/>
+<rect id="Rectangle 240945367" x="-1.98564" y="39.1388" width="58.8408" height="33.0148" transform="rotate(10 -1.98564 39.1388)" fill="#6656F7"/>
+</g>
+</g>
+</g>
+</svg>

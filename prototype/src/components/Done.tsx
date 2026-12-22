@@ -1,25 +1,18 @@
 "use client";
 
-import { Button, ButtonLink } from "./Button";
+import { RewardSkeleton } from "./Skeleton";
+import { ButtonLink } from "./Button";
 import { useEffect, useState } from "react";
-import { useAddress } from "./AddressProvider";
 import type { Booking, BookingClub } from "./Booking";
-import { CATALOG_PATH, clubHref, bookHref } from "@/lib/base";
-import { PARTS, calendarReminder } from "@/lib/booking";
-import { dayLong } from "@/lib/format";
-
-function downloadIcs(club: BookingClub, date: string, interval: string, at: number) {
-  const ics = calendarReminder(club, date, interval, at);
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "napominanie.ics";
-  a.click();
-  URL.revokeObjectURL(url);
-}
+import { asset, clubHref, bookHref } from "@/lib/base";
+const rewards = [
+  { id: "hat", title: "Онлайн-занятие с репетитором", href: "https://uchi.ru/products/l/repetitory" },
+  { id: "eggs", title: "50 яиц\nна аккаунт", href: "https://uchi.ru/profile/students" },
+  { id: "sale", title: "Скидка 90% на годовые пакеты", href: "https://uchi.ru/payments/products" },
+];
 
 export function Done({ club }: { club: BookingClub & { slug: string } }) {
-  const { address } = useAddress();
+
   const [b, setB] = useState<Booking | null | undefined>(undefined);
   useEffect(() => {
     try {
@@ -32,7 +25,7 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
     }
   }, [club.id]);
 
-  if (b === undefined) return null;
+  if (b === undefined) return <RewardSkeleton />;
   if (b === null)
     return (
       <div className="done">
@@ -45,37 +38,22 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
       </div>
     );
 
-  const date = b.date;
-  const interval = PARTS.find(p => p.id === b.part)?.time;
-  const via = b.channel === "Звонок" ? "Телефон" : b.channel;
-  const route = address
-    ? `https://2gis.ru/moscow/directions/points/${address.lng},${address.lat}|${club.lng},${club.lat}`
-    : `https://2gis.ru/moscow/geo/${club.lng},${club.lat}`;
-
   return (
-    <div className="done">
-      <h1 className="h1">Заявка отправлена</h1>
-      <p className="t18">{club.name}</p>
-      {b.kind === "trial" && date && interval && (
-        <p className="t18">Желаемое время — {dayLong(new Date(date + "T12:00:00"))}, {interval}</p>
-      )}
-      <p className="muted t18" style={{ marginTop: 16 }}>
-        {b.kind === "trial" ? "Кружок свяжется с вами в течение часа, чтобы согласовать точное время занятия." : "Кружок свяжется с вами в течение дня."}
-      </p>
-      <p className="t18" style={{ overflowWrap: "anywhere" }}>{via} · {b.contact}</p>
-      <div className="done-actions">
-        {b.kind === "trial" && date && interval ? (
-          <Button variant="outline" large onClick={() => downloadIcs(club, date, interval, b.at)}>
-            Добавить напоминание в календарь
-          </Button>
-        ) : (
-          <ButtonLink href={CATALOG_PATH} variant="outline" large>
-            Смотреть другие кружки
-          </ButtonLink>
-        )}
-        <ButtonLink href={route} target="_blank" rel="noreferrer" large>
-          Как добраться
-        </ButtonLink>
+    <div className="rewards">
+      <section className="reward-success">
+        <span className="reward-tick"><img src={asset("/club/reward-tick.svg")} alt="" /></span>
+        <h1 className="h1">Заявка отправлена</h1>
+        <p>Кружок свяжется с вами{b.kind === "trial" && ", чтобы подтвердить запись"}</p>
+      </section>
+      <h2 className="display">Заберите подарки</h2>
+      <div className="reward-grid">
+        {rewards.map(({ id, title, href }) => (
+          <article key={id} className={`reward reward-${id}`}>
+            <h3 className="display">{title}</h3>
+            <img src={asset(`/club/reward-${id}.svg?v=2`)} alt="" />
+            <ButtonLink href={href} target="_blank" rel="noopener noreferrer" aria-label={`Забрать — ${title}`}>Забрать</ButtonLink>
+          </article>
+        ))}
       </div>
     </div>
   );

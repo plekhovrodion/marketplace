@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { asset, bookHref } from "@/lib/base";
-import { ButtonLink } from "./Button";
+import { Button, ButtonLink } from "./Button";
 
 const DEMO_DURATION = 4 * 24 * 60 * 60 * 1000;
 const DEADLINE_KEY = "proto.promotionDeadline";
@@ -47,23 +47,23 @@ function PromotionTimer() {
   );
 }
 
-export function ClubBenefits({ trial, clubId }: { trial: boolean; clubId: string }) {
+export function ClubBenefits({ trial, clubId, preview, bookable }: { bookable?:boolean; trial: boolean; clubId: string; preview?:{offers:string[];paid:string} }) {
   const parentBenefits = [
     ...(trial ? ["Бесплатное пробное занятие"] : []),
-    "Скидка 1000 ₽ на ежемесячный абонемент",
-    "Скидки 90% на годовые пакеты Учи.ру",
+    ...(preview ? [preview.paid,...preview.offers].filter(Boolean) : ["Скидка 1000 ₽ на ежемесячный абонемент"]),
+    "Скидка 90% на годовые пакеты Учи.ру доступна и без записи",
   ];
   const childBenefits = [
-    "50 яиц за оставление заявки",
-    "3 онлайн-занятия с репетитором Учи.ру в подарок",
+    "50 яиц за заявку",
+    "1 онлайн-занятие с репетитором Учи.ру в подарок",
   ];
   return (
     <section className="bonuses">
       <span className="benefits-shimmer btn-sweep" aria-hidden="true" />
-      <img className="benefit-mascot" src={asset("/club/sony.svg")} alt="" width={116} height={115} />
+
       <div className="benefits-body">
         <div className="benefits-heading">
-          <h2 className="h3">Только при записи с Учи.ру</h2>
+          <h2 className="h3">Подарки и скидки Учи.ру</h2>
           <PromotionTimer />
         </div>
         {[
@@ -72,11 +72,11 @@ export function ClubBenefits({ trial, clubId }: { trial: boolean; clubId: string
         ].map(({ title, items }) => (
           <div className="benefits-list" key={title}>
             <h3>{title}</h3>
-            {items.map(text => <p key={text}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
+            {items.map((text,i) => <p key={i}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
           </div>
         ))}
       </div>
-      <ButtonLink href={bookHref(clubId)} variant="white" block>Оставить заявку</ButtonLink>
+      {preview && !bookable ? <Button variant="white" block disabled title="В предпросмотре отправка недоступна">Оставить заявку</Button> : <ButtonLink href={bookHref(clubId)} variant="white" block>Оставить заявку</ButtonLink>}
     </section>
   );
 }

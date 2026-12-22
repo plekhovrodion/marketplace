@@ -3,7 +3,7 @@ export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const asset = (p: string) => `${BASE}${p}`;
 
 export const CATALOG_PATH = "/catalog/";
-export const clubHref = (slug: string) => `/catalog/orgs/${slug}/`;
+export const clubHref = (slug: string) => slug.startsWith("local-") ? "/club/?id=" + encodeURIComponent(slug) : `/catalog/orgs/${slug}/`;
 
 export function normalizeQuery(value: string) {
   return value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();

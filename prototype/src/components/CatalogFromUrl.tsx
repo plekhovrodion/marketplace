@@ -11,14 +11,14 @@ import { Catalog } from "./Catalog";
 const withQ = <T extends { q?: string; cat?: string }>(f: T): T => (f.cat ? { ...f, q: f.q ?? catName(f.cat), cat: undefined } : f);
 
 export function CatalogFromUrl() {
-  const sp = useSearchParams();
+  const sp = useSearchParams()!;
   const f = withQ(filtersFromParams(new URLSearchParams(sp.toString())));
   useTitle(f.q ? `${f.q} — кружки в Москве` : undefined);
-  return <Catalog initial={{ ...f, lat: undefined, lng: undefined }} />;
+  return <Catalog focusId={sp.get("focus")??""} initial={{ ...f, lat: undefined, lng: undefined }} />;
 }
 
 export function HomeFromUrl({ children }: { children: ReactNode }) {
-  const params = useSearchParams();
-  const pathname = usePathname();
+  const params = useSearchParams()!;
+  const pathname = usePathname()!;
   return params.get("query") || pathname === CATALOG_PATH ? <CatalogFromUrl /> : children;
 }

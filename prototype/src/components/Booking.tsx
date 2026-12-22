@@ -5,11 +5,11 @@ import { useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { ArrowButton, Button } from "./Button";
-import { CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
+import { canBookDate, CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
 import { doneHref } from "@/lib/base";
 import { PhoneInput } from "./PhoneInput";
 
-export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; price: number; photo: string };
+export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; trialPrice?: number; price: number; photo: string };
 export type Booking = {
   kind: "trial" | "lead";
   clubId: string;
@@ -36,14 +36,15 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const router = useRouter();
   const [kind, setKind] = useState(initialKind);
   // на телефоне в ряд помещается 5 дней
-  const VISIBLE = useMobile() ? 5 : 8;
+  const VISIBLE = useMobile() ? 5 : 7;
   const days = useMemo(() => {
     const out: Date[] = [];
     const now = new Date();
-    for (let i = 1; i <= 28; i++) out.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
+    const start = -((now.getDay() + 6) % 7);
+    for (let i = start; i <= 28; i++) out.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
     return out;
   }, []);
-  const open = (d: Date) => week[d.getDay()] != null;
+  const open = (d: Date) => canBookDate(d) && week[d.getDay()] != null;
   const schedule = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [date, setDate] = useState<number | null>(null);
@@ -59,8 +60,8 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const [sending, setSending] = useState(false);
 
   const shown = days.slice(page * VISIBLE, page * VISIBLE + VISIBLE);
-  const month = MONTHS_NOM[shown[0].getMonth()] + (shown[shown.length - 1].getMonth() !== shown[0].getMonth() ? ` — ${MONTHS_NOM[shown[shown.length - 1].getMonth()]}` : "");
-  const sel = date != null ? days[date] : null;
+  const month = MONTHS_NOM[shown[0].getMonth()] + (shown[shown.length - 1].getMonth() !== shown[0].getMonth() ? ` — ${MONTHS_NOM[shown[shown.length - 1].getMonth()]}` : "") + " " + shown[shown.length - 1].getFullYear();
+  const sel = date != null && open(days[date]) ? days[date] : null;
 
   const scheduleErr = !sel && !part ? "Выберите день и время" : !sel ? "Выберите день" : !part ? "Выберите время" : null;
   const nameErr = tried && name.trim().length < 2 ? "Как к вам обращаться?" : null;
@@ -68,7 +69,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
 
   const submit = async () => {
     setTried(true);
-    if (kind === "trial" && scheduleErr) {
+    if (kind === "trial" && (scheduleErr || !sel || !open(sel))) {
       schedule.current?.focus();
       return;
     }
@@ -90,11 +91,11 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const contacts = (
     <section className="step">
       <div className="step-head">
-        <h2>Ваши контакты</h2>
+        <h2>Как удобнее связаться</h2>
       </div>
       <div className="fields">
         <div className="field-full">
-          <span className="label">Как удобнее связаться</span>
+
           <div className="slots slots-ch">
             {CHANNELS.map((ch) => (
               <SlotButton key={ch} selected={channel === ch} onClick={() => setChannel(ch)}>{ch}</SlotButton>
@@ -102,19 +103,19 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="pname">Имя родителя</label>
-          <input id="pname" className={`input${nameErr ? " err" : ""}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Анна" autoComplete="given-name" />
+          <label className="label" htmlFor="pname">Имя</label>
+          <input id="pname" className={`input${nameErr ? " err" : ""}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Введите имя" autoComplete="given-name" />
           {nameErr && <p className="err-text">{nameErr}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="contact">{field.label}</label>
+          <label className="label" htmlFor="contact">{phoneOnly ? "Телефон" : field.label}</label>
           {phoneOnly ? <PhoneInput
             key={channel}
             id="contact"
             className={`input${contactErr ? " err" : ""}`}
             value={values[channel] ?? ""}
             onValueChange={(value) => setValues({ ...values, [channel]: value })}
-            placeholder={field.placeholder}
+            placeholder="+7"
             autoComplete="tel"
             aria-invalid={!!contactErr}
             aria-describedby={contactErr ? "contact-error" : undefined}
@@ -137,14 +138,14 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
         </div>
         <div className="field-full">
           <label className="label" htmlFor="comment">
-            Вопрос или комментарий <small>необязательно</small>
+            Сообщение
           </label>
-          <textarea
+          <input
             id="comment"
             className="input"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder={kind === "lead" ? "Например: есть ли группа для ребёнка 7 лет без опыта? Можно ли прийти с братом?" : "Например: ребёнку 8 лет, раньше не занимался"}
+            placeholder="Введите сообщение"
           />
         </div>
       </div>
@@ -154,8 +155,9 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   return (
     <div className="book">
       <div>
+        <h1 className="h1">Оставьте заявку</h1>
         {contacts}
-        {initialKind === "lead" && (
+        {initialKind === "lead" && (club.trial || club.trialPrice != null) && (
           <label className="booking-opt-in">
             <input
               type="checkbox"
@@ -163,13 +165,13 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
               disabled={sending}
               onChange={(e) => setKind(e.target.checked ? "trial" : "lead")}
             />
-            <span>{club.trial ? "Хочу записаться на бесплатное пробное занятие" : "Хочу записаться на занятие"}</span>
+            <span>Записаться на пробное занятие</span>
           </label>
         )}
         {kind === "trial" && (
           <section className="step" ref={schedule} tabIndex={-1} aria-labelledby="schedule-title">
             <div className="step-head">
-              <h2 id="schedule-title">Когда вам удобно прийти?</h2>
+              <h2 id="schedule-title">Когда вам удобно прийти</h2>
             </div>
             <span className="label">{month}</span>
             <div className="dates">
@@ -181,10 +183,11 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
                     key={i}
                     variant="plain"
                     className={`date${date === i ? " on" : ""}`}
+                    aria-label={dayLong(d)}
                     disabled={!open(d)}
                     aria-pressed={date === i}
                     onClick={() => setDate(i)}
-                    title={open(d) ? dayLong(d) : "Клуб не работает"}
+                    title={open(d) ? dayLong(d) : "День недоступен"}
                   >
                     <small>{WD[d.getDay()]}</small>
                     <span>{d.getDate()}</span>
@@ -208,26 +211,26 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
 
       <aside className="booking-aside">
         <div className="summary">
-          {kind === "trial" ? (
+          <h2 className="display">Подтверждение</h2>
+          <div className="sum-row">
+            <small>Способ связи</small>
+            <span key={channel}>{channel}</span>
+          </div>
+          {kind === "trial" && (
             <>
               <div className="sum-row">
                 <small>Услуга</small>
-                <span>{club.trial ? "Пробное занятие" : "Разовое занятие"}</span>
+                <span>Пробное занятие</span>
+              </div>
+              <div className="sum-row">
+                <small>Стоимость</small>
+                <span>{club.trialPrice != null ? rub(club.trialPrice) : "Бесплатно"}</span>
               </div>
               <div className="sum-row">
                 <small>Желаемые дата и время</small>
                 <span>{sel ? dayLong(sel) : "Выберите день"}{part ? `, ${part.time}` : sel ? ", выберите время" : " и время"}</span>
               </div>
-              <div className="sum-cost">
-                <span>Стоимость</span>
-                {club.trial ? <span className="free">Бесплатно</span> : <span>{rub(club.price)}</span>}
-              </div>
             </>
-          ) : (
-            <div className="sum-row">
-              <small>Способ связи</small>
-              <span key={channel}>{channel}</span>
-            </div>
           )}
           <Button large block onClick={submit} disabled={sending} aria-busy={sending}>
             {sending ? "Отправляем…" : "Отправить заявку"}

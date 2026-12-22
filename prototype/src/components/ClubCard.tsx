@@ -1,5 +1,6 @@
 "use client";
 
+import { Photo } from "@/components/Photo";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { photoUrl, type ClubItem } from "@/lib/catalog";
@@ -38,8 +39,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
     >
       <div className="card-photo" onMouseMove={onMove}>
         {c.photos.slice(0, preload ? n : 1).map((photo, index) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={photo + index} src={photoUrl(photo)} alt="" loading={index ? "eager" : "lazy"}
+          <Photo key={photo + index} src={photoUrl(photo)} alt="" loading={index ? "eager" : "lazy"}
             className={index <= active && (!index || loaded.includes(photo)) ? "visible" : ""}
             onLoad={index ? () => {
               setLoaded(previous => [...previous, photo]);
@@ -59,11 +59,11 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
       <div className="card-body">
         <p className="card-name">{c.name}</p>
         <p className="card-meta ellipsis">{c.address}</p>
-        <p className="card-meta">{ageText(c.ageMin, c.ageMax)}</p>
-        <p className="card-price">
+        {c.ageMin>0 && c.ageMax>0 ? <p className="card-meta">{ageText(c.ageMin, c.ageMax)}</p> : c.ageMin||c.ageMax ? <p className="card-meta">{c.ageMin?"от "+c.ageMin:"до "+c.ageMax} лет</p>:null}
+        {c.price>0 && <p className="card-price">
           от {rub(c.price)}
           <small>за занятие</small>
-        </p>
+        </p>}
       </div>
     </Link>
   );

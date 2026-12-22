@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChipLink } from "@/components/Button";
+import { ButtonLink, ChipLink } from "@/components/Button";
 import { HomeFromUrl } from "@/components/CatalogFromUrl";
 import { HomeHero, HomeSection, FeaturedClubs } from "@/components/Home";
 import { asset, catalogHref, searchHref } from "@/lib/base";
@@ -9,10 +9,8 @@ import { countByCat, previewPoints } from "@/lib/data";
 import { plural } from "@/lib/format";
 
 const POPULAR: [string, string, string?][] = [
-  ["Рейтинг от 4,8", "rating=4.8"],
   ["Бесплатное пробное", "trial=1"],
-  ["До 1 500 ₽", "priceMax=1500"],
-  ["7–10 лет", "ageFrom=7&ageTo=10"],
+  ["До 1500 ₽", "priceMax=1500"],
   ["Очно", "fmt=offline"],
   ["Онлайн", "fmt=online"],
   ["Футбол", "q=Футбол", "futbol"],
@@ -59,14 +57,14 @@ export default function HomePage() {
                     {n.toLocaleString("ru-RU")} {plural(n, "кружок", "кружка", "кружков")}
                   </small>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={asset(`/ill/${c.ill}.png`)} alt="" />
+                  <img src={asset(`/ill/${c.ill}.svg?v=2`)} alt="" />
                 </Link>
               );
             })}
           </div>
         </HomeSection>
       </main>
-      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
+      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру <ButtonLink variant="gray" href="/admin/login/">Я владелец кружка</ButtonLink></footer>
     </>
   );
   return <Suspense fallback={home}><HomeFromUrl>{home}</HomeFromUrl></Suspense>;

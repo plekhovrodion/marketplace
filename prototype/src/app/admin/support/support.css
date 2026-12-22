@@ -1,0 +1,178 @@
+.cab-support {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  container-type: inline-size;
+}
+.support-contacts {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #362f7324;
+  border-radius: 24px;
+  padding: 24px;
+}
+.support-contacts > img {
+  position: absolute;
+  pointer-events: none;
+}
+.support-contacts > img:first-child {
+  right: -302px;
+  bottom: -34px;
+}
+.support-contacts > img:nth-child(2) {
+  right: -59.24px;
+  bottom: -87.5px;
+}
+.support-contacts > div {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 24px;
+  font: 800 40px/40px var(--font-display);
+}
+.support-contacts a:hover {
+  color: var(--purple);
+}
+.cab .cab-support section > :is(h1, h2) {
+  margin-bottom: 24px;
+  font-size: 40px;
+  line-height: 44px;
+}
+.support-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 16px;
+}
+.cab .cab-support .support-guides button {
+  text-align: left;
+  align-self: start;
+  background: none;
+  line-height: 26px;
+}
+.support-guides button > span {
+  display: grid;
+  place-items: center;
+  background: #6656f70d;
+  border-radius: 16px;
+  aspect-ratio: 338.67/184.49;
+  margin-bottom: 12px;
+}
+.support-guides img {
+  grid-area: 1 / 1;
+}
+.support-guides img:first-child {
+  transform: rotate(-151.86deg) skewX(-3.8deg);
+}
+.support-guides img:last-child {
+  translate: 0 -1px;
+}
+.support-guides button:hover span {
+  background: var(--lav);
+}
+.support-guides button:hover img {
+  scale: 1.08;
+}
+.support-faq {
+  border-bottom: 1px solid #362f7324;
+}
+.support-faq + .support-faq {
+  margin-top: 12px;
+}
+.cab .cab-support .support-faq button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 0;
+  gap: 16px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: left;
+  background: none;
+}
+.support-faq svg {
+  color: var(--muted);
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.support-faq button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.support-faq > div {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.support-faq > div[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+.support-faq p {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+}
+.support-faq p:after {
+  content: "";
+  display: block;
+  height: 16px;
+}
+.support-faq:has([aria-expanded="true"]) button {
+  margin-bottom: -8px;
+}
+.cab-dialog.support-player {
+  width: min(1000px, 92vw);
+  margin: auto;
+}
+.support-player video {
+  display: block;
+  width: 100%;
+  max-height: calc(90dvh - 136px);
+  margin-top: 20px;
+  border-radius: 12px;
+  aspect-ratio: 14/9;
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support-faq > div {
+    transition: grid-template-rows 0.2s ease;
+  }
+  .support-faq svg {
+    transition: transform 0.2s ease;
+  }
+  .support-guides img {
+    transition: scale 0.18s ease;
+  }
+  .support-guides button > span {
+    transition: background-color 0.18s ease;
+  }
+}
+@container (width < 980px) {
+  .support-contacts > img {
+    scale: 0.65;
+    transform-origin: right bottom;
+  }
+  .support-contacts > img:first-child {
+    right: -196px;
+    bottom: -22px;
+  }
+  .support-contacts > img:nth-child(2) {
+    right: -38px;
+    bottom: -57px;
+  }
+}
+@container (width < 860px) {
+  .support-contacts > div {
+    font-size: 32px;
+    gap: 8px 20px;
+  }
+  .support-guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (width < 670px) {
+  .support-contacts > div {
+    flex-direction: column;
+  }
+}

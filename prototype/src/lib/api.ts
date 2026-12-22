@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { publications } from "./publications";
 import { CITY, filtersFromParams, km } from "./catalog";
 
 /** Справочник кружков грузится в браузер один раз отдельным файлом. */
@@ -21,18 +22,19 @@ export const loadData = () =>
     throw e;
   }));
 export function useData() {
-  const [d, setD] = useState<Data | null>(null);
+  // null while loading, undefined if the data chunk could not be loaded.
+  const [d, setD] = useState<Data | null | undefined>(null);
   useEffect(() => {
     loadData()
       .then((m) => {
-        setD(m);
+        void publications().then(({local})=>setD(local.length?{...m,getClub:id=>local.find(c=>c.id===id)??m.getClub(id)}:m));
         try {
           sessionStorage.removeItem("proto.reloaded");
         } catch {
           /* приватный режим */
         }
       })
-      .catch(() => {});
+      .catch(() => setD(undefined));
   }, []);
   return d;
 }
@@ -84,22 +86,23 @@ export async function apiFetch(url: string): Promise<Response> {
   const route = u.pathname.replace(/^\/api\//, "");
   if (route === "geocode" || route === "suggest") return json(await dgis(route, p));
   const d = await loadData();
+  const {local}=await publications();
   const lat = num(p, "lat");
   const lng = num(p, "lng");
   const from = lat != null && lng != null && lat !== 0 ? { lat, lng } : null;
   switch (route) {
     case "clubs": {
-      const r = d.search(filtersFromParams(p), Math.max(0, Number(p.get("offset")) || 0), 24);
+      const r = d.search(filtersFromParams(p), Math.max(0, Number(p.get("offset")) || 0), 24,local);
       return json(p.get("points") !== "0" ? r : { total: r.total, items: r.items });
     }
     case "club": {
-      const c = d.getClub(p.get("id") ?? "");
+      const c = local.find(c=>c.id===p.get("id")) ?? d.getClub(p.get("id") ?? "");
       return json({ item: c ? d.toItem(c, from) : null });
     }
     case "points":
       return json({ points: from ? d.nearPoints(from, 3) : [] });
     case "search":
-      return json(d.suggest(p.get("q") ?? ""));
+      return json(d.suggest(p.get("q") ?? "", local));
     case "top": {
       let list = d.featuredClubs(from, 12);
       if (list.length < 8) list = d.featuredClubs(null, 12);

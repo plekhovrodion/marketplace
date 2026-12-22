@@ -1,0 +1,204 @@
+.cab {
+  --glide: cubic-bezier(0.2, 0.75, 0.24, 1);
+}
+.cab
+  :where(.cab-shell, .cab-top)
+  :is(button, a, input, textarea, select, .cab-tags, .cab-row, td) {
+  transition:
+    color 0.16s,
+    background-color 0.18s,
+    border-color 0.18s,
+    box-shadow 0.2s,
+    scale 0.16s var(--glide);
+}
+.cab .cab-main > *,
+.cab .cab-form > section {
+  animation: none;
+}
+@keyframes cab-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes cab-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes cab-arrive {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes cab-exit-dialog {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.985;
+  }
+}
+@keyframes cab-enter-drawer {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes cab-exit-drawer {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes cab-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cab-grow {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cab :is(.cab-main, .cab-form, .cab-preview),
+  .cab .cab-main :is(.request-list, .stat-detail) {
+    animation: cab-in 0.26s var(--glide);
+  }
+  .cab
+    :is(
+      .cab-menu,
+      .request-results,
+      .combobox-menu,
+      #cab-places,
+      .stat-popup,
+      .cab-select-list:popover-open
+    ) {
+    animation: cab-in 0.17s var(--glide);
+  }
+  .cab
+    :is(
+      .cab-index b img,
+      .cab-index [data-error="true"] b,
+      .cab-tags .cab-options button,
+      .cab-side b,
+      .cab-photos > div,
+      .cab-form [role="alert"],
+      .stat-cards strong
+    ) {
+    animation: cab-pop 0.2s var(--glide);
+  }
+  .cab
+    :is(
+      .cab-tools button,
+      .cab-delete,
+      .cab-tags .cab-options button,
+      .cab-row > button,
+      .cab-top > button,
+      .cab-photos label,
+      .cab-photos button,
+      .cab-side footer a,
+      .cab-dialog .modal-close,
+      .request-detail header button
+    )
+    img {
+    transition:
+      transform 0.2s var(--glide),
+      opacity 0.16s;
+  }
+  .cab
+    :is(
+      .cab-tools button,
+      .cab-photos button,
+      .cab-row > button,
+      .cab-photos label
+    ):hover
+    img {
+    transform: scale(1.1);
+  }
+  .cab :is(.cab-dialog .modal-close, .request-detail header button):hover img {
+    transform: rotate(12deg);
+  }
+  .cab .cab-top > button:hover img {
+    transform: translateX(-3px);
+  }
+  .cab .cab-side footer a:hover img {
+    transform: translateX(3px);
+  }
+  .cab
+    :is(
+      .cab-options button,
+      .cab-tools button,
+      .cab-photos button,
+      .cab-top button,
+      .stat-cards button
+    ):active {
+    scale: 0.97;
+  }
+  .cab .cab-dialog[open] {
+    animation: cab-arrive 0.24s var(--glide);
+  }
+  .cab .request-drawer[open] {
+    animation: cab-enter-drawer 0.29s var(--glide);
+  }
+  .cab :is(.cab-dialog, .request-drawer)[open]::backdrop {
+    animation: cab-veil 0.22s ease-out;
+  }
+  .cab .cab-dialog[data-leaving] {
+    animation: cab-exit-dialog 0.16s ease-in forwards;
+  }
+  .cab .request-drawer[data-leaving] {
+    animation: cab-exit-drawer 0.21s ease-in forwards;
+  }
+  .cab :is(.cab-dialog, .request-drawer)[data-leaving]::backdrop {
+    animation: cab-veil 0.16s ease-in reverse forwards;
+  }
+  .stat-bars > div > div {
+    transform-origin: bottom;
+    transition: height 0.35s var(--glide);
+    animation: cab-grow 0.42s var(--glide);
+  }
+  .stat-cards button:before {
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .cab .cab-actions small {
+    animation: cab-veil 0.2s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.cab) {
+    scroll-behavior: auto;
+  }
+  .cab *,
+  .cab *:before,
+  .cab *:after,
+  .cab dialog::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
