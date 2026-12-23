@@ -33,24 +33,153 @@
   .wrap {
     --pad: 16px;
   }
-  .hero .hero-map-expand {
-    width: min(312px, calc(100% - 32px));
-    bottom: 24px;
-    height: 48px;
+  .hero .header {
+    height: 52px;
   }
-  .hero-search:not(.sf-open) .sf-box:not(.sf-filled) {
+  .hero .header .logo img {
+    width: 128px;
+    height: auto;
+  }
+  .hero {
+    padding-bottom: 92px;
+  }
+  .hero h1 {
+    margin: 16px 0;
+    text-align: center;
+    font-size: 40px;
+    line-height: 40px;
+  }
+  .hero .sf-box,
+  .catalog .sf-box {
+    border-radius: 12px;
+  }
+  .hero .hero-map {
+    height: 320px;
+    border-radius: 24px;
+  }
+  .hero .hero-map-expand {
+    width: fit-content;
+    padding: 0 24px;
+    bottom: 16px;
+    font-size: 16px;
+    height: 48px;
+    border-radius: var(--control-radius-48);
+  }
+  .hero-search:not(.sf-open) .sf-box,
+  .catalog .cat-bar .sf-box:not(.sf-filled) {
+    height: 48px;
+    padding: 0 16px;
+    gap: 8px;
+    border-radius: var(--control-radius-48);
+  }
+  .hero-search:not(.sf-open) .sf-box:not(.sf-filled),
+  .catalog .cat-bar .sf:not(.sf-open) .sf-box:not(.sf-filled) {
     padding-left: 16px;
+    justify-content: center;
+  }
+  :is(.hero-search, .cat-search):not(.sf-open) .sf-box:not(.sf-filled) input {
+    flex: 0 1 120px;
+    width: 120px;
+  }
+  .hero .sf-box input,
+  .catalog .cat-bar .sf-box input,
+  .sf.sf-full .sf-box input {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .hero .sf-box > svg,
+  .catalog .cat-bar .sf-box > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .hero-search {
+    --hero-search-label-width: 120px;
   }
   .hero-search.sf-full {
     width: auto;
     margin: 0;
   }
-  .home .dir-tile {
-    padding: 16px;
+  .home .section-head .h2 {
+    font-size: 32px;
+    line-height: 36px;
   }
-  .footer {
+  .home .section {
+    padding-top: 64px;
+  }
+  .home .section:first-child {
+    padding-top: 16px;
+  }
+  .home .chips-lg {
     flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    gap: 8px;
+  }
+  .home .chips-lg .chip {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 16px;
+    line-height: 24px;
+    background: var(--surface);
+    border-radius: var(--control-radius-40);
+  }
+  .home .rail {
+    grid-auto-columns: min(260px, 80vw);
     gap: 16px;
+    padding-bottom: 0;
+  }
+  .home .rail .card-photo {
+    aspect-ratio: 260 / 140;
+  }
+  .home .rail .card-price small {
+    margin-left: 8px;
+  }
+  .home .grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .home .dir-tile {
+    min-height: 160px;
+    height: auto;
+    padding: 16px 12px 0 16px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .home .dir-tile b {
+    font-size: 18px;
+    line-height: 22px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .home .dir-tile small {
+    margin-bottom: 4px;
+  }
+  .home .dir-tile img {
+    position: static;
+    align-self: end;
+    margin: auto -8px 0 0;
+    width: min(100%, 112px);
+    height: 80px;
+    object-position: right bottom;
+  }
+  .home + .footer {
+    height: auto;
+    margin-top: 64px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 var(--pad) calc(24px + env(safe-area-inset-bottom));
+    white-space: nowrap;
+  }
+  body:has(.history-trigger) .home + .footer,
+  body:has(.history-trigger) .profile footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
   .catalog .panel {
     width: 100%;
@@ -61,59 +190,138 @@
     padding: 0;
   }
   .catalog .cat-top {
-    padding: 12px 12px 12px 64px;
-  }
-  .catalog .catalog-navigation {
     position: fixed;
-    z-index: 32;
-    top: 12px;
-    left: 12px;
-    margin: 0;
+    inset: 0 0 auto;
+    padding: 12px 16px;
+    animation: none;
   }
-  .catalog-navigation .logo {
+  .catalog.v-list .panel {
+    padding-top: 72px;
+  }
+  .catalog .catalog-navigation,
+  .catalog .cat-bar:has(.sf-full) .page-back {
     display: none;
   }
-  .catalog-navigation .compact-header,
+  .catalog .cat-bar > .page-back {
+    display: inline-flex;
+    flex: none;
+  }
   .catalog .page-back,
-  .catalog .catalog-filter-button {
-    width: 44px;
+  .catalog .catalog-filter-button,
+  .sf.sf-full .sf-back {
+    width: 48px;
     height: 48px;
     padding: 0;
     margin: 0;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: var(--control-radius-48);
     background: white;
   }
-  .catalog.v-list :is(.page-back, .catalog-filter-button) {
+  .catalog
+    .cat-bar
+    .catalog-filter-button:is(:hover, :active, [aria-expanded="true"]) {
+    background: white;
+    translate: none;
+    scale: 1;
+  }
+  .catalog.v-list .cat-bar .catalog-filter-button,
+  .catalog.v-list .page-back {
     background: var(--surface);
   }
-  .catalog .cat-bar .sf-box {
+  .catalog .cat-bar .sf-box,
+  .sf.sf-full .sf-box {
     height: 48px;
-    padding: 10px 12px;
-    gap: 6px;
+    padding: 0 16px;
+    gap: 8px;
+    border-radius: var(--control-radius-48);
   }
-  .catalog .cat-bar .sf-box input {
-    font-size: 16px;
+  .catalog .map-ctl {
+    display: none;
   }
   .catalog .map-wrap::after {
     display: none;
   }
   .catalog .cards2 {
-    row-gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    padding: 16px 16px 0;
   }
-  .catalog .card-photo {
-    aspect-ratio: 1.65;
+  .catalog .cards2 .card-photo {
+    aspect-ratio: 156 / 140;
+    border-radius: 16px;
+  }
+  .catalog .cards2 .card-body {
+    padding: 8px 4px 0;
+  }
+  .catalog .cards2 .card-name {
+    font-size: 16px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+  .catalog .cards2 .card-meta {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .catalog .cards2 .card-price {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .catalog .cards2 .card-price small {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0;
+  }
+  .catalog .cards2 .card-dots {
+    display: none;
   }
   .catalog .cat-more {
     width: calc(100% - 32px);
     margin: 20px auto;
   }
-  .m-card .card-photo {
-    width: min(28vw, 112px);
+  .m-card {
+    padding: 0 16px 16px;
   }
-  .m-card .card-price small {
+  .m-card .card {
     display: block;
-    margin: 0;
+  }
+  .m-card .card-photo {
+    width: 100%;
+    height: 140px;
+    border-radius: 20px;
+  }
+  .m-card .modal-close {
+    top: 8px;
+    right: 24px;
+    background: white;
+    width: 32px;
+    height: 32px;
+  }
+  .m-card .card-body {
+    padding: 12px 4px 0;
+  }
+  .m-card .card-name {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .m-card .card-meta {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .m-card .card-price {
+    margin-top: 12px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .m-card > .btn,
+  .btn.view-toggle {
+    height: 48px;
+    font-size: 16px;
+    border-radius: var(--control-radius-48);
+  }
+  .m-card > .btn {
+    margin-top: 16px;
   }
   .modal-backdrop:has(.filters-modal) {
     grid-template-columns: minmax(0, 1fr);
@@ -141,6 +349,16 @@
     min-width: 0;
     font-size: 16px;
     padding-inline: 10px;
+  }
+  .filters-modal .modal-foot .btn.btn-gray {
+    padding-inline: 20px;
+  }
+  .filters-modal .fgroup > p,
+  .filters-modal .chip,
+  .filters-modal .trial-filter,
+  .filters-modal .combobox .input {
+    font-size: 16px;
+    line-height: 24px;
   }
   .filters-modal .chips-num .chip {
     width: 100%;
@@ -178,7 +396,7 @@
   .book .booking-opt-in {
     margin-bottom: 20px;
   }
-  .book .slots {
+  .book .slots-time {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -212,7 +430,7 @@
     height: 48px;
     font-size: 0;
     gap: 0;
-    border-radius: 50%;
+    border-radius: var(--control-radius-48);
   }
   .history-trigger.btn span {
     position: absolute;
@@ -229,14 +447,10 @@
   .history-name {
     font-size: 18px;
   }
-  body:has(.sf-full, .m-card, .modal-backdrop)
-    :is(.history-trigger, .view-toggle, .catalog-navigation) {
+  body:has(.sf-full, .modal-backdrop)
+    :is(.history-trigger, .view-toggle, .catalog-navigation),
+  body:has(.m-card) .history-trigger {
     display: none;
-  }
-  .booking-aside .history-trigger.btn,
-  .profile .aside .history-trigger.btn {
-    position: static;
-    margin: 16px 0 0 auto;
   }
   .sf.sf-full {
     position: fixed;
@@ -246,22 +460,31 @@
     min-height: 0;
     animation: none;
   }
+  .sf.sf-full .sf-box > svg {
+    flex: none;
+  }
   .sf.sf-full .sf-menu {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
     min-height: 0;
     overscroll-behavior: contain;
   }
+  .sf.sf-full .sf-back,
   .sf.sf-full .sf-box {
     background: var(--surface);
     padding-inline: 10px;
   }
   .sf.sf-full .sf-menu button {
-    padding-inline: 10px;
+    padding: 12px 16px;
   }
   .cat-bar:has(.sf-full) .catalog-filter-button {
     display: none;
   }
   .btn.view-toggle {
     inset-inline: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    padding-inline: 20px;
     width: max-content;
     margin-inline: auto;
     translate: none;
@@ -272,37 +495,47 @@
   .book .slots-time .slot:last-child:nth-child(odd) {
     grid-column: 1/-1;
   }
-  .profile .history-slot,
-  .booking-aside .history-slot {
-    display: block;
-    order: 1;
-  }
-  .profile .aside .history-trigger.btn,
-  .booking-aside .history-trigger.btn {
-    width: fit-content;
-    height: auto;
-    font-size: 16px;
-    padding: 10px 14px;
-    gap: 8px;
-    border-radius: 12px;
-    margin: 0 auto;
-  }
-  .booking-aside .history-slot {
-    margin-top: 16px;
-  }
-  .history-slot .history-trigger.btn span {
-    position: static;
-  }
-  .history-slot:empty {
-    display: none;
+}
+@media (max-width: 460px) {
+  .book .slots-ch {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-items: start;
   }
 }
 @media (max-width: 360px) {
+  .catalog .cat-bar .sf:not(.sf-open) .sf-box:not(.sf-filled) {
+    padding-inline: 8px;
+  }
+  .filters-modal .modal-foot .btn.btn-gray {
+    padding-inline: 16px;
+  }
   .filters-modal .modal-foot .btn {
     font-size: 14px;
     padding-inline: 8px;
   }
   .hero-search .sf-box input {
     font-size: 16px;
+  }
+}
+
+@keyframes marketplace-enter {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .hero,
+  .catalog,
+  .profile:not(.cab-preview),
+  .book,
+  .done,
+  .rewards,
+  .sf.sf-full {
+    animation: marketplace-enter 220ms var(--ease);
   }
 }

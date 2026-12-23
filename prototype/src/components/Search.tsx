@@ -8,7 +8,6 @@ import { createPortal } from "react-dom";
 import { photoUrl } from "@/lib/catalog";
 import { plural } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
-import { CatIcon } from "./CatIcon";
 import { BackButton, Button, ClearButton } from "./Button";
 import { ISearch } from "./icons";
 import { clubHref, searchHref } from "@/lib/base";
@@ -17,7 +16,6 @@ import { apiFetch } from "@/lib/api";
 type Cat = { slug: string; name: string; count: number };
 type Club = { id: string; slug: string; name: string; address: string; photo: string };
 type Props = {
-  placeholder: string;
   className?: string;
   /** управляемое значение (каталог); без него поле живёт само по себе (главная) */
   value?: string;
@@ -32,7 +30,7 @@ type Props = {
  * с текстом — «Искать …», направления и кружки по названию.
  * На телефоне по фокусу раскрывается на весь экран.
  */
-export function SearchField({ placeholder, className = "", value, onValue, onQuery, button }: Props) {
+export function SearchField({ className = "", value, onValue, onQuery, button }: Props) {
   const router = useRouter();
   const mobile = useMobile();
   const [own, setOwn] = useState("");
@@ -54,7 +52,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
     const t = setTimeout(async () => {
       setPending(true);
       try {
-        const j = (await apiFetch(`/api/search?q=${encodeURIComponent(s)}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
+        const j = (await apiFetch(`/api/search?q=${encodeURIComponent(s)}${mobile && s.length < 2 ? "&directions=1" : ""}`).then((r) => r.json())) as { cats: Cat[]; clubs: Club[] };
         if (my !== seq.current) return;
         setCats(j.cats);
         setClubs(j.clubs);
@@ -66,7 +64,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
       }
     }, 150);
     return () => clearTimeout(t);
-  }, [q, open]);
+  }, [q, open, mobile]);
 
   // закрыть по клику мимо
   useEffect(() => {
@@ -100,12 +98,12 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
   const s = q.trim();
   type Row = { key: string; act: () => void; node: React.ReactNode };
   const rows: Row[] = [];
-  if (s.length >= 2) rows.push({ key: "q", act: () => goQuery(s), node: <><span className="sf-ic"><CatIcon slug="search" /></span><span>Искать «{s}»</span></> });
+  if (s.length >= 2) rows.push({ key: "q", act: () => goQuery(s), node: <span>Искать «{s}»</span> });
   for (const c of cats)
     rows.push({
       key: c.slug,
       act: () => goCat(c.name),
-      node: <><span className="sf-ic"><CatIcon slug={c.slug} /></span><span>{c.name}<small>{c.count.toLocaleString("ru-RU")} {plural(c.count, "кружок", "кружка", "кружков")}</small></span></>,
+      node: <span>{c.name}<small>{c.count.toLocaleString("ru-RU")} {plural(c.count, "кружок", "кружка", "кружков")}</small></span>,
     });
   for (const c of clubs)
     rows.push({
@@ -145,7 +143,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
               else if (e.key === "ArrowUp") (e.preventDefault(), setHi((h) => Math.max(-1, h - 1)));
               else if (e.key === "Escape") close();
             }}
-            placeholder={mobile && button ? (open ? "Найти кружок" : "Найти кружок или адрес") : placeholder}
+            placeholder="Поиск кружков"
             aria-label="Поиск кружков"
             enterKeyHint="search"
             autoComplete="off"
@@ -162,7 +160,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
       </form>
       {open && (rows.length > 0 || pending) && (
         <div className="sf-menu" role="listbox" aria-busy={pending}>
-          {s.length < 2 && <p className="sf-title">Популярные направления</p>}
+          {!mobile && s.length < 2 && <p className="sf-title">Популярные направления</p>}
           {pending && !cats.length && !clubs.length && <SuggestionSkeleton />}
           {rows.map((r, i) => (
             <Button key={r.key} variant="plain" role="option" aria-selected={i === hi} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={r.act}>

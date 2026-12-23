@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog, ResponsivePopup } from "@/components/ResponsiveDialog";
 import { MapSkeleton, CardSkeletons } from "./Skeleton";
 import {usePublications} from "@/lib/publications";
 import dynamic from "next/dynamic";
@@ -8,10 +9,10 @@ import { MetroPicker } from "./MetroFilter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
 import { plural, rub } from "@/lib/format";
-import { useMediaQuery, useMobile } from "@/lib/useMobile";
+import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
-import { Header } from "./Header";
+import { Header, PageBack } from "./Header";
 import { Button, ButtonLink, Chip, CloseButton } from "./Button";
 import { IFilter } from "./icons";
 import { SearchField } from "./Search";
@@ -78,10 +79,10 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
   const [active, setActive] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const mobile = useMobile();
-  const compact = useMediaQuery("(max-width: 1023px)");
   // на телефоне карта и список — два экрана, как в макете
   const [view, setView] = useState<"map" | "list">("map");
   const seq = useRef(0);
+  const mapCard = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const query = useMemo(() => {
@@ -171,9 +172,9 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
           </div>
           <div className="cat-top">
           <div className="cat-bar">
+          <PageBack />
           <SearchField
             className="cat-search"
-            placeholder={compact ? "Найти кружок" : "Название кружка или направление"}
             value={q}
             onValue={setQ}
             onQuery={(v) => (setQ(v), set({ q: v.trim() || undefined }))}
@@ -240,10 +241,16 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
         </div>
       </div>
       {mobile && view === "map" && active && (
-        <div className="m-card">
-          <CloseButton onClick={() => setActive(null)} />
-          {popupItem ? <ClubCard c={popupItem} /> : <CardSkeletons count={1} />}
-        </div>
+        <ResponsiveDialog ref={mapCard} className="m-card" showOnMount
+          aria-label={popupItem?.name || "Кружок"} onClose={() => setActive(null)}>
+          <CloseButton onClick={() => dismiss(mapCard.current)} />
+          {popupItem ? (
+            <>
+              <ClubCard c={popupItem} />
+              <ButtonLink href={clubHref(popupItem.slug)} block>Подробнее</ButtonLink>
+            </>
+          ) : <CardSkeletons count={1} />}
+        </ResponsiveDialog>
       )}
       {mobile && !(view === "map" && active) && (
         <Button className="view-toggle" onClick={() => (setView(view === "map" ? "list" : "map"), setActive(null), window.scrollTo({ top: 0 }))}>
@@ -256,7 +263,13 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
 }
 
 function FiltersModal({ value, address, onClose, onApply }: { value: Filters; address: boolean; onClose: () => void; onApply: (f: Filters) => void }) {
-  const backdrop = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement | HTMLDialogElement>(null);
+  const applyAfterClose = useRef(false);
+  const finish = () => applyAfterClose.current ? onApply(v) : onClose();
+  const close = (apply = false) => {
+    applyAfterClose.current = apply;
+    dismiss(backdrop.current, finish);
+  };
   const [v, setV] = useState<Filters>(value);
   const [count, setCount] = useState<number | null>(null);
   const { address: addr } = useAddress();
@@ -282,11 +295,10 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
   }, [onClose]);
   const toggle = <K extends keyof Filters>(k: K, val: Filters[K]) => set({ [k]: v[k] === val ? undefined : val } as Partial<Filters>);
   return (
-    <div ref={backdrop} className="modal-backdrop" onMouseDown={() => dismiss(backdrop.current, onClose)}>
-      <div className="modal filters-modal" role="dialog" aria-modal="true" aria-label="Фильтры" onMouseDown={(e) => e.stopPropagation()}>
+    <ResponsivePopup backdrop={backdrop} className="modal filters-modal" label="Фильтры" onClose={finish}>
         <div className="modal-head">
           <h2 className="h3">Фильтры</h2>
-          <CloseButton onClick={() => dismiss(backdrop.current, onClose)} />
+          <CloseButton onClick={() => close()} />
         </div>
 
         <div className="filters-modal-body">
@@ -352,11 +364,10 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
 
         <div className="modal-foot">
           <Button large variant="gray" onClick={() => setV({ q: v.q })}>Сбросить</Button>
-          <Button large onClick={() => dismiss(backdrop.current, () => onApply(v))} disabled={count === 0}>
+          <Button large onClick={() => close(true)} disabled={count === 0}>
             {count == null ? "Показать" : count === 0 ? "Ничего не нашлось" : `Показать ${count.toLocaleString("ru-RU")} ${plural(count, "кружок", "кружка", "кружков")}`}
           </Button>
         </div>
-      </div>
-    </div>
+    </ResponsivePopup>
   );
 }

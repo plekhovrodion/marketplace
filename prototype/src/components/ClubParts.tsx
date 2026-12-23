@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Photo } from "@/components/Photo";
 import { MapSkeleton } from "@/components/Skeleton";
 import dynamic from "next/dynamic";
@@ -15,6 +16,26 @@ import { ArrowButton, Button, CloseButton } from "./Button";
 import { asset } from "@/lib/base";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: MapSkeleton });
+
+export function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > 480);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  if (!visible) return null;
+  return (
+    <Button variant="plain" className="club-back-top" aria-label="Наверх" title="Наверх"
+      onClick={() => {
+        window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        document.querySelector<HTMLElement>(".profile-heading .page-back")?.focus({ preventScroll: true });
+      }}>
+      <img src={asset("/icons/back.svg")} width={24} height={24} alt="" />
+    </Button>
+  );
+}
 
 const TABS: [string, string][] = [
   ["about", "Основное"],
@@ -145,7 +166,7 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
         </div>}
       </div>
       {open != null && (
-        <dialog ref={viewer} className="lightbox" aria-label="Фотографии кружка"
+        <ResponsiveDialog ref={viewer} className="lightbox" aria-label="Фотографии кружка"
           onCancel={e => { e.preventDefault(); dismiss(viewer.current); }}
           onClose={() => { showPhoto(open); setOpen(null); }}
           onKeyDown={e => {
@@ -166,7 +187,7 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
               </Button>
             ))}
           </div>
-        </dialog>
+        </ResponsiveDialog>
       )}
     </>
   );
@@ -176,13 +197,13 @@ function Popup({ kind, close, children }: { kind: string; close: () => void; chi
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return (
-    <dialog ref={ref} className={kind} aria-labelledby={kind + "-title"} onClose={close} onCancel={e => { e.preventDefault(); dismiss(ref.current); }}
+    <ResponsiveDialog ref={ref} className={kind} aria-labelledby={kind + "-title"} onClose={close} onCancel={e => { e.preventDefault(); dismiss(ref.current); }}
       onClick={e => { if (e.target === e.currentTarget) dismiss(ref.current); }}>
       <div>
         <CloseButton onClick={() => dismiss(ref.current)} />
         {children}
       </div>
-    </dialog>
+    </ResponsiveDialog>
   );
 }
 

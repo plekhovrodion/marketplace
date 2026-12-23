@@ -1,7 +1,7 @@
-import { SentLabel } from "@/components/Applications";
 import { Header } from "@/components/Header";
 import { useEffect, useRef } from "react";
 import {
+  BackToTop,
   ClubAddress,
   ClubTabs,
   Gallery,
@@ -105,7 +105,7 @@ export default function Preview({
               )}
               <h1 className="h1">
                 {name}
-                {publicId && <SentLabel clubId={publicId} />}
+
               </h1>
             </div>
             <Gallery photos={photos} name={name} source={(url) => url} />
@@ -198,6 +198,7 @@ export default function Preview({
           </aside>
         </div>
       </main>
+      <BackToTop />
       <footer>© 2026 UCHI.RU, ООО Учи.ру</footer>
     </div>
   );

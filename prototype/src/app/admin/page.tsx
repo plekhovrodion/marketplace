@@ -182,16 +182,16 @@ export default function Dashboard() {
                   return (
                     <div className="cab-row" key={c.id}>
                       <Link className="cab-grid" href={href}>
-                        <span>
+                        <span className="cab-club-address">
                           {c.cover && <Photo src={c.cover} alt="" />}
                           {c.address && (
                             <span className="ellipsis">{c.address}</span>
                           )}
                         </span>
-                        <span className="ellipsis">
+                        <span className="ellipsis cab-club-name">
                           {c.name || "Без названия"}
                         </span>
-                        <span>
+                        <span className="cab-club-status">
                           <small data-status={c.status}>{c.status}</small>
                         </span>
                       </Link>

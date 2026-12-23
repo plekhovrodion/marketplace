@@ -141,7 +141,7 @@
   right: 16px;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--control-radius-40);
   display: grid;
   place-items: center;
 }
@@ -179,7 +179,7 @@
   font-weight: 400;
   padding: 15px 16px;
   text-align: left;
-  border-radius: 8px;
+  border-radius: var(--control-radius-56);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -262,7 +262,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--control-radius-48);
 }
 .cab-actions {
   gap: 8px;
@@ -330,7 +330,7 @@
   background: white;
   border: var(--border);
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--control-radius-56);
   resize: vertical;
   line-height: 26px;
   font-weight: 400;
@@ -417,7 +417,7 @@
 .cab-form .cab-capacity input {
   font-size: 18px;
   color: var(--ink);
-  height: 56px;
+  height: 56px; border-radius: var(--control-radius-56);
 }
 .cab-price-field > span {
   display: flex;
@@ -427,7 +427,7 @@
 }
 .cab-form .cab-price-field input[type="number"] {
   width: 240px;
-  height: 56px;
+  height: 56px; border-radius: var(--control-radius-56);
 }
 .cab-form #part-3 > div > :is(.cab-pair, .cab-options) {
   margin-top: 12px;
@@ -625,7 +625,7 @@
   height: 48px;
   width: 48px;
   box-shadow: 0 2px 8px #362f7314;
-  border-radius: 12px;
+  border-radius: var(--control-radius-48);
 }
 .cab .cab-photos button {
   top: 8px;
@@ -756,7 +756,7 @@
   font-size: 18px;
   line-height: 26px;
   min-height: 56px;
-  color: var(--ink);
+  color: var(--ink); border-radius: var(--control-radius-56);
 }
 .cab-dialog .cab-photos > * {
   border-radius: 50%;
@@ -794,7 +794,7 @@ body:has(.cab-dialog[open]) {
   gap: 8px;
   padding: 8px;
   border: var(--border);
-  border-radius: 12px;
+  border-radius: var(--control-radius-56);
   min-height: 56px;
   position: relative;
 }
@@ -925,7 +925,7 @@ body:has(.cab-dialog[open]) {
 }
 .cab .cab-dialog .cab-options button {
   padding-inline: 6px;
-  height: 40px;
+  height: 40px; border-radius: var(--control-radius-40);
 }
 .cab-dialog form {
   font-size: 16px;
@@ -1087,7 +1087,7 @@ body:has(.cab-dialog[open]) {
   padding: 0 16px;
   background: white;
   border: var(--border);
-  border-radius: 12px;
+  border-radius: var(--control-radius-56);
   font-size: 18px;
   line-height: 26px;
   font-weight: 400;
@@ -1189,7 +1189,7 @@ body:has(.cab-dialog[open]) {
 .cab-publication {
   width: 480px;
 }
-.cab-publication[open] {
+.cab-publication:is([open], [data-sheet-panel]) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1240,7 +1240,7 @@ body:has(.cab-dialog[open]) {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--control-radius-40);
   border: 0;
   background: transparent;
 }
@@ -1301,7 +1301,7 @@ body:has(.cab-dialog[open]) {
 .cab-confirm {
   width: 480px;
 }
-.cab-confirm[open] {
+.cab-confirm:is([open], [data-sheet-panel]) {
   display: grid;
   gap: 20px;
 }
@@ -1382,7 +1382,7 @@ body:has(.cab-dialog[open]) {
 .owner-form input {
   width: 100%;
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--control-radius-56);
   border: 1px solid #e6e5ef;
   padding: 0 16px;
   font-size: 18px;
@@ -1437,3 +1437,48 @@ body:has(.cab-dialog[open]) {
 .cab .cab-address-dialog h2 { margin: 0 48px 16px 0; font-size: 40px; line-height: 44px; }
 .cab .cab-address-dialog .cab-map { height: clamp(230px, calc(96dvh - 356px), 720px); }
 .cab .cab-address-dialog > .btn { margin: 16px 0 0 auto; display: flex; }
+
+.cab-nav-toggle {
+  display: none;
+}
+.cab .cab-photos button.cab-drag-photo {
+  left: 6px;
+  top: auto;
+  bottom: 6px;
+  right: auto;
+  width: 32px;
+  height: 32px;
+  touch-action: none;
+  cursor: grab;
+  color: var(--ink);
+}
+.cab .cab-photos button.cab-drag-photo:active {
+  cursor: grabbing;
+}
+.cab-sortable-photo[data-sorting="true"] {
+  box-shadow: 0 8px 24px #362f7330;
+  outline: 2px solid var(--purple);
+  opacity: 0.9;
+}
+.cab-sortable-photo > img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.cab-photos > .cab-sortable-photo::after {
+  pointer-events: none;
+}
+
+.cab-editor-controls,
+.cab-editor-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cab-editor-meta > small {
+  color: var(--muted);
+  font-size: 16px;
+  margin-right: 12px;
+}
+.cab-editor-meta > .cab-save-error {
+  color: var(--red);
+}

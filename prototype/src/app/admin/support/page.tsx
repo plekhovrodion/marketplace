@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useRef, useState } from "react";
 import { CloseButton } from "@/components/Button";
 import { IDown } from "@/components/icons";
@@ -103,7 +104,7 @@ export default function Support() {
             ))}
           </section>
           {showGuides && (
-            <dialog
+            <ResponsiveDialog
               ref={dialog}
               className="cab-dialog support-player"
               aria-labelledby="guide-title"
@@ -127,7 +128,7 @@ export default function Support() {
                   />
                 </>
               )}
-            </dialog>
+            </ResponsiveDialog>
           )}
         </>
       )}

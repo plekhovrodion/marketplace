@@ -34,7 +34,7 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
       <div className="wrap hero-in">
         <Header hint="home" />
         <h1 className="display">Кружки и секции <span className="hl">рядом с домом</span></h1>
-        <SearchField className="hero-search" placeholder="Введите направление, название кружка или адрес" button />
+        <SearchField className="hero-search" button />
         <div className="hero-map">
           <MapView
             key={address ? `${address.lat},${address.lng}` : "city"}
@@ -46,9 +46,9 @@ export function HomeHero({ points }: { points: MapPoint[] }) {
             controls={false}
             interactive={false}
           />
-          <Link href={CATALOG_PATH} className="hero-map-link" aria-label="Открыть карту кружков" tabIndex={-1} />
+          <Link href={CATALOG_PATH} className="hero-map-link" aria-hidden="true" tabIndex={-1} />
           <ButtonLink href={CATALOG_PATH} className="hero-map-expand" aria-label="Открыть карту">
-            Открыть карту
+            <span>Открыть карту</span>
           </ButtonLink>
         </div>
       </div>

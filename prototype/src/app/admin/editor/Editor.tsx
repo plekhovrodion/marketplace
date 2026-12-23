@@ -1,4 +1,6 @@
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useOwner } from "@/app/admin/Session";
+import { useMobile } from "@/lib/useMobile";
 import { Photo } from "@/components/Photo";
 import { LimitedInput, LimitedTextarea } from "./Limited";
 import { AgeField, validAgeRange } from "./AgeField";
@@ -6,6 +8,7 @@ import Address from "./Address";
 import { useClubPoints } from "../clubPoint";
 import Preview from "./Preview";
 import Contacts from "./Contacts";
+import SortablePhotos from "./SortablePhotos";
 import { readPhoto } from "./photos";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -41,6 +44,8 @@ export default function Editor({
   empty: boolean;
 }) {
   const owner = useOwner();
+  const mobile = useMobile();
+  const [activeSection, setActiveSection] = useState(0);
   const router = useRouter();
   const [club, setClub] = useState(() => ({
     ...initial,
@@ -81,7 +86,6 @@ export default function Editor({
     );
   }
   const [dragging, setDragging] = useState(false);
-  const sourcePhoto = useRef<number | null>(null);
   const [upload, setUpload] = useState<"cover" | "photos" | null>(null);
   const loading = upload !== null;
   const [submitting, setSubmitting] = useState(false);
@@ -144,10 +148,19 @@ export default function Editor({
   function jump(i: number) {
     if (i === 9 && !club.services.length) {
       notify("Сначала добавьте услугу");
-      return;
+      return false;
     }
     setNotice(null);
-    document.getElementById("part-" + i)?.scrollIntoView({ block: "start" });
+    setActiveSection(i);
+    if (mobile) {
+      document
+        .getElementById("editor-tab-" + i)
+        ?.scrollIntoView({ block: "nearest", inline: "center" });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      document.getElementById("part-" + i)?.scrollIntoView({ block: "start" });
+    }
+    return true;
   }
   function validate() {
     if (loading || submitting) return false;
@@ -258,19 +271,32 @@ export default function Editor({
   }
   function photos(cover: boolean) {
     const items = cover ? (club.cover ? [club.cover] : []) : club.photos;
+    const uploader = items.length < (cover ? 1 : 20) && (
+      <label aria-busy={upload === (cover ? "cover" : "photos")}>
+        <img src={media("imgIconUpload.svg")} alt="" width="24" height="24" />
+        <input
+          type="file"
+          aria-label={cover ? "Загрузить обложку" : "Добавить фотографии"}
+          accept="image/png,image/jpeg,image/webp"
+          multiple={!cover}
+          disabled={loading}
+          onChange={(e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = "";
+            void uploadPhotos(cover, files);
+          }}
+        />
+      </label>
+    );
     return (
       <div
         className="cab-photos"
         data-dragging={!cover && dragging}
         onDragOver={(e) => {
-          if (cover) return;
+          if (cover || loading || !e.dataTransfer.types.includes("Files"))
+            return;
           e.preventDefault();
-          if (
-            !loading &&
-            (sourcePhoto.current !== null ||
-              e.dataTransfer.types.includes("Files"))
-          )
-            setDragging(true);
+          setDragging(true);
         }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null))
@@ -280,97 +306,46 @@ export default function Editor({
           if (cover) return;
           e.preventDefault();
           setDragging(false);
-          const from = sourcePhoto.current;
-          sourcePhoto.current = null;
-          if (loading) return;
-          if (from === null) {
+          if (!loading)
             void uploadPhotos(false, Array.from(e.dataTransfer.files));
-            return;
-          }
-          const target = (e.target as HTMLElement).closest<HTMLElement>(
-            "[data-photo]",
-          );
-          const to = target ? Number(target.dataset.photo) : items.length - 1;
-          reorderPhoto(from, to);
         }}
       >
-        {items.length < (cover ? 1 : 20) && (
-          <label aria-busy={upload === (cover ? "cover" : "photos")}>
-            <img
-              src={media("imgIconUpload.svg")}
-              alt=""
-              width="24"
-              height="24"
-            />
-            <input
-              type="file"
-              aria-label={cover ? "Загрузить обложку" : "Добавить фотографии"}
-              accept="image/png,image/jpeg,image/webp"
-              multiple={!cover}
-              disabled={loading}
-              onChange={(e) => {
-                const files = Array.from(e.target.files || []);
-                e.target.value = "";
-                void uploadPhotos(cover, files);
-              }}
-            />
-          </label>
-        )}
-        {items.map((url, i) => (
-          <div
-            key={i}
-            data-photo={i}
-            draggable={!cover && !loading}
-            onDragStart={(e) => {
-              if (cover || loading) return;
-              sourcePhoto.current = i;
-              e.dataTransfer.effectAllowed = "move";
-              e.dataTransfer.setData("text/plain", String(i + 1));
-            }}
-            onDragEnd={() => {
-              sourcePhoto.current = null;
-              setDragging(false);
-            }}
-          >
-            <Photo alt="" src={url} />
-            {!cover && items.length > 1 && (
-              <button
-                type="button"
-                className="cab-move-photo"
-                aria-label={`Переместить фото ${i + 1} в начало`}
-                disabled={loading || i === 0}
-                onClick={() => reorderPhoto(i, 0)}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+        {cover ? (
+          <>
+            {uploader}
+            {items.map((url) => (
+              <div key={url}>
+                <Photo alt="Обложка кружка" src={url} />
+                <button
+                  type="button"
+                  className="cab-delete"
+                  aria-label="Удалить обложку"
+                  disabled={loading}
+                  onClick={() => update({ cover: "" })}
                 >
-                  <path d="M4 5v14M14 6l-6 6 6 6M8 12h13" />
-                </svg>
-              </button>
-            )}
-            <button
-              className="cab-delete"
-              aria-label="Удалить фото"
-              onClick={() =>
-                update(
-                  cover
-                    ? { cover: "" }
-                    : { photos: items.filter((_, n) => i !== n) },
-                )
-              }
-            >
-              <img src={media("delete.svg")} width={20} height={20} alt="" />
-            </button>
-          </div>
-        ))}
+                  <img
+                    src={media("delete.svg")}
+                    width={20}
+                    height={20}
+                    alt=""
+                  />
+                </button>
+              </div>
+            ))}
+          </>
+        ) : (
+          <SortablePhotos
+            photos={items}
+            disabled={loading}
+            upload={uploader}
+            onMove={reorderPhoto}
+            onDelete={(i) =>
+              update({
+                photos: latest.current.photos.filter((_, n) => n !== i),
+              })
+            }
+          />
+        )}
       </div>
     );
   }
@@ -643,7 +618,7 @@ export default function Editor({
   ];
   return (
     <>
-      <dialog
+      <ResponsiveDialog
         className="cab-dialog cab-publication"
         ref={publication}
         aria-labelledby="publication-title"
@@ -699,23 +674,33 @@ export default function Editor({
         >
           Открыть страницу
         </a>
-      </dialog>
+      </ResponsiveDialog>
       <header className="cab-top" inert={submitting}>
         <BackButton
           label={preview ? "К редактированию" : "Мои кружки"}
           onClick={back}
         />
-        <div className="cab-actions">
-          <small role="status" key={status}>
-            {loading ? "Загрузка…" : status}
-          </small>
-          <span className="cab-badge" data-status={club.status}>
-            {club.status}
-          </span>
-          <Button variant="gray" onClick={togglePreview}>
-            {preview ? "Редактировать" : "Предпросмотр"}
-          </Button>
-          <Button onClick={publish}>Опубликовать</Button>
+        <div className="cab-editor-controls">
+          <div className="cab-editor-meta">
+            <small
+              className={
+                status.startsWith("Не удалось") ? "cab-save-error" : undefined
+              }
+              role="status"
+              key={status}
+            >
+              {loading ? "Загрузка…" : status}
+            </small>
+            <span className="cab-badge" data-status={club.status}>
+              {club.status}
+            </span>
+          </div>
+          <div className="cab-actions">
+            <Button variant="gray" onClick={togglePreview}>
+              {preview ? "Редактировать" : "Предпросмотр"}
+            </Button>
+            <Button onClick={publish}>Опубликовать</Button>
+          </div>
         </div>
       </header>
       {preview ? (
@@ -732,9 +717,39 @@ export default function Editor({
               {notice.message}
             </div>
           )}
-          <nav className="cab-index">
+          <nav
+            className="cab-index"
+            role={mobile ? "tablist" : undefined}
+            aria-label="Разделы редактирования"
+          >
             {sections.map((s, i) => (
-              <button key={s} data-error={showError(i)} onClick={() => jump(i)}>
+              <button
+                key={s}
+                id={"editor-tab-" + i}
+                data-error={showError(i)}
+                data-active={activeSection === i}
+                role={mobile ? "tab" : undefined}
+                aria-selected={mobile ? activeSection === i : undefined}
+                aria-controls={mobile ? "part-" + i : undefined}
+                tabIndex={mobile && activeSection !== i ? -1 : 0}
+                onKeyDown={(event) => {
+                  if (!mobile) return;
+                  let next = i;
+                  if (event.key === "ArrowRight")
+                    next = (i + 1) % sections.length;
+                  else if (event.key === "ArrowLeft")
+                    next = (i - 1 + sections.length) % sections.length;
+                  else if (event.key === "Home") next = 0;
+                  else if (event.key === "End") next = sections.length - 1;
+                  else return;
+                  event.preventDefault();
+                  if (jump(next))
+                    document
+                      .getElementById("editor-tab-" + next)
+                      ?.focus({ preventScroll: true });
+                }}
+                onClick={() => jump(i)}
+              >
                 {s}
                 <b>
                   {complete[i] ? (
@@ -755,7 +770,14 @@ export default function Editor({
           </nav>
           <main className="cab-form">
             {blocks.map((block, i) => (
-              <section id={"part-" + i} key={i} data-error={showError(i)}>
+              <section
+                id={"part-" + i}
+                key={i}
+                data-error={showError(i)}
+                data-active={activeSection === i}
+                role={mobile ? "tabpanel" : undefined}
+                aria-labelledby={mobile ? "editor-tab-" + i : undefined}
+              >
                 {i > 0 && (
                   <h2>
                     {i === 9

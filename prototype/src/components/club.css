@@ -25,7 +25,7 @@
   .gallery-main img { transition: opacity .35s ease-in-out; }
 }
 .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin: -3px; }
-.gallery-thumbs button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: var(--surface); overflow: hidden; }
+.gallery-thumbs button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--control-radius-48); background: var(--surface); overflow: hidden; }
 .gallery-thumbs img { width: 48px; height: 48px; object-fit: cover; }
 .gallery-thumbs [aria-pressed="true"] { outline: 2px solid var(--purple); outline-offset: 1px; }
 .profile .tabs { padding: 16px 0 12px; margin: -16px 0 -12px; flex-wrap: wrap; row-gap: 8px; }
@@ -58,7 +58,7 @@
 .schedule-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .profile .schedule-heading h2 { margin: 0; }
 .schedule-arrows { display: flex; gap: 8px; }
-.schedule-arrows button { border: 0; box-shadow: none; padding: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface); }
+.schedule-arrows button { border: 0; box-shadow: none; padding: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--control-radius-40); background: var(--surface); }
 .schedule-arrows button:hover:not(:disabled) { color: var(--purple); background: var(--surface); }
 .schedule-arrows button:disabled { opacity: .4; cursor: default; }
 .schedule-arrows svg { width: 20px; height: 20px; }
@@ -136,7 +136,7 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .location-map .map-pin { left: 60%; top: 41%; }
 .location-map .map-ctl { right: 24px; gap: 8px; }
 .location-map .map-ctl-zoom { gap: 8px; }
-.location-map .map-ctl-btn { width: 48px; height: 48px; border-radius: 12px; box-shadow: none; }
+.location-map .map-ctl-btn { width: 48px; height: 48px; border-radius: var(--control-radius-48); box-shadow: none; }
 .profile .grid4 .card-name { -webkit-line-clamp: 1; }
 .profile .grid4 .card-body { padding-top: 12px; }
 .profile .grid4 .card-price { margin-top: 12px; line-height: 26px; }
@@ -158,14 +158,14 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 .profile .compact-header { height: 24px; }
 .profile .staff-dialog .modal-close { border-radius: 10px; }
 .profile .tabs { border: none; }
-.profile .grid4 .badge, .profile .grid4 .card-dots { display: none; }
+.profile .grid4 .card-dots { display: none; }
 .profile .grid4 .card-photo { height: 160px; border-radius: 20px; }
 .profile .club-main .tabs a { font-size: 18px; }
 @media (max-width: 1279px) {
   .profile .club-main .tabs a { font-size: 16px; }
 }
 
-.lightbox[open] {
+.lightbox:is([open], [data-sheet-panel]) {
   position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
   display: grid; grid-template-rows: 60px minmax(0, 1fr) 96px; margin: 0; overflow: hidden;
 }
@@ -233,4 +233,29 @@ body:has(.profile dialog[open]) { overflow: hidden; }
   .profile .bonuses .h3 { font-size: 26px; line-height: 28px; }
   .profile .schedule-heading h2 { font-size: 25px; }
   .profile .location-dialog h2 { font-size: 34px; line-height: 36px; padding-right: 36px; }
+}
+
+.profile .club-back-top {
+  display: none;
+}
+@media (max-width: 767px) {
+  .profile .club-back-top {
+    position: fixed;
+    right: 12px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 34;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: var(--control-radius-48);
+    background: white;
+    box-shadow: 0 2px 10px #362f731a;
+  }
+  .club-back-top img { transform: rotate(90deg); }
+  body:has(.history-trigger) .profile .club-back-top {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
 }

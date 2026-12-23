@@ -102,7 +102,7 @@ export async function apiFetch(url: string): Promise<Response> {
     case "points":
       return json({ points: from ? d.nearPoints(from, 3) : [] });
     case "search":
-      return json(d.suggest(p.get("q") ?? "", local));
+      return json(d.suggest(p.get("q") ?? "", local, p.get("directions") === "1"));
     case "top": {
       let list = d.featuredClubs(from, 12);
       if (list.length < 8) list = d.featuredClubs(null, 12);

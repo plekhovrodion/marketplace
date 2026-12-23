@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsivePopup } from "@/components/ResponsiveDialog";
 import { MapSkeleton, SuggestionSkeleton } from "./Skeleton";
 import { loadVK, createMap, type VKMap, type Coordinates } from "@/lib/vkMap";
 import { useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ export function AddressModal() {
   const [point, setPoint] = useState<Point>({ lat: cities[0].lat, lng: cities[0].lng });
   const [label, setLabel] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const mapRef = useRef<VKMap | null>(null);
   const seq = useRef(0);
@@ -60,14 +61,14 @@ export function AddressModal() {
 
   // карта
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!modalOpen || !box) return;
     let disposed = false;
     setMapPending(true);
     let map: VKMap | null = null;
     loadVK().then((vk) => {
-      if (disposed || !box.current) return;
+      if (disposed) return;
       const start: Coordinates = address ? [address.lng, address.lat] : [cities[0].lng, cities[0].lat];
-      const m = createMap(vk, box.current, start, address ? 16 : 11);
+      const m = createMap(vk, box, start, address ? 16 : 11);
       const finish = () => { if (!disposed) setMapPending(false); };
       m.once("load", finish);
       m.once("error", finish);
@@ -108,7 +109,7 @@ export function AddressModal() {
       map?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modalOpen]);
+  }, [modalOpen, box]);
 
   useEffect(() => {
     if (!modalOpen || !pin || !covered) return;
@@ -265,8 +266,7 @@ export function AddressModal() {
   const fieldValue = open ? q : (label ?? "");
 
   return (
-    <div className="modal-backdrop" onMouseDown={closeModal}>
-      <div className={`addr-modal${open ? " is-open" : ""}`} role="dialog" aria-modal="true" aria-labelledby="address-title" onMouseDown={(e) => e.stopPropagation()}>
+    <ResponsivePopup backdrop className={`addr-modal${open ? " is-open" : ""}`} label="Адрес" onClose={closeModal}>
         <div className="addr-head">
           <h2 id="address-title">Укажите адрес</h2>
           <CloseButton onClick={closeModal} />
@@ -313,7 +313,7 @@ export function AddressModal() {
 
         <div className="addr-map">
           {mapPending && <MapSkeleton />}
-          <div ref={box} className="map-box" />
+          <div ref={setBox} className="map-box" />
           <div className="addr-pin" aria-hidden="true" />
 
           {list}
@@ -333,7 +333,6 @@ export function AddressModal() {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </ResponsivePopup>
   );
 }

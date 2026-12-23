@@ -1,3 +1,4 @@
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { results, type Result, type RequestRow } from "./activity";
@@ -30,7 +31,7 @@ export default function RequestDrawer({
     closeDialog(dialog.current);
   }
   return (
-    <dialog
+    <ResponsiveDialog
       ref={dialog}
       className="request-drawer"
       aria-labelledby="request-title"
@@ -119,6 +120,6 @@ export default function RequestDrawer({
           </footer>
         )}
       </div>
-    </dialog>
+    </ResponsiveDialog>
   );
 }

@@ -1,3 +1,4 @@
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Photo } from "@/components/Photo";
 import DeleteDialog from "../DeleteDialog";
 import { TimeField } from "./TimeField";
@@ -251,7 +252,7 @@ export default function Entries({
       <Button variant="link" onClick={() => edit()}>
         {kind === "lessons" ? "Добавить занятие" : "Добавить"}
       </Button>
-      <dialog
+      <ResponsiveDialog
         className={"cab-dialog cab-" + kind}
         ref={dialog}
         onClose={() => {
@@ -532,7 +533,7 @@ export default function Entries({
                   : "Добавить сотрудника"}
           </Button>
         </form>
-      </dialog>
+      </ResponsiveDialog>
     </>
   );
 }

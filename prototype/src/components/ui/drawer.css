@@ -1,0 +1,109 @@
+body:has(dialog.sheet-host[open]) {
+  overflow: hidden;
+}
+
+body dialog.sheet-host {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: transparent;
+  animation: none;
+}
+body dialog.sheet-host::backdrop {
+  background: transparent;
+  animation: none;
+}
+.sheet-host [data-slot="drawer-overlay"] {
+  position: fixed;
+  inset: 0;
+  background: #211b4d80;
+}
+.sheet-host [data-slot="drawer-content"] {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 24px 24px 0 0;
+  background: white;
+  outline: none;
+  overflow: hidden;
+}
+.sheet-host [data-slot="drawer-handle"] {
+  flex: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  opacity: 1;
+}
+.sheet-host [data-vaul-handle-hitarea] {
+  width: 44px;
+  height: 5px;
+  border-radius: 8px;
+  background: #d8d8e2;
+  pointer-events: none;
+}
+.sheet-host .sheet-title {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+body dialog.sheet-host [data-sheet-panel] {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  max-height: calc(94dvh - 28px - env(safe-area-inset-bottom));
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: none;
+}
+body dialog.sheet-host .lightbox[data-sheet-panel] {
+  height: 84dvh;
+  overflow: hidden;
+}
+body dialog.sheet-host .filters-modal[data-sheet-panel] {
+  overflow: hidden;
+}
+.sheet-host [data-slot][data-state="closed"] {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-host [data-slot][data-state] {
+    animation: none;
+    transition: none;
+  }
+}
+body dialog.sheet-host .stat-calendar[data-sheet-panel] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.sheet-host .stat-months {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-host .stat-calendar-actions {
+  margin-block: 0;
+}
+.sheet-host .cab-dialog.cab-team form {
+  max-height: calc(94dvh - 28px - env(safe-area-inset-bottom));
+}

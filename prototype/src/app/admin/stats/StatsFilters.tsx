@@ -1,3 +1,4 @@
+import { ResponsivePopup } from "@/components/ResponsiveDialog";
 import { useEffect, useId, useRef, useState } from "react";
 import { ICheck, IDown, ISearch } from "@/components/icons";
 import {
@@ -119,10 +120,10 @@ export function StatsFilters({
           <IDown />
         </button>
         {open === "dates" && (
-          <div
+          <ResponsivePopup
             className="stat-popup stat-calendar"
-            role="dialog"
-            aria-label="Выбор периода"
+            onClose={close}
+            label="Выбор периода"
           >
             <div className="stat-presets">
               {presets.map(([title, length]) => {
@@ -201,7 +202,7 @@ export function StatsFilters({
                 Весь период
               </button>
             </div>
-          </div>
+          </ResponsivePopup>
         )}
       </div>
       <div className="cab-select">
@@ -221,10 +222,10 @@ export function StatsFilters({
           <IDown />
         </button>
         {open === "org" && (
-          <div
+          <ResponsivePopup
             className="stat-popup stat-organizations"
-            role="dialog"
-            aria-label="Выбор организации"
+            onClose={close}
+            label="Выбор организации"
           >
             <label>
               <ISearch />
@@ -288,7 +289,7 @@ export function StatsFilters({
               ))}
             </div>
             {!matches.length && <p role="status">Организации не найдены</p>}
-          </div>
+          </ResponsivePopup>
         )}
       </div>
     </div>

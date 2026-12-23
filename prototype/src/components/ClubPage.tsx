@@ -2,8 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { ClubAddress, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
-import { SentLabel } from "./Applications";
+import { BackToTop, ClubAddress, ClubTabs, Gallery, Team, Schedule } from "@/components/ClubParts";
 import { ClubCard } from "@/components/ClubCard";
 import { Header } from "@/components/Header";
 import { useData } from "@/lib/api";
@@ -65,7 +64,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
           <div className="club-main" key={c.id}>
             <div className="profile-heading">
               <Header hint="club" back={CATALOG_PATH} />
-              <h1 className="h1">{c.name}<SentLabel clubId={c.id} /></h1>
+              <h1 className="h1">{c.name}</h1>
             </div>
             <Gallery photos={photos} name={c.name} />
             <ClubTabs showContacts={!!(c.vk || c.max || c.email || c.rutube || c.site)} />
@@ -97,6 +96,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
           </section>
         )}
       </main>
+      <BackToTop />
       <footer>© 2026 UCHI.RU, ООО Учи.ру <span className="muted">Демонстрационные данные</span></footer>
     </div>
   );

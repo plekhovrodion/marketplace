@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import {
   createContext,
   useContext,
@@ -8,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useMobile } from "@/lib/useMobile";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -15,7 +17,6 @@ import { clubHref, doneHref } from "@/lib/base";
 import type { Booking, BookingClub } from "./Booking";
 import { Button, CloseButton } from "./Button";
 import { dismiss } from "./dismiss";
-import { ICheck } from "./icons";
 
 type Application = Pick<
   Booking,
@@ -152,21 +153,6 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function SentLabel({ clubId }: { clubId: string }) {
-  const { items } = useApplications();
-  if (!items?.has(clubId)) return null;
-  return (
-    <span
-      className="sent-label"
-      role="img"
-      aria-label="Заявка отправлена"
-      title="Заявка отправлена"
-    >
-      <ICheck size={22} />
-    </span>
-  );
-}
-
 export function HistorySlot() {
   const { setSlot } = useApplications();
   return <div ref={setSlot} className="history-slot" />;
@@ -179,6 +165,7 @@ function HistoryButton({
   items: History;
   slot: HTMLDivElement | null;
 }) {
+  const mobile = useMobile();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -211,9 +198,9 @@ function HistoryButton({
   );
   return (
     <>
-      {slot ? createPortal(trigger, slot) : trigger}
+      {slot && !mobile ? createPortal(trigger, slot) : trigger}
       {open && (
-        <dialog
+        <ResponsiveDialog
           className="history-dialog"
           ref={ref}
           aria-labelledby="history-title"
@@ -261,7 +248,7 @@ function HistoryButton({
                 ))}
             </ul>
           </div>
-        </dialog>
+        </ResponsiveDialog>
       )}
     </>
   );

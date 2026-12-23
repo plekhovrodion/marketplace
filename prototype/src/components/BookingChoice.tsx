@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import type { Ref } from "react";
 import { asset, bookHref } from "@/lib/base";
 import { ButtonLink, CloseButton } from "./Button";
@@ -30,7 +31,7 @@ export function BookingChoice({ ref, clubId, trial }: {
   trial: boolean;
 }) {
   return (
-    <dialog ref={ref} aria-labelledby="choice-title" className="modal booking-choice"
+    <ResponsiveDialog ref={ref} aria-labelledby="choice-title" className="modal booking-choice"
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="choice-content">
         <div className="modal-head">
@@ -43,6 +44,6 @@ export function BookingChoice({ ref, clubId, trial }: {
           <ChoiceLink href={bookHref(clubId, "lead")} image="/ill/booking-application.svg?v=2" label="Оставить заявку" />
         </div>
       </div>
-    </dialog>
+    </ResponsiveDialog>
   );
 }

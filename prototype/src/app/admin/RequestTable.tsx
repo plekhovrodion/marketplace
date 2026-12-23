@@ -30,17 +30,19 @@ export function RequestTable({
           key={row.number}
           onClick={() => onSelect(row)}
         >
-          <span>№ {row.number}</span>
-          <span>
+          <span className="request-number">№ {row.number}</span>
+          <span className="request-parent">
             {row.parent}
             <small>{row.contact}</small>
           </span>
-          <span>
+          <span className="request-club">
             {row.club.name}
             <small>{row.club.address}</small>
           </span>
-          <span>{row.date}</span>
-          <span>{cost ? fee + " ₽" : <Status status={row.status} />}</span>
+          <span className="request-date">{row.date}</span>
+          <span className="request-result">
+            {cost ? fee + " ₽" : <Status status={row.status} />}
+          </span>
         </button>
       ))}
     </div>

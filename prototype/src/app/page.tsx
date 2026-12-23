@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ButtonLink, ChipLink } from "@/components/Button";
+import { ChipLink } from "@/components/Button";
 import { HomeFromUrl } from "@/components/CatalogFromUrl";
 import { HomeHero, HomeSection, FeaturedClubs } from "@/components/Home";
 import { asset, catalogHref, searchHref } from "@/lib/base";
@@ -64,7 +64,7 @@ export default function HomePage() {
           </div>
         </HomeSection>
       </main>
-      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру <ButtonLink variant="gray" href="/admin/login/">Я владелец кружка</ButtonLink></footer>
+      <footer className="footer wrap">© 2026 UCHI.RU, ООО Учи.ру</footer>
     </>
   );
   return <Suspense fallback={home}><HomeFromUrl>{home}</HomeFromUrl></Suspense>;

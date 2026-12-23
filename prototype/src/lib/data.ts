@@ -174,11 +174,11 @@ export function nearPoints(from: { lat: number; lng: number }, r = 3): MapPoint[
 
 /** Подсказки поиска: направления и кружки по названию. Пустой запрос — популярные направления. */
 const POPULAR_CATS = ["futbol", "tantsy", "tvorchestvo", "robototekhnika", "programmirovanie", "shakhmaty"];
-export function suggest(q: string, local:Club[] = []) {
+export function suggest(q: string, local:Club[] = [], directions = false) {
   const counts = countByCat();
   const cat = (slug: string) => ({ slug, name: CATEGORIES.find((c) => c.slug === slug)!.name, count: counts[slug] ?? 0 });
   const s = norm(q.trim());
-  if (s.length < 2) return { cats: POPULAR_CATS.map(cat), clubs: [] };
+  if (s.length < 2) return { cats: directions ? CATEGORIES.filter(c => c.ill).map(c => cat(c.slug)) : POPULAR_CATS.map(cat), clubs: [] };
   const { category, words } = parseQuery(s);
   const cats = CATEGORIES.filter(c => counts[c.slug] && (category
     ? c.slug === category

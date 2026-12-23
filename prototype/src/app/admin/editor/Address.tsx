@@ -1,3 +1,4 @@
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { normalized } from "../clubPoint";
 import { metroAt } from "@/lib/metro";
 import { MetroRoute } from "@/components/MetroRoute";
@@ -330,7 +331,7 @@ export default function Address({
         )}
       </div>
       {!expanded && (
-        <dialog
+        <ResponsiveDialog
           ref={dialog}
           className="cab-dialog cab-address-dialog"
           aria-label="Адрес кружка"
@@ -366,7 +367,7 @@ export default function Address({
               </Button>
             </>
           )}
-        </dialog>
+        </ResponsiveDialog>
       )}
       {hint && <small role="status">{hint}</small>}
     </div>

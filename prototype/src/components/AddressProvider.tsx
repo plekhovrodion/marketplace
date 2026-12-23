@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { apiFetch } from "@/lib/api";
 import { Button, CloseButton } from "./Button";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -107,13 +108,13 @@ export function AddressProvider({ children }: { children: ReactNode }) {
   return (
     <AddressCtx.Provider value={value}>
       {children}
-      <dialog ref={locationError} className="location-error" role="alertdialog" aria-labelledby="location-error-title">
+      <ResponsiveDialog ref={locationError} className="location-error" role="alertdialog" aria-labelledby="location-error-title">
         <CloseButton />
         <h2 id="location-error-title" className="h3">Не удалось определить местоположение</h2>
         <form method="dialog">
           <Button type="submit" block>Хорошо</Button>
         </form>
-      </dialog>
+      </ResponsiveDialog>
     </AddressCtx.Provider>
   );
 }

@@ -1,6 +1,10 @@
 /** Keep focus trapped and the backdrop visible until the exit animation ends. */
 export function closeDialog(dialog: HTMLDialogElement | null) {
   if (!dialog?.open || dialog.dataset.leaving) return;
+  if (dialog.classList.contains("sheet-host")) {
+    dialog.dispatchEvent(new Event("sheet-close"));
+    return;
+  }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     dialog.close();
     return;

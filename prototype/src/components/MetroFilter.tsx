@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useRef, useState } from "react";
 import { METRO_STATIONS, toggleMetro } from "@/lib/metroStations";
 import { Combobox } from "./Combobox";
@@ -41,7 +42,7 @@ export function MetroFilter({ value, onApply }: {
         onClick={() => { setDraft(value); dialog.current?.showModal(); }}>
         Метро{!!value?.length && <span className="chip-badge">{value.length}</span>}
       </Chip>
-      <dialog ref={dialog} className="modal metro-modal" aria-labelledby="metro-title"
+      <ResponsiveDialog ref={dialog} className="modal metro-modal" aria-labelledby="metro-title"
         onClick={e => { if (e.currentTarget === e.target) e.currentTarget.close(); }}>
         <div className="modal-head">
           <h2 id="metro-title" className="h3">Метро</h2>
@@ -53,7 +54,7 @@ export function MetroFilter({ value, onApply }: {
           <Button variant="gray" onClick={() => setDraft(undefined)}>Сбросить</Button>
           <Button onClick={() => { onApply(draft); dialog.current?.close(); }}>Применить</Button>
         </div>
-      </dialog>
+      </ResponsiveDialog>
     </>
   );
 }

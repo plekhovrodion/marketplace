@@ -1,6 +1,6 @@
 import { ButtonLink } from "./Button";
 import { asset, CATALOG_PATH } from "@/lib/base";
-import { Header } from "./Header";
+import { Header, PageBack } from "./Header";
 
 import {
   CardSkeletons,
@@ -26,7 +26,10 @@ export function PageLoading({
             <Header hint="map" back="/" />
           </div>
           <div className="cat-top">
-            <Skeleton height={56} />
+            <div className="cat-bar">
+              <PageBack />
+              <Skeleton height={48} />
+            </div>
           </div>
           <div className="cards2">
             <CardSkeletons count={4} />

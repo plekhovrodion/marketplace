@@ -1,3 +1,4 @@
+import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useEffect, useRef, useState } from "react";
 import { Button, CloseButton } from "@/components/Button";
 import { closeDialog } from "./motion";
@@ -24,7 +25,8 @@ export default function DeleteDialog({
     if (!busy) closeDialog(ref.current);
   };
   return (
-    <dialog
+    <ResponsiveDialog
+      dismissible={!busy}
       ref={ref}
       className="cab-dialog cab-confirm"
       aria-labelledby="delete-title"
@@ -57,6 +59,6 @@ export default function DeleteDialog({
           Удалить
         </Button>
       </div>
-    </dialog>
+    </ResponsiveDialog>
   );
 }

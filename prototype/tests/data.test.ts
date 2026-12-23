@@ -171,6 +171,12 @@ describe("подсказки поиска", () => {
     for (const c of r.cats) expect(c.count).toBeGreaterThan(0);
   });
 
+  it("мобильный поиск показывает направления главной до ввода запроса", () => {
+    const directions = CATEGORIES.filter(c => c.ill).map(c => c.slug);
+    expect(suggest("", [], true).cats.map(c => c.slug)).toEqual(directions);
+    expect(suggest("фут", [], true)).toEqual(suggest("фут"));
+  });
+
   it("по началу слова — направление и кружки, не больше лимита", () => {
     const r = suggest("фут");
     expect(r.cats[0].slug).toBe("futbol");

@@ -1,11 +1,3 @@
-.sent-label {
-  display: inline-flex;
-  color: #20a65b;
-  vertical-align: middle;
-  margin-right: 6px;
-}
-.h1 .sent-label { margin: 0 0 0 10px; }
-.h1 .sent-label svg { width: 30px; height: 30px; }
 .history-trigger {
   position: fixed;
   right: 24px;
@@ -24,11 +16,13 @@
   background: white;
   font-size: 16px;
 }
-body:has(.history-trigger) .home + .footer {
-  padding-right: max(260px, var(--pad));
-}
-body:has(.history-trigger) .profile footer {
-  padding-right: 220px;
+@media (min-width: 768px) {
+  body:has(.history-trigger) .home + .footer {
+    padding-right: max(260px, var(--pad));
+  }
+  body:has(.history-trigger) .profile footer {
+    padding-right: 220px;
+  }
 }
 body:has(.history-dialog[open]) {
   overflow: hidden;

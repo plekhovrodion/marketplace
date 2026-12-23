@@ -203,16 +203,20 @@ export default function Stats() {
                             {o.club.name}
                             <small>{o.club.address}</small>
                           </span>
-                          <span>{number(o.visits)}</span>
-                          <span>{o.count}</span>
-                          <span>{conversion(o.count, o.visits)}</span>
+                          <span data-label="Просмотры">{number(o.visits)}</span>
+                          <span data-label="Заявки">{o.count}</span>
+                          <span data-label="Конверсия">
+                            {conversion(o.count, o.visits)}
+                          </span>
                         </div>
                       ))}
                       <div className="stat-total">
                         <span>Всего за период</span>
-                        <span>{number(visits)}</span>
-                        <span>{count}</span>
-                        <span>{conversion(count, visits)}</span>
+                        <span data-label="Просмотры">{number(visits)}</span>
+                        <span data-label="Заявки">{count}</span>
+                        <span data-label="Конверсия">
+                          {conversion(count, visits)}
+                        </span>
                       </div>
                     </div>
                   ) : filtered.length ? (
