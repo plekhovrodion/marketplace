@@ -1,5 +1,6 @@
 "use client";
 
+import { HistorySlot, useApplications } from "./Applications";
 import { useEffect, useState } from "react";
 import { asset, bookHref } from "@/lib/base";
 import { Button, ButtonLink } from "./Button";
@@ -22,7 +23,8 @@ function PromotionTimer() {
         // Отсчёт работает и при недоступном хранилище.
       }
     }
-    const tick = () => setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const tick = () =>
+      setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
@@ -35,48 +37,95 @@ function PromotionTimer() {
   const seconds = total % 60;
   const units = [days, hours, minutes, seconds];
   return (
-    <div className="promotion-timer" role="timer"
-      aria-label={`До конца акции ${days} дн. ${hours} ч. ${minutes} мин. ${seconds} сек.`}>
+    <div
+      className="promotion-timer"
+      role="timer"
+      aria-label={`До конца акции ${days} дн. ${hours} ч. ${minutes} мин. ${seconds} сек.`}
+    >
       {units.map((value, index) => (
         <span className="timer-unit" key={index} aria-hidden="true">
           {index > 0 && <span className="timer-separator">:</span>}
-          {String(value).padStart(2, "0").split("").map((digit, position) => <span className="timer-digit" key={position}>{digit}</span>)}
+          {String(value)
+            .padStart(2, "0")
+            .split("")
+            .map((digit, position) => (
+              <span className="timer-digit" key={position}>
+                {digit}
+              </span>
+            ))}
         </span>
       ))}
     </div>
   );
 }
 
-export function ClubBenefits({ trial, clubId, preview, bookable }: { bookable?:boolean; trial: boolean; clubId: string; preview?:{offers:string[];paid:string} }) {
-  const parentBenefits = [
+export function ClubBenefits({
+  trial,
+  clubId,
+  preview,
+  bookable,
+}: {
+  bookable?: boolean;
+  trial: boolean;
+  clubId: string;
+  preview?: { offers: string[]; paid: string };
+}) {
+  const { items } = useApplications();
+  const benefits = [
     ...(trial ? ["Бесплатное пробное занятие"] : []),
-    ...(preview ? [preview.paid,...preview.offers].filter(Boolean) : ["Скидка 1000 ₽ на ежемесячный абонемент"]),
-    "Скидка 90% на годовые пакеты Учи.ру доступна и без записи",
-  ];
-  const childBenefits = [
-    "50 яиц за заявку",
-    "1 онлайн-занятие с репетитором Учи.ру в подарок",
+    ...(preview
+      ? [preview.paid, ...preview.offers].filter(Boolean)
+      : ["Скидка 1000 ₽ на ежемесячный абонемент"]),
+    "Скидка 90% на годовые пакеты Учи.ру",
+    "Онлайн-занятие с репетитором Учи.ру в подарок",
+    "50 яиц марафона",
   ];
   return (
-    <section className="bonuses">
-      <span className="benefits-shimmer btn-sweep" aria-hidden="true" />
+    <>
+      <section className="bonuses">
+        <span className="benefits-shimmer btn-sweep" aria-hidden="true" />
 
-      <div className="benefits-body">
-        <div className="benefits-heading">
-          <h2 className="h3">Подарки и скидки Учи.ру</h2>
-          <PromotionTimer />
-        </div>
-        {[
-          { title: "Для родителя", items: parentBenefits },
-          { title: "Для ребёнка", items: childBenefits },
-        ].map(({ title, items }) => (
-          <div className="benefits-list" key={title}>
-            <h3>{title}</h3>
-            {items.map((text,i) => <p key={i}><img src={asset("/club/benefit-check.svg")} width={24} height={24} alt="" />{text}</p>)}
+        <div className="benefits-body">
+          <div className="benefits-heading">
+            <h2 className="h3">
+              Акция только при записи
+              <br />
+              через Учи.ру
+            </h2>
+            <PromotionTimer />
           </div>
-        ))}
-      </div>
-      {preview && !bookable ? <Button variant="white" block disabled title="В предпросмотре отправка недоступна">Оставить заявку</Button> : <ButtonLink href={bookHref(clubId)} variant="white" block>Оставить заявку</ButtonLink>}
-    </section>
+          <div className="benefits-list">
+            {benefits.map((text, i) => (
+              <p key={i}>
+                <img
+                  src={asset("/club/benefit-check.svg")}
+                  width={24}
+                  height={24}
+                  alt=""
+                />
+                {text}
+              </p>
+            ))}
+          </div>
+        </div>
+        {preview && !bookable ? (
+          <Button
+            variant="white"
+            block
+            disabled
+            title="В предпросмотре отправка недоступна"
+          >
+            Оставить заявку
+          </Button>
+        ) : !items ? (
+          <span style={{ height: 54 }} />
+        ) : items.has(clubId) ? null : (
+          <ButtonLink href={bookHref(clubId)} variant="white" block>
+            Оставить заявку
+          </ButtonLink>
+        )}
+      </section>
+      {(!preview || bookable) && <HistorySlot />}
+    </>
   );
 }

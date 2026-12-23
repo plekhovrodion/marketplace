@@ -46,7 +46,7 @@ export function PageBack({ fallback = "/", onClick }: { fallback?: string; onCli
   };
   return (
     <Button variant="plain" className="page-back" onClick={back}>
-      <img src={asset("/club/back.svg")} alt="" width={24} height={24} />
+      <img src={asset("/icons/back.svg")} alt="" width={24} height={24} />
       <span>Назад</span>
     </Button>
   );

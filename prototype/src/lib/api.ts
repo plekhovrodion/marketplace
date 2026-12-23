@@ -62,7 +62,7 @@ export function nearestHouse(pin: Point, items: Raw[]) {
     const meters = km(pin, point) * 1000;
     if (meters <= distance) {
       distance = meters;
-      closest = { ...point, label };
+      closest = { ...point, label: item.full_name?.includes(label) ? item.full_name.split(" / ")[0] : label };
     }
   }
   return closest;
@@ -71,7 +71,7 @@ export function nearestHouse(pin: Point, items: Raw[]) {
 export async function findHouse(pin: Point, signal: AbortSignal) {
   const params = new URLSearchParams({
     lat: String(pin.lat), lon: String(pin.lng), type: "building",
-    radius: String(SNAP_RADIUS), sort: "distance", fields: "items.point,items.address_name", key: KEY,
+    radius: String(SNAP_RADIUS), sort: "distance", fields: "items.point,items.address_name,items.full_name", key: KEY,
   });
   const response = await fetch(`https://catalog.api.2gis.com/3.0/items/geocode?${params}`, { signal });
   if (!response.ok) throw new Error("Не удалось найти дом");
@@ -127,12 +127,13 @@ async function dgis(route: string, p: URLSearchParams) {
   const q = (p.get("q") ?? "").trim().slice(0, 120);
   if (q.length < 3) return { items: [] };
   const url = new URL("https://catalog.api.2gis.com/3.0/suggests");
-  url.searchParams.set("q", /москв/i.test(q) ? q : `Москва ${q}`);
+  const nationwide = p.get("scope") === "all";
+  url.searchParams.set("q", q);
   url.searchParams.set("type", "building,street");
   url.searchParams.set("fields", "items.point,items.full_name,items.address_name");
   url.searchParams.set("suggest_type", "address");
   url.searchParams.set("locale", "ru_RU");
-  url.searchParams.set("location", `${CITY.lng},${CITY.lat}`);
+  if (!nationwide) url.searchParams.set("location", `${num(p,"lng") ?? CITY.lng},${num(p,"lat") ?? CITY.lat}`);
   url.searchParams.set("key", KEY);
   const res = await fetch(url).catch(() => null);
   if (!res?.ok) return { items: [] };
@@ -140,7 +141,7 @@ async function dgis(route: string, p: URLSearchParams) {
     .filter((i) => i.point && (i.type !== "building" || /\d/.test(i.address_name ?? "")))
     .map((i) => ({
       id: i.id,
-      title: i.address_name ?? i.name ?? i.full_name ?? "",
+      title: (nationwide ? i.full_name : null) ?? i.address_name ?? i.name ?? i.full_name ?? "",
       subtitle: i.address_name ? `${(i.full_name ?? "").split(",")[0]}, ${i.address_name}` : (i.full_name ?? ""),
       lat: i.point!.lat,
       lng: i.point!.lon,

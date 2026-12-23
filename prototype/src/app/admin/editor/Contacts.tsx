@@ -89,7 +89,7 @@ export default function Contacts({
           Добавить
         </Button>
         {open && (
-          <div className="cab-menu">
+          <div className="cab-menu" onMouseDown={(e) => e.preventDefault()}>
             {Object.keys(contactHints).map((kind) => (
               <button
                 key={kind}

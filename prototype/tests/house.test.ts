@@ -19,3 +19,13 @@ it("не переносит метку на далёкий дом или зда�
   expect(nearestHouse(pin, [house(37.65, "Улица, 1"), house(pin.lng, "")])).toBeNull();
   expect(nearestHouse(pin, [])).toBeNull();
 });
+
+it("сохраняет город в адресе ближайшего дома за пределами Москвы", () => {
+  const point = { lat: 55.79, lng: 49.11 };
+  const result = nearestHouse(point, [{
+    id: "kazan", type: "building", point: {lat: point.lat, lon: point.lng},
+    address_name: "улица Баумана, 7/10",
+    full_name: "Казань, улица Баумана, 7/10",
+  }]);
+  expect(result?.label).toBe("Казань, улица Баумана, 7/10");
+});

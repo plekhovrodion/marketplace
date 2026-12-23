@@ -1,9 +1,12 @@
+import { ApplicationsProvider } from "@/components/Applications";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AddressProvider } from "@/components/AddressProvider";
 import "mmr-gl/dist/mmr-gl.css";
 import "./globals.css";
+import "./applications.css";
 import "./skeleton.css";
+import "./mobile.css";
 import { asset } from "@/lib/base";
 
 const body = localFont({
@@ -32,13 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" className={`${body.variable} ${display.variable}`}>
       <body>
         <AddressProvider>
-          {children}
-          <div className="small-screen" role="alert">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
-            <b>Сделайте окно пошире</b>
-            Пока сайт работает на экранах от 1024 px — откройте его на компьютере или растяните окно браузера
-          </div>
+          <ApplicationsProvider>{children}</ApplicationsProvider>
         </AddressProvider>
       </body>
     </html>

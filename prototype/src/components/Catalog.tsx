@@ -8,7 +8,7 @@ import { MetroPicker } from "./MetroFilter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
 import { plural, rub } from "@/lib/format";
-import { useMobile } from "@/lib/useMobile";
+import { useMediaQuery, useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Header } from "./Header";
@@ -78,6 +78,7 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
   const [active, setActive] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const mobile = useMobile();
+  const compact = useMediaQuery("(max-width: 1023px)");
   // на телефоне карта и список — два экрана, как в макете
   const [view, setView] = useState<"map" | "list">("map");
   const seq = useRef(0);
@@ -172,7 +173,7 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
           <div className="cat-bar">
           <SearchField
             className="cat-search"
-            placeholder="Название кружка или направление"
+            placeholder={compact ? "Найти кружок" : "Название кружка или направление"}
             value={q}
             onValue={setQ}
             onQuery={(v) => (setQ(v), set({ q: v.trim() || undefined }))}

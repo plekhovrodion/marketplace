@@ -1,6 +1,6 @@
 import type { Club, Entry } from "../model";
 import type { Lesson } from "@/lib/profile";
-import { plural } from "@/lib/format";
+import { formatPhone, plural } from "@/lib/format";
 export const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 export function teacher(club: Club, entry: Entry) {
   const service = club.services.find((s) => s.id === entry.fields["Услуга"]);
@@ -37,6 +37,12 @@ export function publicContacts(club: Club) {
     RUTUBE: "rutube",
   };
   return club.contacts.flatMap(({ kind, value }) => {
+    if (kind === "Номер телефона") {
+      const digits = value.replace(/\D/g, "").replace(/^8/, "7");
+      return /^7\d{10}$/.test(digits)
+        ? [{ kind, icon: "phone", text: formatPhone(digits), href: "tel:+" + digits }]
+        : [];
+    }
     const text = value.trim();
     const icon = icons[kind];
     if (!icon || !text) return [];
@@ -45,8 +51,17 @@ export function publicContacts(club: Club) {
         ? [{ icon, kind, text, href: "mailto:" + text }]
         : [];
     try {
+      const handles: Record<string, string> = {
+        vk: "vk.com/",
+        max: "max.ru/",
+        rutube: "rutube.ru/channel/",
+      };
+      const link =
+        handles[icon] && /^@?[a-z0-9_-]+$/i.test(text)
+          ? handles[icon] + text.replace(/^@/, "")
+          : text;
       const url = new URL(
-        /^https?:\/\//i.test(text) ? text : "https://" + text,
+        /^https?:\/\//i.test(link) ? link : "https://" + link,
       );
       if (!url.hostname.includes(".") || url.username || url.password)
         return [];

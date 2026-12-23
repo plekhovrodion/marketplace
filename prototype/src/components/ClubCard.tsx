@@ -1,5 +1,6 @@
 "use client";
 
+import { SentLabel } from "./Applications";
 import { Photo } from "@/components/Photo";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -57,7 +58,7 @@ export function ClubCard({ c, hl, onHover }: { c: ClubItem; hl?: boolean; onHove
         )}
       </div>
       <div className="card-body">
-        <p className="card-name">{c.name}</p>
+        <p className="card-name"><SentLabel clubId={c.id} />{c.name}</p>
         <p className="card-meta ellipsis">{c.address}</p>
         {c.ageMin>0 && c.ageMax>0 ? <p className="card-meta">{ageText(c.ageMin, c.ageMax)}</p> : c.ageMin||c.ageMax ? <p className="card-meta">{c.ageMin?"от "+c.ageMin:"до "+c.ageMax} лет</p>:null}
         {c.price>0 && <p className="card-price">

@@ -80,6 +80,8 @@ export default function Editor({
       }),
     );
   }
+  const [dragging, setDragging] = useState(false);
+  const sourcePhoto = useRef<number | null>(null);
   const [upload, setUpload] = useState<"cover" | "photos" | null>(null);
   const loading = upload !== null;
   const [submitting, setSubmitting] = useState(false);
@@ -218,10 +220,80 @@ export default function Editor({
       </div>
     );
   }
+  async function uploadPhotos(cover: boolean, files: File[]) {
+    if (loading) return;
+    const items = latest.current.photos;
+    if (!files.length) return;
+    if (
+      (!cover && files.length + items.length > 20) ||
+      files.some((f) => !/^image\/(png|jpeg|webp)$/.test(f.type))
+    ) {
+      notify(
+        cover
+          ? "Выберите фотографию JPEG, PNG или WebP"
+          : "Выберите до 20 фотографий JPEG, PNG или WebP",
+      );
+      return;
+    }
+    setUpload(cover ? "cover" : "photos");
+    try {
+      const images: string[] = [];
+      for (const file of files) images.push(await readPhoto(file));
+      await update(
+        cover
+          ? { cover: images[0] }
+          : { photos: [...latest.current.photos, ...images] },
+      );
+    } catch {
+      notify("Не удалось прочитать фотографии");
+    } finally {
+      setUpload(null);
+    }
+  }
+  function reorderPhoto(from: number, to: number) {
+    const photos = [...latest.current.photos];
+    if (loading || from === to || !photos[from] || !photos[to]) return;
+    photos.splice(to, 0, ...photos.splice(from, 1));
+    void update({ photos });
+  }
   function photos(cover: boolean) {
     const items = cover ? (club.cover ? [club.cover] : []) : club.photos;
     return (
-      <div className="cab-photos">
+      <div
+        className="cab-photos"
+        data-dragging={!cover && dragging}
+        onDragOver={(e) => {
+          if (cover) return;
+          e.preventDefault();
+          if (
+            !loading &&
+            (sourcePhoto.current !== null ||
+              e.dataTransfer.types.includes("Files"))
+          )
+            setDragging(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+            setDragging(false);
+        }}
+        onDrop={(e) => {
+          if (cover) return;
+          e.preventDefault();
+          setDragging(false);
+          const from = sourcePhoto.current;
+          sourcePhoto.current = null;
+          if (loading) return;
+          if (from === null) {
+            void uploadPhotos(false, Array.from(e.dataTransfer.files));
+            return;
+          }
+          const target = (e.target as HTMLElement).closest<HTMLElement>(
+            "[data-photo]",
+          );
+          const to = target ? Number(target.dataset.photo) : items.length - 1;
+          reorderPhoto(from, to);
+        }}
+      >
         {items.length < (cover ? 1 : 20) && (
           <label aria-busy={upload === (cover ? "cover" : "photos")}>
             <img
@@ -236,42 +308,54 @@ export default function Editor({
               accept="image/png,image/jpeg,image/webp"
               multiple={!cover}
               disabled={loading}
-              onChange={async (e) => {
+              onChange={(e) => {
                 const files = Array.from(e.target.files || []);
                 e.target.value = "";
-                if (!files.length) return;
-                if (
-                  files.length + items.length > 20 ||
-                  files.some((f) => !/^image\/(png|jpeg|webp)$/.test(f.type))
-                ) {
-                  notify(
-                    cover
-                      ? "Выберите фотографию JPEG, PNG или WebP"
-                      : "Выберите до 20 фотографий JPEG, PNG или WebP",
-                  );
-                  return;
-                }
-                setUpload(cover ? "cover" : "photos");
-                try {
-                  const images: string[] = [];
-                  for (const file of files) images.push(await readPhoto(file));
-                  await update(
-                    cover
-                      ? { cover: images[0] }
-                      : { photos: [...latest.current.photos, ...images] },
-                  );
-                } catch {
-                  notify("Не удалось прочитать фотографии");
-                } finally {
-                  setUpload(null);
-                }
+                void uploadPhotos(cover, files);
               }}
             />
           </label>
         )}
         {items.map((url, i) => (
-          <div key={i}>
+          <div
+            key={i}
+            data-photo={i}
+            draggable={!cover && !loading}
+            onDragStart={(e) => {
+              if (cover || loading) return;
+              sourcePhoto.current = i;
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", String(i + 1));
+            }}
+            onDragEnd={() => {
+              sourcePhoto.current = null;
+              setDragging(false);
+            }}
+          >
             <Photo alt="" src={url} />
+            {!cover && items.length > 1 && (
+              <button
+                type="button"
+                className="cab-move-photo"
+                aria-label={`Переместить фото ${i + 1} в начало`}
+                disabled={loading || i === 0}
+                onClick={() => reorderPhoto(i, 0)}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 5v14M14 6l-6 6 6 6M8 12h13" />
+                </svg>
+              </button>
+            )}
             <button
               className="cab-delete"
               aria-label="Удалить фото"
@@ -370,11 +454,6 @@ export default function Editor({
             onChange={(e) => update({ hours: e.target.value })}
           />
         </label>
-        {options("hours", [
-          "Будни 9:00–18:00",
-          "Ежедневно 10:00–18:00",
-          "Выходные 10:00–18:00",
-        ])}
       </div>
       <Address
         club={{ ...club, point }}
@@ -630,7 +709,9 @@ export default function Editor({
           <small role="status" key={status}>
             {loading ? "Загрузка…" : status}
           </small>
-          <span className="cab-badge">{club.status}</span>
+          <span className="cab-badge" data-status={club.status}>
+            {club.status}
+          </span>
           <Button variant="gray" onClick={togglePreview}>
             {preview ? "Редактировать" : "Предпросмотр"}
           </Button>

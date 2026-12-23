@@ -27,7 +27,7 @@ it("берёт преподавателя из услуги и учитывае�
   lesson.fields["Преподаватель"] = club.team[1].id;
   expect(teacher(club, lesson)).toBe("Мария Соколова");
 });
-it("исключает телефон, некорректные ссылки и пустые контакты из публичной карточки", () => {
+it("исключает некорректные ссылки и пустые контакты из публичной карточки", () => {
   const club = draft("test");
   club.contacts = [
     { kind: "Номер телефона", value: "+70000000000" },
@@ -36,6 +36,7 @@ it("исключает телефон, некорректные ссылки и 
     { kind: "ВКонтакте", value: "" },
   ];
   expect(publicContacts(club).map((c) => c.href)).toEqual([
+    "tel:+70000000000",
     "https://example.org/",
   ]);
 });
@@ -140,4 +141,16 @@ it("группирует по календарным неделям и меся�
       expect(summary.filtered).toEqual(daily.filtered);
     }
   }
+});
+
+it("показывает полный номер ссылкой для звонка и скрывает неполный", () => {
+  const club = draft("test");
+  club.contacts = [
+    { kind: "Номер телефона", value: "+7 (900) 123-45-67" },
+  ];
+  expect(publicContacts(club)).toMatchObject([
+    { text: "+7 (900) 123-45-67", href: "tel:+79001234567" },
+  ]);
+  club.contacts[0].value = "+7 (900)";
+  expect(publicContacts(club)).toEqual([]);
 });

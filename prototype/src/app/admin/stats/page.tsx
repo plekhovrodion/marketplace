@@ -1,4 +1,5 @@
 "use client";
+import { useMobile } from "@/lib/useMobile";
 import EmptyState from "../EmptyState";
 import { StatsFilters } from "./StatsFilters";
 
@@ -33,6 +34,7 @@ const headings = [
 ];
 
 export default function Stats() {
+  const mobile = useMobile();
   const [metric, setMetric] = useState(0);
   const [granularity, setGranularity] = useState<Granularity>("day");
   const [org, setOrg] = useState("");
@@ -67,7 +69,7 @@ export default function Stats() {
           metric === 2 ? item.visits : item.count,
         );
         const max = Math.max(...units, 1);
-        const step = Math.ceil(chart.length / 10);
+        const step = Math.ceil(chart.length / (mobile ? 5 : 10));
         return (
           <>
             <h1>Статистика</h1>

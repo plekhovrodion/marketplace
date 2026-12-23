@@ -41,7 +41,8 @@ export function metroAt(point: {
       distance = d;
     }
   }
-  if (!nearest) return null;
+  // The bundled metro dataset only covers Moscow and its suburbs.
+  if (!nearest || distance > 30) return null;
   const { walk, car } = travel(distance);
   return {
     stationId: nearest.id,

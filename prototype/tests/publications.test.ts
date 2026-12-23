@@ -47,3 +47,25 @@ it("отделяет стоимость пробного занятия от о�
   expect(none.trial).toBe(false);
   expect(none.trialPrice).toBeUndefined();
 });
+
+it("переносит добавленные контакты в каталог вместе с номером телефона", () => {
+  const item = catalogClub("local-test", {
+    ...published,
+    contacts: [
+      { kind: "Веб-сайт", value: "club.example.org" },
+      { kind: "ВКонтакте", value: "@test_club" },
+      { kind: "Электронная почта", value: "club@example.org" },
+      { kind: "MAX", value: "max.ru/test" },
+      { kind: "RUTUBE", value: "rutube.ru/channel/123" },
+      { kind: "Номер телефона", value: "+79000000000" },
+    ],
+  });
+  expect(item).toMatchObject({
+    phone: "+79000000000",
+    site: "https://club.example.org/",
+    vk: "https://vk.com/test_club",
+    email: "club@example.org",
+    max: "https://max.ru/test",
+    rutube: "https://rutube.ru/channel/123",
+  });
+});

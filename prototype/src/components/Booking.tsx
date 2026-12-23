@@ -1,15 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { HistorySlot, useApplications } from "./Applications";
 import { useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
 import { useMobile } from "@/lib/useMobile";
 import { ArrowButton, Button } from "./Button";
 import { canBookDate, CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
-import { doneHref } from "@/lib/base";
 import { PhoneInput } from "./PhoneInput";
 
-export type BookingClub = { id: string; name: string; address: string; lat: number; lng: number; trial: boolean; trialPrice?: number; price: number; photo: string };
+export type BookingClub = { slug: string; id: string; name: string; address: string; lat: number; lng: number; trial: boolean; trialPrice?: number; price: number; photo: string };
 export type Booking = {
   kind: "trial" | "lead";
   clubId: string;
@@ -33,7 +32,7 @@ function SlotButton({ selected, onClick, children }: { selected: boolean; onClic
 }
 
 export function Booking({ club, week, kind: initialKind }: { club: BookingClub; week: ([number, number] | null)[]; kind: Booking["kind"] }) {
-  const router = useRouter();
+  const {save} = useApplications();
   const [kind, setKind] = useState(initialKind);
   // на телефоне в ряд помещается 5 дней
   const VISIBLE = useMobile() ? 5 : 7;
@@ -79,13 +78,8 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
       kind, clubId: club.id, date: kind === "trial" && sel ? iso(sel) : null, part: kind === "trial" ? part?.id ?? null : null,
       parentName: name.trim(), contact, channel, comment: comment.trim(), at: Date.now(),
     };
-    try {
-      sessionStorage.setItem(`proto.booking.${club.id}`, JSON.stringify(b));
-    } catch {
-      /* приватный режим */
-    }
     await new Promise((r) => setTimeout(r, 600)); // «отправка»
-    router.push(doneHref(club.id));
+    save(club, b);
   };
 
   const contacts = (
@@ -236,6 +230,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
             {sending ? "Отправляем…" : "Отправить заявку"}
           </Button>
         </div>
+        <HistorySlot />
       </aside>
     </div>
   );

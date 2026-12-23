@@ -6,10 +6,14 @@ import {
   watchPublications,
   type Club as Profile,
 } from "@/app/admin/model";
+import { publicContacts } from "@/app/admin/editor/presentation";
 import { CATEGORIES, type Club } from "./catalog";
 
 export function catalogClub(id: string, c: Profile): Club {
   if (!c.point) throw new Error("Не указан адрес на карте");
+  const contacts = publicContacts(c);
+  const link = (icon: string) =>
+    contacts.find((item) => item.icon === icon)?.href ?? null;
   const cats = c.directions.map(
     (name) => CATEGORIES.find((k) => k.name === name)?.slug ?? name,
   );
@@ -35,9 +39,12 @@ export function catalogClub(id: string, c: Profile): Club {
     reviews: null,
     photoSet: "",
     photos: [c.cover, ...c.photos].filter(Boolean),
-    phone: null,
-    site: null,
-    vk: null,
+    phone: link("phone")?.slice(4) ?? null,
+    site: link("web"),
+    vk: link("vk"),
+    max: link("max"),
+    rutube: link("rutube"),
+    email: link("mail")?.slice(7) ?? null,
     tg: null,
     wa: null,
   };

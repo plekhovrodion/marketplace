@@ -31,7 +31,7 @@ export default function Login() {
             });
             location.replace(
               asset(
-                /^\/admin\/(?:editor\/|clubs\/|access\/|support\/|requests\/|stats\/|club\/)?(?:\?.*)?$/.test(
+                /^\/admin\/(?:editor\/|clubs\/|support\/|requests\/|stats\/|club\/)?(?:\?.*)?$/.test(
                   next,
                 )
                   ? next

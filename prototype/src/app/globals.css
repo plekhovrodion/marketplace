@@ -776,15 +776,6 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .sort-pop button:hover { background: var(--surface); }
 .sort-pop svg { color: var(--purple); flex: none; }
 
-/* экраны уже 1024 px пока не поддерживаем */
-.small-screen { display: none; }
-@media (max-width: 1023px) {
-  .small-screen { display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px max(32px, calc(50% - 220px)); background: #fff; text-align: center; color: var(--muted); font-size: 18px; line-height: 26px; }
-  .small-screen img { margin-bottom: 16px; }
-  .small-screen b { color: var(--ink); font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 32px; line-height: 36px; }
-  body:has(.small-screen) { overflow: hidden; }
-}
-
 .fpop-fixed { position: fixed; z-index: 60; right: auto; }
 .chip-badge { border-radius: 8px; }
 

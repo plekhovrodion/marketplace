@@ -4,7 +4,8 @@ import { MetroRoute } from "@/components/MetroRoute";
 import { MapSkeleton, SuggestionSkeleton } from "@/components/Skeleton";
 import { LimitedInput } from "./Limited";
 import { useMemo, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { closeDialog } from "../motion";
+import { Button, CloseButton } from "@/components/Button";
 import { apiFetch, findHouse, useData } from "@/lib/api";
 import { CITY, km } from "@/lib/catalog";
 import { asset } from "@/lib/base";
@@ -18,11 +19,16 @@ export default function Address({
   club,
   update,
   invalid,
+  expanded = false,
 }: {
+  expanded?: boolean;
   invalid: boolean;
   club: Club;
   update: (patch: Partial<Club>) => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [draft, setDraft] = useState<Club | null>(null);
+  const listId = expanded ? "cab-dialog-places" : "cab-places";
   const data = useData();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<VKMap | null>(null);
@@ -68,7 +74,7 @@ export default function Address({
       setPending(!local.size);
       try {
         const response = await apiFetch(
-          "/api/suggest?q=" + encodeURIComponent(club.address),
+          "/api/suggest?scope=all&q=" + encodeURIComponent(club.address),
         );
         const { items } = (await response.json()) as { items: Place[] };
         if (!current) return;
@@ -111,7 +117,7 @@ export default function Address({
           [start.lng, start.lat],
           initial.current ? 16 : 11,
           true,
-          false,
+          expanded,
         );
         map.current = m;
         m.on("error", () => {
@@ -124,11 +130,14 @@ export default function Address({
           }
         });
         let picking = false;
-        m.on("dragstart", () => {
+        const startPicking = () => {
+          setOpen(false);
           picking = true;
-        });
+          if (expanded) latest.current.update({ point: null });
+        };
+        m.on("dragstart", startPicking);
         m.on("click", (e) => {
-          picking = true;
+          startPicking();
           m.easeTo({ center: e.lngLat, duration: 260 });
         });
         m.on("movestart", () => {
@@ -143,6 +152,7 @@ export default function Address({
           const ctrl = new AbortController();
           controller.current = ctrl;
           setHint("Ищем ближайший дом…");
+          setOpen(false);
           const house = await findHouse(pin, ctrl.signal).catch(() => null);
           if (disposed || ctrl.signal.aborted) return;
           let best = 0.1;
@@ -184,7 +194,7 @@ export default function Address({
       map.current?.remove();
       map.current = null;
     };
-  }, [retry]);
+  }, [retry, expanded]);
   // Programmatic centering must not trigger reverse geocoding or overwrite a typed address.
   useEffect(() => {
     const m = map.current;
@@ -204,11 +214,13 @@ export default function Address({
           role="combobox"
           aria-invalid={invalid}
           autoComplete="off"
-          placeholder="Улица, дом"
+          placeholder="Город, улица, дом"
           value={club.address}
           aria-expanded={open && (pending || !!suggestions.length)}
-          aria-controls="cab-places"
-          aria-activedescendant={active >= 0 ? "place-" + active : undefined}
+          aria-controls={listId}
+          aria-activedescendant={
+            active >= 0 ? listId + "-" + active : undefined
+          }
           onChange={(e) => {
             controller.current?.abort();
             setHint("");
@@ -218,7 +230,10 @@ export default function Address({
           onBlur={() => setOpen(false)}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              setOpen(false);
+            }
             if (!open || !suggestions.length) return;
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
               e.preventDefault();
@@ -229,17 +244,19 @@ export default function Address({
                   suggestions.length,
               );
             }
-            if (e.key === "Enter")
+            if (e.key === "Enter") {
+              e.preventDefault();
               choose(suggestions[active] || suggestions[0]);
+            }
           }}
         />
       </label>
       {open && (pending || !!suggestions.length) && (
-        <div role="listbox" id="cab-places" aria-busy={pending}>
+        <div role="listbox" id={listId} aria-busy={pending}>
           {pending && <SuggestionSkeleton />}
           {suggestions.map((s, i) => (
             <button
-              id={"place-" + i}
+              id={listId + "-" + i}
               role="option"
               key={s.title}
               aria-selected={i === active}
@@ -285,7 +302,72 @@ export default function Address({
             />
           </>
         )}
+        {!expanded && (
+          <Button
+            variant="plain"
+            className="cab-expand-map"
+            aria-label="Развернуть карту"
+            title="Развернуть карту"
+            onClick={() => {
+              setDraft(club);
+              dialog.current?.showModal();
+            }}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            </svg>
+          </Button>
+        )}
       </div>
+      {!expanded && (
+        <dialog
+          ref={dialog}
+          className="cab-dialog cab-address-dialog"
+          aria-label="Адрес кружка"
+          onClose={() => setDraft(null)}
+          onCancel={(e) => {
+            e.preventDefault();
+            closeDialog(dialog.current);
+          }}
+        >
+          <CloseButton onClick={() => closeDialog(dialog.current)} />
+          <h2 className="display">Адрес кружка</h2>
+          {draft && (
+            <>
+              <Address
+                expanded
+                club={draft}
+                update={(patch) =>
+                  setDraft((prev) => prev && { ...prev, ...patch })
+                }
+                invalid={false}
+              />
+              <Button
+                disabled={!draft.point || !draft.address.trim()}
+                onClick={() => {
+                  manualPin.current = null;
+                  controller.current?.abort();
+                  setHint("");
+                  update({ address: draft.address, point: draft.point });
+                  closeDialog(dialog.current);
+                }}
+              >
+                Выбрать адрес
+              </Button>
+            </>
+          )}
+        </dialog>
+      )}
       {hint && <small role="status">{hint}</small>}
     </div>
   );

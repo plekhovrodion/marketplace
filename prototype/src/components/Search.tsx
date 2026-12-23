@@ -145,7 +145,7 @@ export function SearchField({ placeholder, className = "", value, onValue, onQue
               else if (e.key === "ArrowUp") (e.preventDefault(), setHi((h) => Math.max(-1, h - 1)));
               else if (e.key === "Escape") close();
             }}
-            placeholder={placeholder}
+            placeholder={mobile && button ? (open ? "Найти кружок" : "Найти кружок или адрес") : placeholder}
             aria-label="Поиск кружков"
             enterKeyHint="search"
             autoComplete="off"

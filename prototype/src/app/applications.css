@@ -1,0 +1,114 @@
+.sent-label {
+  display: inline-flex;
+  color: #20a65b;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.h1 .sent-label { margin: 0 0 0 10px; }
+.h1 .sent-label svg { width: 30px; height: 30px; }
+.history-trigger {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 35;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 18px;
+  box-shadow: 0 4px 20px #362f7326;
+}
+.history-trigger span {
+  padding: 0 8px;
+  border-radius: 20px;
+  color: var(--purple);
+  background: white;
+  font-size: 16px;
+}
+body:has(.history-trigger) .home + .footer {
+  padding-right: max(260px, var(--pad));
+}
+body:has(.history-trigger) .profile footer {
+  padding-right: 220px;
+}
+body:has(.history-dialog[open]) {
+  overflow: hidden;
+}
+.history-dialog {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 64px);
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 24px;
+  overscroll-behavior: contain;
+}
+.history-dialog::backdrop {
+  background: #211b4d80;
+}
+.history-dialog > div {
+  padding: 0 32px 8px;
+}
+.history-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0 12px;
+  background: white;
+  position: sticky;
+  top: 0;
+}
+.history-dialog ul {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+.history-dialog li {
+  display: grid;
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.history-name {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.history-name:hover {
+  color: var(--purple);
+}
+.history-name span {
+  font-size: 28px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .history-dialog[open] {
+    animation: modal-in 0.21s ease-out;
+  }
+  .history-trigger {
+    animation: rise 0.22s ease-out;
+  }
+}
+body:has(.history-trigger) .book {
+  padding-bottom: 100px;
+}
+.history-slot {
+  display: contents;
+}
+@media (max-height: 760px) {
+  .profile .aside:has(.history-trigger) {
+    gap: 12px;
+  }
+  :is(.aside, .booking-aside) .history-trigger {
+    position: static;
+    display: flex;
+    padding-block: 10px;
+    margin: 0 0 0 auto;
+    align-self: flex-end;
+  }
+}

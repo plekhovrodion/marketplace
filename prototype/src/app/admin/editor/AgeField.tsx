@@ -19,7 +19,7 @@ export function AgeField({
         label={label}
         value={value || ""}
         required={required}
-        placeholder="Выберите возраст"
+        placeholder="Возраст"
         onChange={onChange}
         options={ages.map((age) => ({ value: age, label: age }))}
       />

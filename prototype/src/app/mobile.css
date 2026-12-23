@@ -1,0 +1,308 @@
+@media (max-width: 1023px) {
+  .hero-search.sf-open {
+    max-width: 100%;
+  }
+  .catalog .panel {
+    width: min(46vw, 420px);
+    padding-inline: 16px;
+  }
+  .catalog .cat-bar {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .catalog-navigation {
+    margin-top: 16px;
+  }
+  .catalog .cards2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 656px;
+    margin-inline: auto;
+    gap: 24px;
+  }
+  .book .booking-aside {
+    position: static;
+  }
+  .reward-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .wrap {
+    --pad: 16px;
+  }
+  .hero .hero-map-expand {
+    width: min(312px, calc(100% - 32px));
+    bottom: 24px;
+    height: 48px;
+  }
+  .hero-search:not(.sf-open) .sf-box:not(.sf-filled) {
+    padding-left: 16px;
+  }
+  .hero-search.sf-full {
+    width: auto;
+    margin: 0;
+  }
+  .home .dir-tile {
+    padding: 16px;
+  }
+  .footer {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .catalog .panel {
+    width: 100%;
+    padding-inline: 0;
+  }
+  .catalog .cat-bar {
+    margin: 0;
+    padding: 0;
+  }
+  .catalog .cat-top {
+    padding: 12px 12px 12px 64px;
+  }
+  .catalog .catalog-navigation {
+    position: fixed;
+    z-index: 32;
+    top: 12px;
+    left: 12px;
+    margin: 0;
+  }
+  .catalog-navigation .logo {
+    display: none;
+  }
+  .catalog-navigation .compact-header,
+  .catalog .page-back,
+  .catalog .catalog-filter-button {
+    width: 44px;
+    height: 48px;
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+    border-radius: 12px;
+    background: white;
+  }
+  .catalog.v-list :is(.page-back, .catalog-filter-button) {
+    background: var(--surface);
+  }
+  .catalog .cat-bar .sf-box {
+    height: 48px;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .catalog .cat-bar .sf-box input {
+    font-size: 16px;
+  }
+  .catalog .map-wrap::after {
+    display: none;
+  }
+  .catalog .cards2 {
+    row-gap: 20px;
+  }
+  .catalog .card-photo {
+    aspect-ratio: 1.65;
+  }
+  .catalog .cat-more {
+    width: calc(100% - 32px);
+    margin: 20px auto;
+  }
+  .m-card .card-photo {
+    width: min(28vw, 112px);
+  }
+  .m-card .card-price small {
+    display: block;
+    margin: 0;
+  }
+  .modal-backdrop:has(.filters-modal) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modal.filters-modal {
+    width: 100%;
+    max-height: 94dvh;
+  }
+  .filters-modal .modal-head {
+    padding: 20px 16px 12px;
+  }
+  .filters-modal .modal-head .h3 {
+    font-size: 32px;
+    line-height: 36px;
+  }
+  .filters-modal .filters-modal-body {
+    padding: 8px 16px 20px;
+  }
+  .filters-modal .modal-foot {
+    margin: 0;
+    gap: 8px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .filters-modal .modal-foot .btn {
+    min-width: 0;
+    font-size: 16px;
+    padding-inline: 10px;
+  }
+  .filters-modal .chips-num .chip {
+    width: 100%;
+    min-width: 0;
+  }
+  .wrap > .compact-header,
+  .wrap:has(+ main .rewards) > .compact-header {
+    margin: 20px 0 28px;
+  }
+  .book .fields,
+  .reward-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book .fields {
+    gap: 16px;
+  }
+  .book .h1,
+  .reward-success .h1,
+  .rewards h2 {
+    font-size: 34px;
+    line-height: 36px;
+  }
+  .book .h1 {
+    margin-bottom: 24px;
+  }
+  .book .step-head h2,
+  .book .summary h2 {
+    font-size: 28px;
+    line-height: 30px;
+  }
+  .book .step-head {
+    margin-bottom: 16px;
+  }
+  .book .step,
+  .book .booking-opt-in {
+    margin-bottom: 20px;
+  }
+  .book .slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book .slots-time .slot {
+    padding: 12px 4px;
+    font-size: 16px;
+  }
+  .book .date {
+    padding-inline: 0;
+  }
+  .book .booking-opt-in {
+    align-items: flex-start;
+    font-size: 16px;
+  }
+  .reward-success {
+    padding: 20px 16px;
+    font-size: 16px;
+  }
+  .reward {
+    padding: 20px;
+  }
+  .reward .btn {
+    margin-top: 24px;
+    font-size: 16px;
+  }
+  .history-trigger.btn {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    right: 12px;
+    padding: 10px;
+    width: 48px;
+    height: 48px;
+    font-size: 0;
+    gap: 0;
+    border-radius: 50%;
+  }
+  .history-trigger.btn span {
+    position: absolute;
+    top: -5px;
+    right: -4px;
+    font-size: 12px;
+  }
+  .history-dialog > div {
+    padding: 0 18px 4px;
+  }
+  .history-dialog header {
+    padding-top: 18px;
+  }
+  .history-name {
+    font-size: 18px;
+  }
+  body:has(.sf-full, .m-card, .modal-backdrop)
+    :is(.history-trigger, .view-toggle, .catalog-navigation) {
+    display: none;
+  }
+  .booking-aside .history-trigger.btn,
+  .profile .aside .history-trigger.btn {
+    position: static;
+    margin: 16px 0 0 auto;
+  }
+  .sf.sf-full {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    width: 100%;
+    min-height: 0;
+    animation: none;
+  }
+  .sf.sf-full .sf-menu {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+  .sf.sf-full .sf-box {
+    background: var(--surface);
+    padding-inline: 10px;
+  }
+  .sf.sf-full .sf-menu button {
+    padding-inline: 10px;
+  }
+  .cat-bar:has(.sf-full) .catalog-filter-button {
+    display: none;
+  }
+  .btn.view-toggle {
+    inset-inline: 0;
+    width: max-content;
+    margin-inline: auto;
+    translate: none;
+  }
+  .btn.view-toggle:hover {
+    translate: none;
+  }
+  .book .slots-time .slot:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .profile .history-slot,
+  .booking-aside .history-slot {
+    display: block;
+    order: 1;
+  }
+  .profile .aside .history-trigger.btn,
+  .booking-aside .history-trigger.btn {
+    width: fit-content;
+    height: auto;
+    font-size: 16px;
+    padding: 10px 14px;
+    gap: 8px;
+    border-radius: 12px;
+    margin: 0 auto;
+  }
+  .booking-aside .history-slot {
+    margin-top: 16px;
+  }
+  .history-slot .history-trigger.btn span {
+    position: static;
+  }
+  .history-slot:empty {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .filters-modal .modal-foot .btn {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .hero-search .sf-box input {
+    font-size: 16px;
+  }
+}

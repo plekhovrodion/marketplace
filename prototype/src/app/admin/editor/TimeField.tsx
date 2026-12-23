@@ -92,9 +92,7 @@ export function TimeField({
           required
           pattern={pattern}
           value={value}
-          placeholder={
-            label === "Начало" ? "Например, 16:00" : "Например, 17:00"
-          }
+          placeholder={label === "Начало" ? "16:00" : "17:00"}
           aria-controls={id}
           aria-expanded={open}
           aria-autocomplete="none"

@@ -20,7 +20,7 @@ const links = [
 ];
 const key = "cab.request-results.v1";
 type Props = {
-  section: "" | "requests" | "stats" | "support" | "access";
+  section: "" | "requests" | "stats" | "support";
   children: (
     rows: RequestRow[],
     finish: (n: number, value: Result) => void,
@@ -80,14 +80,6 @@ export default function Sidebar({ section, children }: Props) {
               {path === "requests" && count > 0 && <b key={count}>{count}</b>}
             </Link>
           ))}
-          {!!account.manager && (
-            <Link
-              href="/admin/access/"
-              aria-current={section === "access" ? "page" : undefined}
-            >
-              Доступы кружков
-            </Link>
-          )}
         </nav>
         <footer>
           <span>{account.login}</span>

@@ -10,7 +10,6 @@ import { MetroRoute } from "./MetroRoute";
 import { metroAt } from "@/lib/metro";
 import { ILocation } from "./icons";
 import { dismiss } from "./dismiss";
-import { Header } from "./Header";
 import { useAddress } from "./AddressProvider";
 import { ArrowButton, Button, CloseButton } from "./Button";
 import { asset } from "@/lib/base";
@@ -31,6 +30,16 @@ const TABS: [string, string][] = [
 export function ClubTabs({ showContacts, visible }: { showContacts: boolean; visible?: string[] }) {
   const tabs = TABS.filter(([id]) => visible ? visible.includes(id) : (id !== "contacts" || showContacts));
   const [on, setOn] = useState("about");
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = nav.current;
+    const tab = bar?.querySelector<HTMLElement>(".on");
+    if (!bar || !tab || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollTo({
+      left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [on]);
   useEffect(() => {
     const h = () => {
       let cur = tabs[0]?.[0] ?? "";
@@ -45,7 +54,7 @@ export function ClubTabs({ showContacts, visible }: { showContacts: boolean; vis
     return () => window.removeEventListener("scroll", h);
   }, [tabs]);
   return (
-    <nav className="tabs">
+    <nav ref={nav} className="tabs">
       {tabs.map(([id, label]) => (
         <a key={id} href={`#${id}`} className={on === id ? "on" : ""} aria-current={on === id ? "location" : undefined}
           onClick={event => {
@@ -170,7 +179,7 @@ function Popup({ kind, close, children }: { kind: string; close: () => void; chi
     <dialog ref={ref} className={kind} aria-labelledby={kind + "-title"} onClose={close} onCancel={e => { e.preventDefault(); dismiss(ref.current); }}
       onClick={e => { if (e.target === e.currentTarget) dismiss(ref.current); }}>
       <div>
-        {kind !== "location-dialog" && <CloseButton onClick={() => dismiss(ref.current)} />}
+        <CloseButton onClick={() => dismiss(ref.current)} />
         {children}
       </div>
     </dialog>
@@ -276,7 +285,7 @@ export function ClubAddress({ club }: { club: AddressClub }) {
   const [big, setBig] = useState(false);
   const points: MapPoint[] = [[club.id, club.lat, club.lng, ""]];
   const metro = metroAt({ ...club, catalogId: club.id });
-  const label = /^Москва(?:,|$)/i.test(club.address) ? club.address : `Москва, ${club.address}`;
+  const label = club.address;
   const metroRoute = metro && <MetroRoute metro={metro} />;
   return (
     <section id="address">
@@ -294,17 +303,13 @@ export function ClubAddress({ club }: { club: AddressClub }) {
         </div>
       </div>
       {big && <Popup kind="location-dialog" close={() => setBig(false)}>
-        <div className="location-header">
-          <Header back="/" onBack={() => dismiss(document.querySelector<HTMLDialogElement>(".location-dialog[open]"))} />
-          <h2 id="location-dialog-title" className="sr-only">Адрес кружка {club.name}</h2>
-        </div>
+        <h2 className="display" id="location-dialog-title">Адрес кружка</h2>
         <div className="map-details">
-          <div><p className="fact-label">Адрес</p><p>{label}</p></div>
-          {metroRoute && <div><p className="fact-label">Как добраться</p>{metroRoute}</div>}
-          <div><p className="fact-label">Время работы</p>{club.hours}</div>
+          <div><p className="fact-label">Адрес</p><p>{label.replace(/, (\d[^,]*)$/, ",\u00a0$1")}</p>{metroRoute}</div>
+          {club.hours && <div><p className="fact-label">Время работы</p>{club.hours}</div>}
         </div>
         <div className="location-map">
-          <MapView center={club} zoom={13} points={points} clubPin home={address} onLocate={() => locate()} fit={false} />
+          <MapView center={club} zoom={16} points={points} clubPin home={address} onLocate={() => locate()} fit={false} />
         </div>
       </Popup>}
     </section>

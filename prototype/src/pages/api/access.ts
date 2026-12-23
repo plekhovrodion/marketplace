@@ -74,30 +74,6 @@ export default async function access(
       cookie(next, lifetime);
       return res.json({ login, manager: user.manager });
     }
-    if (!session?.manager) return res.status(403).end();
-    if (action === "list")
-      return res.json(
-        db
-          .prepare("SELECT login FROM accounts WHERE manager=0 ORDER BY login")
-          .all(),
-      );
-    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(login))
-      return res.status(400).end();
-    if (action === "issue" || action === "reset") {
-      const secret = randomBytes(15).toString("base64url");
-      const salt = randomBytes(16).toString("hex");
-      const hash = (await derive(secret, salt, 64)) as Buffer;
-      const changed = db
-        .prepare(
-          action === "issue"
-            ? "INSERT OR IGNORE INTO accounts(salt,digest,login) VALUES (?,?,?)"
-            : "UPDATE accounts SET salt=?,digest=? WHERE login=? AND manager=0",
-        )
-        .run(salt, hash, login);
-      if (!changed.changes) return res.status(409).end();
-      db.prepare("DELETE FROM sessions WHERE login=?").run(login);
-      return res.json({ login, password: secret });
-    }
     res.status(400).end();
   } finally {
     db.close();

@@ -21,7 +21,7 @@ export function useOwner() {
 }
 
 export async function access<T>(
-  action: string,
+  action: "login" | "session" | "logout",
   payload: Record<string, string> = {},
 ): Promise<T> {
   if (process.env.NEXT_PUBLIC_OWNER_API !== "1")
@@ -35,10 +35,8 @@ export async function access<T>(
     throw new Error(
       (
         {
-          400: "Используйте от 3 до 32 латинских букв, цифр или знаков . _ -",
           401: "Неверный логин или пароль",
           403: "Нет доступа",
-          409: "Логин уже занят",
           429: "Слишком много попыток. Повторите через минуту.",
         } as Record<number, string>
       )[response.status] || "Сервис входа временно недоступен",
@@ -69,8 +67,6 @@ export function SessionGate({ children }: { children: ReactNode }) {
             "/admin/login/?next=" +
               encodeURIComponent(path + "/" + location.search),
           );
-        else if (path === "/admin/access" && !user.manager)
-          router.replace("/admin/");
       } catch {
         if (current) setFailed(true);
       }
@@ -96,8 +92,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
         </button>
       </div>
     );
-  if (!account || (path === "/admin/access" && !account.manager))
-    return <AdminLoading />;
+  if (!account) return <AdminLoading />;
   return (
     <Session.Provider key={account.login} value={account}>
       {children}

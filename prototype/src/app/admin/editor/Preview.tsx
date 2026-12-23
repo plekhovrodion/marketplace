@@ -1,3 +1,4 @@
+import { SentLabel } from "@/components/Applications";
 import { Header } from "@/components/Header";
 import { useEffect, useRef } from "react";
 import {
@@ -102,7 +103,10 @@ export default function Preview({
                   back={"/catalog/?focus=" + encodeURIComponent(publicId)}
                 />
               )}
-              <h1 className="h1">{name}</h1>
+              <h1 className="h1">
+                {name}
+                {publicId && <SentLabel clubId={publicId} />}
+              </h1>
             </div>
             <Gallery photos={photos} name={name} source={(url) => url} />
             {!!sections.length && (
@@ -126,7 +130,12 @@ export default function Preview({
                 <h2 className="h3">Контакты</h2>
                 <div className="contacts">
                   {contacts.map(({ icon, text, href, kind }, i) => (
-                    <a key={i} href={href} target="_blank" rel="noreferrer">
+                    <a
+                      key={i}
+                      href={href}
+                      target={href.startsWith("http") ? "_blank" : undefined}
+                      rel="noreferrer"
+                    >
                       <img
                         width={24}
                         height={24}
