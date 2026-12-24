@@ -25,7 +25,6 @@ type Result = { total: number; items: ClubItem[]; points?: MapPoint[] };
 
 const AGES = Array.from({ length: 17 }, (_, i) => i + 1);
 const MODAL_PRICES = [1000, 1500, 2000];
-const WALKS = [10, 20, 30];
 
 
 type FilterOptions = { value: Filters; pick: (patch: Partial<Filters>) => void };
@@ -59,9 +58,9 @@ function AgeChips({ value, pick }: FilterOptions) {
 }
 
 const activeCount = (f: Filters) =>
-  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.walk, f.fmt?.length || null, f.rating, f.metro?.length || null].filter(value => value != null).length;
+  [f.priceMax, f.trial, f.ageFrom ?? f.ageTo, f.fmt?.length || null, f.rating, f.metro?.length || null].filter(value => value != null).length;
 
-const SORT_NAME = { near: "Ближе ко мне", rating: "С высокой оценкой", price: "Дешевле", expensive: "Дороже" } as const;
+const SORT_NAME = { price: "Дешевле", expensive: "Дороже" } as const;
 export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:string }) {
   const publications=usePublications();
   const [focus,setFocus]=useState(focusId);
@@ -69,7 +68,11 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
   const target=focused?.live;
   const version=publications?.rows.map(row=>[row.id,row.updated].join(":")).join(",")??"";
   const { address, ready, locate } = useAddress();
-  const [f, setF] = useState<Filters>(initial);
+  const [f, setF] = useState<Filters>(() => ({
+    ...initial,
+    walk: undefined,
+    sort: initial.sort === "near" ? undefined : initial.sort,
+  }));
   const [q, setQ] = useState(initial.q ?? "");
   const [res, setRes] = useState<Result | null>(null);
   const [points, setPoints] = useState<MapPoint[]>([]);
@@ -194,7 +197,7 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
               <img src={asset("/ill/binoculars.svg")} alt="" width={128} height={96} />
               <b>Нет подходящих вариантов</b>
               Попробуйте изменить запрос или убрать часть фильтров
-              <Button variant="lav" onClick={resetAll}>
+              <Button variant="gray" onClick={resetAll}>
                 Сбросить фильтры
               </Button>
             </div>
@@ -207,7 +210,7 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
             {more && <CardSkeletons count={2} />}
           </div>
           {res && res.items.length < res.total && (
-            <Button variant="lav" block className="cat-more" onClick={loadMore} disabled={more}>
+            <Button variant="gray" block className="cat-more" onClick={loadMore} disabled={more}>
               {more ? "Загружаем…" : "Показать ещё"}
             </Button>
           )}
@@ -257,12 +260,12 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
           {view === "map" ? "Показать списком" : "На карте"}
         </Button>
       )}
-      {modal && <FiltersModal value={{ ...f }} address={!!address} onClose={() => setModal(false)} onApply={(v) => (setF(v), setModal(false))} />}
+      {modal && <FiltersModal value={{ ...f }} onClose={() => setModal(false)} onApply={(v) => (setF(v), setModal(false))} />}
     </>
   );
 }
 
-function FiltersModal({ value, address, onClose, onApply }: { value: Filters; address: boolean; onClose: () => void; onApply: (f: Filters) => void }) {
+function FiltersModal({ value, onClose, onApply }: { value: Filters; onClose: () => void; onApply: (f: Filters) => void }) {
   const backdrop = useRef<HTMLDivElement | HTMLDialogElement>(null);
   const applyAfterClose = useRef(false);
   const finish = () => applyAfterClose.current ? onApply(v) : onClose();
@@ -293,7 +296,6 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  const toggle = <K extends keyof Filters>(k: K, val: Filters[K]) => set({ [k]: v[k] === val ? undefined : val } as Partial<Filters>);
   return (
     <ResponsivePopup backdrop={backdrop} className="modal filters-modal" label="Фильтры" onClose={finish}>
         <div className="modal-head">
@@ -305,8 +307,8 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
         <div className="fgroup">
           <p>Сначала показывать</p>
           <div className="chips">
-            {(address ? ["near", "price", "expensive"] as const : ["price", "expensive"] as const).map(sort => (
-              <Chip key={sort} selected={(v.sort ?? (address ? "near" : "rating")) === sort}
+            {(["price", "expensive"] as const).map(sort => (
+              <Chip key={sort} selected={v.sort === sort}
                 onClick={() => set({ sort: v.sort === sort ? undefined : sort })}>{SORT_NAME[sort]}</Chip>
             ))}
           </div>
@@ -334,19 +336,6 @@ function FiltersModal({ value, address, onClose, onApply }: { value: Filters; ad
           <p>Возраст ребёнка, лет</p>
           <AgeChips value={v} pick={set} />
         </div>
-
-        {address && (
-          <div className="fgroup">
-            <p>Время пешком</p>
-            <div className="chips">
-              {WALKS.map((w) => (
-                <Chip key={w} selected={v.walk === w} onClick={() => toggle("walk", w)}>
-                  До {w} мин
-                </Chip>
-              ))}
-            </div>
-          </div>
-        )}
 
         {["Как проходят занятия", "Где проходят занятия"].map((heading, i) => (
           <div className="fgroup" key={heading}>

@@ -41,7 +41,7 @@ export default function DeleteDialog({
       <h2 id="delete-title">{title}</h2>
       <p id="delete-description">{description}</p>
       <div className="cab-confirm-buttons">
-        <Button variant="lav" disabled={busy} onClick={cancel}>
+        <Button variant="gray" disabled={busy} onClick={cancel}>
           Отменить
         </Button>
         <Button

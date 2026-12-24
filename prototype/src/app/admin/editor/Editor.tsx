@@ -1,6 +1,7 @@
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useOwner } from "@/app/admin/Session";
 import { useMobile } from "@/lib/useMobile";
+import { IClose } from "@/components/icons";
 import { Photo } from "@/components/Photo";
 import { LimitedInput, LimitedTextarea } from "./Limited";
 import { AgeField, validAgeRange } from "./AgeField";
@@ -87,6 +88,43 @@ export default function Editor({
   }
   const [dragging, setDragging] = useState(false);
   const [upload, setUpload] = useState<"cover" | "photos" | null>(null);
+  useEffect(() => {
+    if (!mobile || preview) return;
+    const parts = sections.map((_, i) => document.getElementById("part-" + i));
+    const nav = document.querySelector(".cab-index");
+    const update = () => {
+      const top = (nav?.getBoundingClientRect().bottom ?? 120) + 20;
+      let current = 0;
+      parts.forEach((part, i) => {
+        if (part && part.getBoundingClientRect().top <= top) current = i;
+      });
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      setActiveSection(atEnd ? parts.length - 1 : current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [mobile, preview]);
+
+  useEffect(() => {
+    if (!mobile || preview) return;
+    const item = document.getElementById("editor-tab-" + activeSection);
+    const nav = item?.parentElement;
+    if (!nav || !item) return;
+    nav.scrollTo({
+      left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [activeSection, mobile, preview]);
+
   const loading = upload !== null;
   const [submitting, setSubmitting] = useState(false);
   const publication = useRef<HTMLDialogElement>(null);
@@ -152,14 +190,7 @@ export default function Editor({
     }
     setNotice(null);
     setActiveSection(i);
-    if (mobile) {
-      document
-        .getElementById("editor-tab-" + i)
-        ?.scrollIntoView({ block: "nearest", inline: "center" });
-      window.scrollTo({ top: 0, behavior: "instant" });
-    } else {
-      document.getElementById("part-" + i)?.scrollIntoView({ block: "start" });
-    }
+    document.getElementById("part-" + i)?.scrollIntoView({ block: "start" });
     return true;
   }
   function validate() {
@@ -360,7 +391,7 @@ export default function Editor({
             }
           >
             {tag}{" "}
-            <img src={asset("/club/close.svg")} width={24} height={24} alt="" />
+            <IClose />
           </button>
         ))}
       </div>
@@ -717,37 +748,17 @@ export default function Editor({
               {notice.message}
             </div>
           )}
-          <nav
-            className="cab-index"
-            role={mobile ? "tablist" : undefined}
-            aria-label="Разделы редактирования"
-          >
+          <nav className="cab-index" aria-label="Разделы редактирования">
             {sections.map((s, i) => (
               <button
                 key={s}
                 id={"editor-tab-" + i}
                 data-error={showError(i)}
                 data-active={activeSection === i}
-                role={mobile ? "tab" : undefined}
-                aria-selected={mobile ? activeSection === i : undefined}
-                aria-controls={mobile ? "part-" + i : undefined}
-                tabIndex={mobile && activeSection !== i ? -1 : 0}
-                onKeyDown={(event) => {
-                  if (!mobile) return;
-                  let next = i;
-                  if (event.key === "ArrowRight")
-                    next = (i + 1) % sections.length;
-                  else if (event.key === "ArrowLeft")
-                    next = (i - 1 + sections.length) % sections.length;
-                  else if (event.key === "Home") next = 0;
-                  else if (event.key === "End") next = sections.length - 1;
-                  else return;
-                  event.preventDefault();
-                  if (jump(next))
-                    document
-                      .getElementById("editor-tab-" + next)
-                      ?.focus({ preventScroll: true });
-                }}
+                aria-current={
+                  mobile && activeSection === i ? "location" : undefined
+                }
+                aria-controls={"part-" + i}
                 onClick={() => jump(i)}
               >
                 {s}
@@ -774,8 +785,6 @@ export default function Editor({
                 id={"part-" + i}
                 key={i}
                 data-error={showError(i)}
-                data-active={activeSection === i}
-                role={mobile ? "tabpanel" : undefined}
                 aria-labelledby={mobile ? "editor-tab-" + i : undefined}
               >
                 {i > 0 && (

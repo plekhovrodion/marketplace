@@ -21,6 +21,12 @@ export function mapMarkers(vk: VK, map: VKMap, pin: boolean,
   const index = new Supercluster<Item, Record<never, never>>({ radius: 140, maxZoom: FULL_ZOOM - 1 });
   const markers = new Map<string, Marker>();
   let loaded = false;
+  let selected: string | undefined;
+  function highlight(marker: Marker, active: boolean) {
+    const wrapper = marker.getElement();
+    wrapper.style.zIndex = active ? "10" : "0";
+    wrapper.firstElementChild?.classList.toggle("pin-active", active);
+  }
   const clear = () => {
     markers.forEach(marker => marker.remove());
     markers.clear();
@@ -41,7 +47,9 @@ export function mapMarkers(vk: VK, map: VKMap, pin: boolean,
       const el = render(points, cluster ? props.point_count : 1);
       if (cluster) el.dataset.cluster = String(props.cluster_id);
       const [lng, lat] = feature.geometry.coordinates;
-      markers.set(key, addMarker(vk, map, [lng, lat], el, 0, pin));
+      const marker = addMarker(vk, map, [lng, lat], el, 0, pin);
+      markers.set(key, marker);
+      if (key === selected) highlight(marker, true);
     }
     for (const [key, marker] of markers) {
       if (!visible.has(key)) {
@@ -59,6 +67,15 @@ export function mapMarkers(vk: VK, map: VKMap, pin: boolean,
       })));
       loaded = true;
       update();
+    },
+    select(id?: string | null) {
+      const next = !pin && id != null ? "p" + id : undefined;
+      if (next === selected) return;
+      const previous = selected && markers.get(selected);
+      if (previous) highlight(previous, false);
+      selected = next;
+      const current = selected && markers.get(selected);
+      if (current) highlight(current, true);
     },
     expand(id: number) {
       const points = index.getLeaves(id, Infinity);

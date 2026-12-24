@@ -16,6 +16,9 @@ import { createPortal } from "react-dom";
 import { clubHref, doneHref } from "@/lib/base";
 import type { Booking, BookingClub } from "./Booking";
 import { Button, CloseButton } from "./Button";
+import { useData } from "@/lib/api";
+import { photoUrl } from "@/lib/catalog";
+import { Photo } from "./Photo";
 import { dismiss } from "./dismiss";
 
 type Application = Pick<
@@ -42,6 +45,7 @@ function read(storage: Storage, items: History) {
         typeof item.clubId !== "string" ||
         key !== prefix + item.clubId ||
         !Number.isFinite(item.at) ||
+        Math.abs(item.at) > 8.64e15 ||
         !["lead", "trial"].includes(item.kind)
       )
         continue;
@@ -174,25 +178,12 @@ function HistoryButton({
   const close = () => dismiss(ref.current);
   const trigger = (
     <Button
+      variant="white"
       className="history-trigger"
       aria-label={`Мои заявки (${items.size})`}
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
     >
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="4" y="3" width="16" height="18" rx="4" />
-        <path d="m8 12 3 3 5-6" />
-      </svg>
       Мои заявки <span>{items.size}</span>
     </Button>
   );
@@ -220,36 +211,65 @@ function HistoryButton({
               </h2>
               <CloseButton onClick={close} />
             </header>
-            <ul>
-              {[...items.values()]
-                .sort((a, b) => b.at - a.at)
-                .map((item) => (
-                  <li key={item.clubId}>
-                    <Link
-                      className="history-name"
-                      href={
-                        item.slug ? clubHref(item.slug) : doneHref(item.clubId)
-                      }
-                      onClick={close}
-                    >
-                      {item.name || "Открыть заявку"}{" "}
-                      <span aria-hidden="true">›</span>
-                    </Link>
-                    <time className="muted">
-                      {new Date(item.at).toLocaleString("ru-RU", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </time>
-                  </li>
-                ))}
-            </ul>
+            <HistoryList items={items} close={close} />
           </div>
         </ResponsiveDialog>
       )}
     </>
+  );
+}
+
+const day = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
+const time = new Intl.DateTimeFormat("ru-RU", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function HistoryList({ items, close }: { items: History; close: () => void }) {
+  const data = useData();
+  return (
+    <ul>
+      {[...items.values()]
+        .sort((a, b) => b.at - a.at)
+        .map((item) => {
+          const club = data?.getClub(item.clubId);
+          const cover = club && data?.photosOf(club)[0];
+          const name = item.name || club?.name || "Открыть заявку";
+          const slug = item.slug || club?.slug;
+          return (
+            <li key={item.clubId}>
+              <Link
+                className="history-entry"
+                href={slug ? clubHref(slug) : doneHref(item.clubId)}
+                onClick={close}
+              >
+                <span className="history-photo" aria-hidden="true">
+                  {name[0]}
+                  {cover && (
+                    <Photo
+                      src={photoUrl(cover)}
+                      alt=""
+                      width={64}
+                      height={64}
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                      }}
+                    />
+                  )}
+                </span>
+                <span className="history-details">
+                  <strong>{name}</strong>
+                  <time
+                    className="muted"
+                    dateTime={new Date(item.at).toISOString()}
+                  >
+                    {day.format(item.at)} в {time.format(item.at)}
+                  </time>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+    </ul>
   );
 }

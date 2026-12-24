@@ -494,7 +494,7 @@
   > .cab-options
   button[aria-pressed="true"] {
   color: var(--ink);
-  background: #6656f70d;
+  background: var(--surface);
 }
 
 .cab-pair > label,
@@ -1045,7 +1045,7 @@ body:has(.cab-dialog[open]) {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.cab-tags .cab-options img {
+.cab-tags .cab-options svg {
   flex: none;
 }
 .cab-count {

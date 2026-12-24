@@ -18,7 +18,7 @@ export function MapControls({ clubIcons, zoomBy, onLocate, locateLabel = "Опр
       </div>
       {onLocate && (
         <Button variant="plain" className="map-ctl-btn" onClick={onLocate} aria-label={locateLabel} title={locateLabel}>
-          {clubIcons ? <img src={asset("/club/navigate.svg")} alt="" /> : <ILocate />}
+          <ILocate />
         </Button>
       )}
     </div>

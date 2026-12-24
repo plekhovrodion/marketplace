@@ -93,16 +93,13 @@ export default function Preview({
   ].filter(Boolean);
   return (
     <div className={publicId ? "profile wrap" : "profile wrap cab-preview"}>
+      {publicId && (
+        <Header hint="club" back={"/catalog/?focus=" + encodeURIComponent(publicId)} />
+      )}
       <main>
         <div className="club">
           <div className="club-main">
             <div className="profile-heading">
-              {publicId && (
-                <Header
-                  hint="club"
-                  back={"/catalog/?focus=" + encodeURIComponent(publicId)}
-                />
-              )}
               <h1 className="h1">
                 {name}
 

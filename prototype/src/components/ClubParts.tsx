@@ -30,7 +30,7 @@ export function BackToTop() {
     <Button variant="plain" className="club-back-top" aria-label="Наверх" title="Наверх"
       onClick={() => {
         window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-        document.querySelector<HTMLElement>(".profile-heading .page-back")?.focus({ preventScroll: true });
+        document.querySelector<HTMLElement>(".profile > .compact-header .page-back")?.focus({ preventScroll: true });
       }}>
       <img src={asset("/icons/back.svg")} width={24} height={24} alt="" />
     </Button>
@@ -64,9 +64,12 @@ export function ClubTabs({ showContacts, visible }: { showContacts: boolean; vis
   useEffect(() => {
     const h = () => {
       let cur = tabs[0]?.[0] ?? "";
+      const bar = nav.current;
+      if (!bar) return;
+      const threshold = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + 24;
       for (const [id] of tabs) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < (visible ? 210 : 140)) cur = id;
+        if (el && el.getBoundingClientRect().top < threshold) cur = id;
       }
       setOn(cur);
     };
@@ -81,7 +84,6 @@ export function ClubTabs({ showContacts, visible }: { showContacts: boolean; vis
           onClick={event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            if (!visible) history.replaceState(history.state, "", `#${id}`);
             document.getElementById(id)?.scrollIntoView({ block: "start" });
           }}>
           {label}
@@ -91,9 +93,40 @@ export function ClubTabs({ showContacts, visible }: { showContacts: boolean; vis
   );
 }
 
+function useHorizontalScroll(count: number, reserveControls = false) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [arrows, setArrows] = useState({ left: false, right: false });
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box) return;
+    const update = () => {
+      // Compare against the whole row so arrows can disappear again after resize.
+      const fits = reserveControls && box.scrollWidth <= box.parentElement!.clientWidth + 6;
+      const left = !fits && box.scrollLeft > 1;
+      const right = !fits && box.scrollWidth - box.clientWidth - box.scrollLeft > 1;
+      setArrows(prev => prev.left === left && prev.right === right ? prev : { left, right });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    update();
+    box.addEventListener("scroll", update);
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", update);
+    };
+  }, [count, reserveControls]);
+  const scroll = (direction: number) => {
+    const box = viewport.current;
+    box?.scrollBy({ left: direction * box.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
+  return { viewport, arrows, scroll };
+}
+
 export function Gallery({ photos, name, source = photoUrl }: { photos: string[]; name: string; source?: (photo:string)=>string }) {
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
+  const { viewport, arrows, scroll } = useHorizontalScroll(photos.length, true);
   const viewer = useRef<HTMLDialogElement>(null);
   const requested = useRef(0);
   const loaded = useRef(new Set<number>());
@@ -128,6 +161,17 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
     if (!dialog.open) dialog.showModal();
     dialog.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [open]);
+  useEffect(() => {
+    const strip = viewport.current;
+    const thumb = strip?.children[current];
+    if (!strip || !thumb || strip.matches(":hover")) return;
+    const item = thumb.getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    const delta = item.left < bounds.left ? item.left - bounds.left - 3 :
+      item.right > bounds.right ? item.right - bounds.right + 3 : 0;
+    if (delta) strip.scrollBy({ left: delta, behavior: automatic ? "smooth" : "instant" });
+  }, [current, automatic, viewport]);
+
   if (!photos.length)
     return (
       <div className="gallery-empty">
@@ -155,14 +199,22 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
               }} />
           ))}
         </Button>
-        {photos.length > 1 && <div className="gallery-thumbs" aria-label="Фотографии кружка">
-          {photos.map((photo, index) => (
-            <Button key={index} variant="plain" aria-label={`Показать фото ${index + 1}`}
-              aria-pressed={index === current} onMouseEnter={() => showPhoto(index)}
-              onFocus={() => showPhoto(index)} onClick={() => showPhoto(index)}>
-              <Photo src={source(photo)} alt="" loading="lazy" width={48} height={48} />
-            </Button>
-          ))}
+        {photos.length > 1 && <div className="gallery-navigation">
+          <div className="gallery-thumbs" ref={viewport} aria-label="Фотографии кружка">
+            {photos.map((photo, index) => (
+              <Button key={index} variant="plain" aria-label={`Показать фото ${index + 1}`}
+                aria-pressed={index === current} onMouseEnter={() => showPhoto(index)}
+                onFocus={() => showPhoto(index)} onClick={() => showPhoto(index)}>
+                <Photo src={source(photo)} alt="" loading="lazy" width={48} height={48} />
+              </Button>
+            ))}
+          </div>
+          {(arrows.left || arrows.right) && (
+            <div className="schedule-arrows">
+              <ArrowButton direction="left" label="Прокрутить миниатюры влево" disabled={!arrows.left} onClick={() => scroll(-1)} />
+              <ArrowButton direction="right" label="Прокрутить миниатюры вправо" disabled={!arrows.right} onClick={() => scroll(1)} />
+            </div>
+          )}
         </div>}
       </div>
       {open != null && (
@@ -242,29 +294,7 @@ export function Team({ people }: { people: Staff[] }) {
 
 const columns = ["День", "Время", "Занятие", "Возраст, лет", "Преподаватель"];
 export function Schedule({ rows }: { rows: Lesson[] }) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const [arrows, setArrows] = useState({ left: false, right: false });
-  useEffect(() => {
-    const box = viewport.current;
-    if (!box) return;
-    const update = () => {
-      const left = box.scrollLeft > 1;
-      const right = box.scrollWidth - box.clientWidth - box.scrollLeft > 1;
-      setArrows(prev => prev.left === left && prev.right === right ? prev : { left, right });
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(box);
-    observer.observe(box.firstElementChild!);
-    box.addEventListener("scroll", update);
-    return () => {
-      observer.disconnect();
-      box.removeEventListener("scroll", update);
-    };
-  }, [rows.length]);
-  const scroll = (direction: number) => {
-    const box = viewport.current;
-    box?.scrollBy({ left: direction * box.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  };
+  const { viewport, arrows, scroll } = useHorizontalScroll(rows.length);
   const [sort, setSort] = useState({ index: -1, dir: 1 });
   const { index, dir } = sort;
   const ordered = index < 0 ? rows : [...rows].sort((a,b) =>

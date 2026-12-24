@@ -3,6 +3,7 @@
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useRef, useState } from "react";
 import { METRO_STATIONS, toggleMetro } from "@/lib/metroStations";
+import { IClose } from "./icons";
 import { Combobox } from "./Combobox";
 import { Button, Chip, CloseButton } from "./Button";
 
@@ -24,7 +25,7 @@ export function MetroPicker({ value, onChange }: {
       />
       {!!value?.length && <div className="metro-selected" aria-label="Выбранные станции">
         {value.map(name => <Chip key={name} onClick={() => toggle(name)}
-          aria-label={`Убрать станцию ${name}`}>{name}<span aria-hidden>×</span></Chip>)}
+          aria-label={`Убрать станцию ${name}`}>{name}<IClose /></Chip>)}
       </div>}
     </div>
   );

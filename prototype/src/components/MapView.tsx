@@ -73,7 +73,7 @@ function renderMarker(points: MapPoint[], count: number, clubPin: boolean) {
   if (count === 1) {
     el.className = "pin-photo";
     el.dataset.id = first[0];
-    if (first[3]) el.style.backgroundImage = `url("${asset("/photos/" + first[3])}")`;
+    if (first[3]) el.style.backgroundImage = `url("${photoUrl(first[3])}")`;
     el.innerHTML = captionHtml(first[4] ?? "");
     return el;
   }
@@ -105,7 +105,6 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ vk: Awaited<ReturnType<typeof loadVK>>; map: VKMap; clusterer: ReturnType<typeof mapMarkers> } | null>(null);
   const homeMarker = useRef<Marker | null>(null);
-  const activeMarker = useRef<Marker | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const onMapClickRef = useRef(onMapClick);
@@ -182,17 +181,7 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
   };
 
   draw.current.active = () => {
-    const s = state.current;
-    if (!s) return;
-    activeMarker.current?.remove();
-    activeMarker.current = null;
-    const id = latest.current.activeId ?? latest.current.hoverId;
-    const p = id != null ? latest.current.points.find((x) => x[0] === id) : null;
-    if (p) {
-      const el = document.createElement("div");
-      el.innerHTML = photoHtml(p[3], "pin-active");
-      activeMarker.current = addMarker(s.vk, s.map, at(p), el.firstElementChild as HTMLElement, 10);
-    }
+    state.current?.clusterer.select(latest.current.activeId ?? latest.current.hoverId);
   };
 
   useEffect(() => {
@@ -280,8 +269,7 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
       disposed = true;
       unlisten();
       homeMarker.current?.remove();
-      activeMarker.current?.remove();
-      homeMarker.current = activeMarker.current = null;
+      homeMarker.current = null;
       state.current?.clusterer.destroy();
       state.current?.map.remove();
       state.current = null;

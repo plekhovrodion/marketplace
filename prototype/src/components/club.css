@@ -9,7 +9,19 @@
 .profile .logo img { height: 24px; content: url('../../public/club/logo.svg'); }
 .profile .club { grid-template-columns: minmax(0,1fr) min(31vw,400px); gap: clamp(24px, 4.45vw,64px); padding: 32px 0; }
 .profile .club-main { gap: 40px; }
-.profile-heading { display: grid; gap: 40px; }
+.profile:not(.cab-preview) .profile-heading { padding-top: 64px; }
+.profile > .compact-header {
+  width: calc(100% - min(31vw,400px) - clamp(24px,4.45vw,64px));
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: white;
+  margin-bottom: -64px;
+  padding-block: 20px;
+  box-sizing: content-box;
+}
+.profile:not(.cab-preview) .tabs { top: 64px; }
+.profile:not(.cab-preview) .club-main section { scroll-margin-top: 148px; }
 .profile-heading .h1 { line-height: 48px; overflow-wrap: anywhere; }
 .contacts a, .bonuses p { display: flex; align-items: center; gap: 8px; }
 .club-gallery { display: grid; gap: 16px; min-width: 0; }
@@ -24,7 +36,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .gallery-main img { transition: opacity .35s ease-in-out; }
 }
-.gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin: -3px; }
+.gallery-navigation { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.gallery-navigation .schedule-arrows { flex: none; }
+.gallery-thumbs { min-width: 0; flex: 1; scrollbar-width: none; display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin: -3px; }
 .gallery-thumbs button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--control-radius-48); background: var(--surface); overflow: hidden; }
 .gallery-thumbs img { width: 48px; height: 48px; object-fit: cover; }
 .gallery-thumbs [aria-pressed="true"] { outline: 2px solid var(--purple); outline-offset: 1px; }
@@ -189,7 +203,10 @@ body:has(.profile dialog[open]) { overflow: hidden; }
   .profile .club-main > *, .profile .aside > * { min-width: 0; }
   .profile .club-main > section, .profile .club-main > .tabs { order: 2; }
   .profile .club-main > .club-gallery { order: 0; }
-  .profile-heading { gap: 24px; }
+  .profile:not(.cab-preview) .club-main section { scroll-margin-top: 140px; }
+  .profile.wrap > .compact-header { width: 100%; margin-block: 0; }
+  .profile:has(> .compact-header) .club { padding-top: 4px; }
+  .profile:not(.cab-preview) .profile-heading { padding-top: 0; }
   .profile-heading .h1 { font-size: 36px; line-height: 38px; }
   .profile .gallery-main { height: clamp(204px,60vw,420px); border-radius: 18px; }
   .club-gallery { gap: 10px; }
@@ -236,26 +253,27 @@ body:has(.profile dialog[open]) { overflow: hidden; }
 }
 
 .profile .club-back-top {
-  display: none;
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 34;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius-48);
+  background: white;
+  box-shadow: 0 2px 10px #362f731a;
+}
+.club-back-top img { transform: rotate(90deg); }
+body:has(.history-trigger) .profile .club-back-top {
+  bottom: calc(84px + env(safe-area-inset-bottom));
 }
 @media (max-width: 767px) {
   .profile .club-back-top {
-    position: fixed;
     right: 12px;
     bottom: calc(20px + env(safe-area-inset-bottom));
-    z-index: 34;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 1px solid var(--edge);
-    border-radius: var(--control-radius-48);
-    background: white;
-    box-shadow: 0 2px 10px #362f731a;
-  }
-  .club-back-top img { transform: rotate(90deg); }
-  body:has(.history-trigger) .profile .club-back-top {
-    bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }

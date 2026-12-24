@@ -14,7 +14,7 @@
     border-bottom: var(--border);
   }
   .cab-side > img {
-    width: 122px;
+    width: 128px;
     height: auto;
   }
   .cab-side footer {
@@ -425,20 +425,15 @@
   .cab-editor-meta {
     margin-left: auto;
     min-width: 0;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
     text-align: right;
   }
   .cab-editor-meta > small {
-    font-size: 13px;
-    line-height: 18px;
     margin: 0;
+    line-height: 20px;
   }
   .cab-editor-meta > .cab-badge {
-    font-size: 12px;
-    line-height: 18px;
-    padding: 2px 8px;
+    flex: none;
+    white-space: nowrap;
   }
   .cab-actions {
     position: fixed;
@@ -501,9 +496,6 @@
   }
   .cab-index button[data-active="true"]::after {
     scale: 1;
-  }
-  .cab-form > section[data-active="false"] {
-    display: none;
   }
   .cab-form section {
     scroll-margin-top: 136px;

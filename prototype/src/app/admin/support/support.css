@@ -53,7 +53,7 @@
 .support-guides button > span {
   display: grid;
   place-items: center;
-  background: #6656f70d;
+  background: var(--surface);
   border-radius: 16px;
   aspect-ratio: 338.67/184.49;
   margin-bottom: 12px;

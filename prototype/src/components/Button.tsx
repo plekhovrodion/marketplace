@@ -5,7 +5,7 @@ import { IChevron, IClose } from "./icons";
 
 type NativeProps = ComponentPropsWithRef<"button">;
 type Style = {
-  variant?: "primary" | "gray" | "lav" | "outline" | "white" | "link" | "plain";
+  variant?: "primary" | "gray" | "outline" | "white" | "link" | "plain";
   large?: boolean;
   block?: boolean;
   className?: string;
@@ -48,7 +48,7 @@ export function ClearButton({ input, onClear }: { input: RefObject<HTMLInputElem
   };
   return (
     <Button variant="plain" className="field-clear" aria-label="Очистить" onClick={clear}>
-      <IClose size={16} />
+      <IClose />
     </Button>
   );
 }

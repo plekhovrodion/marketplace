@@ -8,7 +8,7 @@ import { useMobile } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { AddressButton, BackButton, Button, ClearButton, CloseButton } from "./Button";
 import { MapControls } from "./MapControls";
-import { asset } from "@/lib/base";
+import { ISearch } from "./icons";
 import { km } from "@/lib/catalog";
 import { apiFetch, findHouse } from "@/lib/api";
 
@@ -261,7 +261,7 @@ export function AddressModal() {
 
   const searchIcon = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={asset("/icons/search.svg")} alt="" width={22} height={22} />
+    <ISearch />
   );
   const fieldValue = open ? q : (label ?? "");
 

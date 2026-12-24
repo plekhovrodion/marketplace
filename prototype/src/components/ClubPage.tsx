@@ -59,11 +59,11 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
   return (
     <div className="profile wrap">
 
+      <Header hint="club" back={CATALOG_PATH} />
       <main>
         <div className="club">
           <div className="club-main" key={c.id}>
             <div className="profile-heading">
-              <Header hint="club" back={CATALOG_PATH} />
               <h1 className="h1">{c.name}</h1>
             </div>
             <Gallery photos={photos} name={c.name} />

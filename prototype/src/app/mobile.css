@@ -36,7 +36,8 @@
   .hero .header {
     height: 52px;
   }
-  .hero .header .logo img {
+  .header a.logo img,
+  .owner-login > a img {
     width: 128px;
     height: auto;
   }
@@ -46,8 +47,8 @@
   .hero h1 {
     margin: 16px 0;
     text-align: center;
-    font-size: 40px;
-    line-height: 40px;
+    font-size: 48px;
+    line-height: 48px;
   }
   .hero .sf-box,
   .catalog .sf-box {
@@ -80,6 +81,10 @@
   :is(.hero-search, .cat-search):not(.sf-open) .sf-box:not(.sf-filled) input {
     flex: 0 1 120px;
     width: 120px;
+    padding: 0;
+  }
+  .cat-search:not(.sf-open) .sf-box:not(.sf-filled) input {
+    flex-basis: 132px;
   }
   .hero .sf-box input,
   .catalog .cat-bar .sf-box input,
@@ -117,12 +122,12 @@
     gap: 8px;
   }
   .home .chips-lg .chip {
-    height: 40px;
+    height: 48px;
     padding: 0 16px;
     font-size: 16px;
     line-height: 24px;
     background: var(--surface);
-    border-radius: var(--control-radius-40);
+    border-radius: var(--control-radius-48);
   }
   .home .rail {
     grid-auto-columns: min(260px, 80vw);
@@ -164,8 +169,8 @@
     position: static;
     align-self: end;
     margin: auto -8px 0 0;
-    width: min(100%, 112px);
-    height: 80px;
+    width: min(100%, 134px);
+    height: 96px;
     object-position: right bottom;
   }
   .home + .footer {
@@ -364,7 +369,7 @@
     width: 100%;
     min-width: 0;
   }
-  .wrap > .compact-header,
+  .wrap:not(.profile) > .compact-header,
   .wrap:has(+ main .rewards) > .compact-header {
     margin: 20px 0 28px;
   }
@@ -425,27 +430,21 @@
   .history-trigger.btn {
     bottom: calc(20px + env(safe-area-inset-bottom));
     right: 12px;
-    padding: 10px;
-    width: 48px;
-    height: 48px;
-    font-size: 0;
-    gap: 0;
-    border-radius: var(--control-radius-48);
   }
-  .history-trigger.btn span {
-    position: absolute;
-    top: -5px;
-    right: -4px;
-    font-size: 12px;
+  body:has(.view-toggle) .history-trigger {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  body:has(.history-trigger) .catalog.v-list .panel {
+    padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
   .history-dialog > div {
-    padding: 0 18px 4px;
+    padding: 0 20px 24px;
   }
   .history-dialog header {
-    padding-top: 18px;
+    padding: 20px 0 24px;
   }
-  .history-name {
-    font-size: 18px;
+  .history-dialog ul {
+    gap: 24px;
   }
   body:has(.sf-full, .modal-backdrop)
     :is(.history-trigger, .view-toggle, .catalog-navigation),
@@ -506,6 +505,7 @@
 @media (max-width: 360px) {
   .catalog .cat-bar .sf:not(.sf-open) .sf-box:not(.sf-filled) {
     padding-inline: 8px;
+    gap: 4px;
   }
   .filters-modal .modal-foot .btn.btn-gray {
     padding-inline: 16px;

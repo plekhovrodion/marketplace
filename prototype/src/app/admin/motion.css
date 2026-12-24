@@ -142,9 +142,6 @@
   .cab :is(.cab-dialog .modal-close, .request-detail header button):hover img {
     transform: rotate(12deg);
   }
-  .cab .cab-top > button:hover img {
-    transform: translateX(-3px);
-  }
   .cab .cab-side footer a:hover img {
     transform: translateX(3px);
   }

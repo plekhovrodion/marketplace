@@ -86,7 +86,7 @@ export default function Sidebar({ section, children }: Props) {
     <div className="cab-shell">
       <aside className="cab-side">
         <img
-          src={media(section === "stats" ? "stats-logo.svg" : "img.svg")}
+          src={media("img.svg")}
           alt="Учи.ру"
           width="154"
           height="24"

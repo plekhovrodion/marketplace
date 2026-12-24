@@ -47,10 +47,10 @@ export function PageLoading({
         aria-busy="true"
         aria-label="Загрузка кружка"
       >
+        <Header hint="club" back={CATALOG_PATH} />
         <div className="club">
           <div className="club-main">
             <div className="profile-heading">
-              <Header hint="club" back={CATALOG_PATH} />
               <Skeleton height={48} width="72%" />
             </div>
             <div className="club-gallery">
