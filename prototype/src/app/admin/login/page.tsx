@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { asset } from "@/lib/base";
 import { Button } from "@/components/Button";
-import { access } from "../Session";
+import { access, demoMode } from "../Session";
 import { media } from "../model";
 
 export default function Login() {
@@ -25,10 +25,15 @@ export default function Login() {
           setPending(true);
           setError("");
           try {
-            await access("login", {
-              login: String(form.get("login")),
-              password: String(form.get("password")),
-            });
+            await access(
+              "login",
+              demoMode
+                ? undefined
+                : {
+                    login: String(form.get("login")),
+                    password: String(form.get("password")),
+                  },
+            );
             location.replace(
               asset(
                 /^\/admin\/(?:editor\/|clubs\/|support\/|requests\/|stats\/|club\/)?(?:\?.*)?$/.test(
@@ -48,34 +53,50 @@ export default function Login() {
           }
         }}
       >
-        <h1>Вход</h1>
-        <label>
-          Логин
-          <input
-            required
-            name="login"
-            autoComplete="username"
-            autoCapitalize="none"
-            maxLength={32}
-            aria-invalid={!!error}
-            onChange={() => setError("")}
-          />
-        </label>
-        <label>
-          Пароль
-          <input
-            required
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            maxLength={256}
-            aria-invalid={!!error}
-            onChange={() => setError("")}
-          />
-        </label>
+        {demoMode ? (
+          <>
+            <h1>Демокабинет</h1>
+            <p>
+              Посмотрите примеры кружков, заявок и статистики. Можно менять
+              карточки и пробовать публикацию.
+            </p>
+            <p className="muted">
+              Изменения видны только в этом браузере. Используйте тестовые
+              данные.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1>Вход</h1>
+            <label>
+              Логин
+              <input
+                required
+                name="login"
+                autoComplete="username"
+                autoCapitalize="none"
+                maxLength={32}
+                aria-invalid={!!error}
+                onChange={() => setError("")}
+              />
+            </label>
+            <label>
+              Пароль
+              <input
+                required
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                maxLength={256}
+                aria-invalid={!!error}
+                onChange={() => setError("")}
+              />
+            </label>
+          </>
+        )}
         {error && <p role="alert">{error}</p>}
         <Button type="submit" disabled={pending}>
-          {pending ? "Входим…" : "Войти"}
+          {pending ? "Входим…" : demoMode ? "Войти в деморежим" : "Войти"}
         </Button>
       </form>
       <a className="link" href="mailto:info-market@uchi.ru">

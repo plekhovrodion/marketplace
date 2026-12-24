@@ -20,10 +20,30 @@ export function useOwner() {
   return account.manager ? "" : account.login;
 }
 
-export async function access<T>(
+// Never enable local demo access in a build that can reach owner accounts.
+export const demoMode =
+  process.env.NEXT_PUBLIC_OWNER_API === "0" &&
+  process.env.NEXT_PUBLIC_ADMIN_DEMO === "1";
+const demoSession = "marketplace.admin.demo.v1";
+
+export async function access(
   action: "login" | "session" | "logout",
   payload: Record<string, string> = {},
-): Promise<T> {
+): Promise<Account | null> {
+  if (demoMode) {
+    try {
+      if (action === "login") sessionStorage.setItem(demoSession, "1");
+      if (action === "logout") sessionStorage.removeItem(demoSession);
+      // The built-in sample dataset uses an empty owner and local IndexedDB.
+      return sessionStorage.getItem(demoSession) === "1"
+        ? { login: "Демоаккаунт", manager: 1 }
+        : null;
+    } catch {
+      throw new Error(
+        "Разрешите сайту сохранять данные в браузере для демовхода.",
+      );
+    }
+  }
   if (process.env.NEXT_PUBLIC_OWNER_API !== "1")
     throw new Error("Для входа откройте серверную версию кабинета.");
   const response = await fetch(asset("/api/access"), {
@@ -58,7 +78,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     let current = true;
     const check = async () => {
       try {
-        const user = await access<Account | null>("session");
+        const user = await access("session");
         if (!current) return;
         setFailed(false);
         setAccount(user);

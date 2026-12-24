@@ -38,6 +38,7 @@ jobs:
           fi
           npx next build
         env:
+          NEXT_PUBLIC_ADMIN_DEMO: "1"
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_PUBLIC_DGIS_API_KEY: ${{ secrets.DGIS_API_KEY }}
           NEXT_PUBLIC_VK_MAPS_API_KEY: ${{ secrets.VK_MAPS_API_KEY }}

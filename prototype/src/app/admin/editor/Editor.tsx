@@ -1,5 +1,5 @@
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
-import { useOwner } from "@/app/admin/Session";
+import { demoMode, useOwner } from "@/app/admin/Session";
 import { useMobile } from "@/lib/useMobile";
 import { IClose } from "@/components/icons";
 import { Photo } from "@/components/Photo";
@@ -390,8 +390,7 @@ export default function Editor({
               update({ [key]: club[key].filter((v) => v !== tag) })
             }
           >
-            {tag}{" "}
-            <IClose />
+            {tag} <IClose />
           </button>
         ))}
       </div>
@@ -669,6 +668,12 @@ export default function Editor({
         </Button>
         <img src={media("publication-success.svg")} alt="" />
         <h2 id="publication-title">Публикация прошла успешно</h2>
+        {demoMode && (
+          <p className="muted">
+            В деморежиме кружок доступен по ссылке и на карте только в этом
+            браузере.
+          </p>
+        )}
         <div className="cab-publication-field">
           <label htmlFor="published-link">Ссылка на страницу кружка</label>
           <div>
