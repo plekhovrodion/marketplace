@@ -17,14 +17,6 @@ export function selectedLessonOptions(
   return value === combined[key] ? choices[key] : value ? [value] : [];
 }
 
-export function toggleLessonOption(key: Key, current: string, value: string) {
-  const selected = new Set(selectedLessonOptions(key, current));
-  if (selected.has(value)) selected.delete(value);
-  else selected.add(value);
-  const next = choices[key].filter((option) => selected.has(option));
-  return next.length === 2 ? combined[key] : (next[0] ?? "");
-}
-
 export function lessonFormat(club: Pick<Club, "format" | "capacity">) {
   return selectedLessonOptions("format", club.format)
     .map((option) =>

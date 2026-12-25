@@ -51,17 +51,15 @@ const labels = {
 };
 const serviceFields: Record<
   string,
-  { label: string; placeholder: string; hint: string }
+  { label: string; placeholder: string }
 > = {
   Название: {
     label: "Направление",
-    placeholder: "Робототехника",
-    hint: "Название направления родители увидят в карточке и расписании.",
+    placeholder: "Например, робототехника",
   },
   "Короткое описание": {
     label: "Особенности занятий",
-    placeholder: "Абонемент на месяц",
-    hint: "Например, разовое занятие, абонемент на месяц или группа для продолжающих.",
+    placeholder: "Разовое занятие или абонемент",
   },
 };
 
@@ -534,11 +532,6 @@ export default function Entries({
                       value={fields[key] || ""}
                       onChange={(e) => set(key, e.target.value)}
                     />
-                  )}
-                  {kind === "services" && serviceFields[key] && (
-                    <small className="service-field-hint">
-                      {serviceFields[key].hint}
-                    </small>
                   )}
                 </label>
               );

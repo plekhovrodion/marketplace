@@ -438,8 +438,8 @@
 }
 .cab-form section > div > .cab-options button,
 #part-4 > .cab-options button {
-  font-size: var(--cab-body, 18px);
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 24px;
 }
 .cab-form :is(#part-5, #part-6) .cab-entry {
   border: 0;
@@ -1484,5 +1484,3 @@ body:has(.cab-dialog[open]) {
 }
 
 .cab-clubs { align-self: start; padding-bottom: 24px; }
-
-.cab-dialog .service-field-hint { color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 400; }

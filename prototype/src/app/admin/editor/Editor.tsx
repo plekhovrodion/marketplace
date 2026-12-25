@@ -22,7 +22,7 @@ import { listUrl, publicationId, media, save, type Club } from "../model";
 import Entries, { type AddTeacher } from "./Entries";
 
 import { directions, matchesDirection } from "./directions";
-import { selectedLessonOptions, toggleLessonOption } from "./lessonOptions";
+import { selectedLessonOptions } from "./lessonOptions";
 
 const sections = [
   "Название",
@@ -254,21 +254,13 @@ export default function Editor({
     );
   }
   function options(key: keyof Club, values: string[]) {
-    const multiple = key === "format" || key === "location";
-    const selected = multiple
-      ? selectedLessonOptions(key, club[key])
-      : [club[key]];
     return (
       <div className="cab-options">
         {values.map((value) => (
           <button
             key={value}
-            aria-pressed={selected.includes(value)}
-            onClick={() => update({
-              [key]: multiple
-                ? toggleLessonOption(key, club[key], value)
-                : club[key] === value ? "" : value,
-            })}
+            aria-pressed={club[key] === value}
+            onClick={() => update({ [key]: club[key] === value ? "" : value })}
           >
             {value}
           </button>
@@ -545,7 +537,7 @@ export default function Editor({
       </div>
       <div>
         <strong>Как проходят занятия</strong>
-        {options("format", ["В группах", "Индивидуально"])}
+        {options("format", ["В группах и индивидуально", "В группах", "Индивидуально"])}
         {selectedLessonOptions("format", club.format).includes("В группах") && (
           <label className="cab-capacity">
             Количество человек в группе
@@ -563,7 +555,7 @@ export default function Editor({
       </div>
       <div>
         <strong>Где проходят занятия</strong>
-        {options("location", ["Онлайн", "Очно"])}
+        {options("location", ["Очно и онлайн", "Очно", "Онлайн"])}
       </div>
       {priceField("price", "Минимальная стоимость занятия", "₽ за занятие")}
     </>,
