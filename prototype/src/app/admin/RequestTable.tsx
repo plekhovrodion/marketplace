@@ -18,7 +18,7 @@ export function RequestTable({
   return (
     <div className="request-table">
       <div className="request-line">
-        <span>{cost ? "Заявка" : "№"}</span>
+        <span>{cost ? "Заявка" : "Способ связи"}</span>
         <span>Родитель</span>
         <span>Организация</span>
         <span>Дата и время</span>
@@ -30,10 +30,12 @@ export function RequestTable({
           key={row.number}
           onClick={() => onSelect(row)}
         >
-          <span className="request-number">№ {row.number}</span>
+          <span className={cost ? "request-number" : "request-channel"}>
+            {cost ? "№ " + row.number : row.channel}
+          </span>
           <span className="request-parent">
             {row.parent}
-            <small>{row.contact}</small>
+            <small>{cost ? row.channel + ": " : ""}{row.contact}</small>
           </span>
           <span className="request-club">
             {row.club.name}

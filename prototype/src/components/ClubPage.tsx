@@ -67,7 +67,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               <h1 className="h1">{c.name}</h1>
             </div>
             <Gallery photos={photos} name={c.name} />
-            <ClubTabs showContacts={!!(c.vk || c.max || c.email || c.rutube || c.site)} />
+            <ClubTabs showAddress={!!c.address.trim()} showContacts={!!(c.vk || c.max || c.email || c.rutube || c.site)} />
             <section id="about">
               <h2 className="h3">Основное</h2>
               <div className="facts">
@@ -78,7 +78,7 @@ export function ClubPage({ id, legacy = false }: { id: string; legacy?: boolean 
               </div>
             </section>
             <Contacts c={c} />
-            <ClubAddress club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours }} />
+            {!!c.address.trim() && <ClubAddress club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours }} />}
             <section id="services">
               <h2 className="h3">Услуги</h2>
               <Services services={info.services} />

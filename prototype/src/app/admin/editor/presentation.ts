@@ -1,12 +1,23 @@
 import type { Club, Entry } from "../model";
 import type { Lesson } from "@/lib/profile";
-import { formatPhone, plural } from "@/lib/format";
+import { plural } from "@/lib/format";
 export const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 export function teacher(club: Club, entry: Entry) {
   const service = club.services.find((s) => s.id === entry.fields["Услуга"]);
   const id = entry.fields["Преподаватель"] || service?.fields["Преподаватель"];
   return club.team.find((t) => t.id === id)?.fields["Имя и фамилия"] || "";
 }
+export function serviceLabel(service: Entry) {
+  return (
+    [
+      service.fields["Название"]?.trim(),
+      service.fields["Короткое описание"]?.trim(),
+    ]
+      .filter(Boolean)
+      .join(" · ") || "Без названия"
+  );
+}
+
 export function schedule(club: Club) {
   return club.lessons
     .flatMap((entry) => {
@@ -16,7 +27,7 @@ export function schedule(club: Club) {
         const row: Lesson = [
           weekdays.indexOf(day),
           f["Начало"] + "–" + f["Окончание"],
-          service?.fields["Название"] || "—",
+          service ? serviceLabel(service) : "—",
           f["Возраст от"] + "–" + f["До"],
           teacher(club, entry) || "—",
         ];
@@ -37,12 +48,6 @@ export function publicContacts(club: Club) {
     RUTUBE: "rutube",
   };
   return club.contacts.flatMap(({ kind, value }) => {
-    if (kind === "Номер телефона") {
-      const digits = value.replace(/\D/g, "").replace(/^8/, "7");
-      return /^7\d{10}$/.test(digits)
-        ? [{ kind, icon: "phone", text: formatPhone(digits), href: "tel:+" + digits }]
-        : [];
-    }
     const text = value.trim();
     const icon = icons[kind];
     if (!icon || !text) return [];

@@ -2,7 +2,6 @@
 import { access, useAccount } from "./Session";
 import { asset } from "@/lib/base";
 import EmptyState from "./EmptyState";
-import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { CloseButton } from "@/components/Button";
 import { closeDialog } from "./motion";
 import Link from "next/link";
@@ -85,12 +84,9 @@ export default function Sidebar({ section, children }: Props) {
   return (
     <div className="cab-shell">
       <aside className="cab-side">
-        <img
-          src={media("img.svg")}
-          alt="Учи.ру"
-          width="154"
-          height="24"
-        />
+        <Link href="/">
+          <img src={media("img.svg")} alt="Учи.ру" width="154" height="24" />
+        </Link>
         <button
           className="cab-nav-toggle"
           aria-label="Открыть меню кабинета"
@@ -130,7 +126,7 @@ export default function Sidebar({ section, children }: Props) {
           <p role="alert">Не удалось выйти. Попробуйте ещё раз.</p>
         )}
       </aside>
-      <ResponsiveDialog
+      <dialog
         ref={navigation}
         className="cab-mobile-menu"
         aria-label="Меню кабинета"
@@ -154,7 +150,7 @@ export default function Sidebar({ section, children }: Props) {
         {logoutError && (
           <p role="alert">Не удалось выйти. Попробуйте ещё раз.</p>
         )}
-      </ResponsiveDialog>
+      </dialog>
       <main className={"cab-main cab-" + (section || "clubs")}>
         {warning && (
           <p role="alert">В браузере недоступно сохранение статусов заявок.</p>

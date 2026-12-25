@@ -1,13 +1,15 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
+import { useTouchControls } from "@/lib/useMobile";
 import { ICheck, IDown } from "./icons";
 
 const normalize = (s: string) => s.toLocaleLowerCase("ru-RU").replace(/ё/g, "е").trim();
 
 export function Combobox<T extends { name: string }>({
-  options, selected, onToggle, label, placeholder, empty, renderOption, emptyAction, maxLength, matchesQuery,
+  options, selected, onToggle, label, placeholder, empty, renderOption, emptyAction, maxLength, matchesQuery, nativeOnTouch = true,
 }: {
+  nativeOnTouch?: boolean;
   options: readonly T[];
   selected?: string[];
   onToggle: (name: string) => void;
@@ -46,6 +48,18 @@ export function Combobox<T extends { name: string }>({
     close();
   }
 
+  const native = useTouchControls();
+  if (native && nativeOnTouch) return (
+    <div className="combobox native-combobox">
+      <select className="input" aria-label={label} value="" onChange={e => choose(e.target.value)}>
+        <option disabled value="">{placeholder || label}</option>
+        {options.map(({name}) => <option key={name} value={name}>
+          {selected?.includes(name) ? "✓ " : ""}{name}
+        </option>)}
+      </select>
+      <IDown />
+    </div>
+  );
   return (
     <div className="combobox">
       <input ref={input} maxLength={maxLength} className="input" role="combobox" aria-label={label} placeholder={placeholder}

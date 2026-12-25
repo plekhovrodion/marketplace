@@ -76,6 +76,7 @@ export function HomeSection({ children }: { children: ReactNode }) {
 
 export function FeaturedClubs() {
   const { address, ready } = useAddress();
+  const [failed, setFailed] = useState(false);
   const [items, setItems] = useState<ClubItem[] | null>(null);
   const seq = useRef(0);
   const rail = useRef<HTMLDivElement>(null);
@@ -88,13 +89,15 @@ export function FeaturedClubs() {
   const scroll = (d: number) => rail.current?.scrollBy({ left: d * (rail.current.clientWidth + 16), behavior: "smooth" });
   useEffect(() => {
     if (!ready) return;
+    setFailed(false);
     const my = ++seq.current;
     const q = address ? `?lat=${address.lat}&lng=${address.lng}` : "";
     apiFetch(`/api/top${q}`)
       .then((r) => r.json())
       .then((j: { items: ClubItem[] }) => my === seq.current && setItems(j.items))
-      .catch(() => my === seq.current && setItems([]));
+      .catch(() => my === seq.current && setFailed(true));
   }, [address, ready]);
+  if (failed) return <HomeSection><p role="alert">Не удалось загрузить подборку кружков.</p></HomeSection>;
   if (items && !items.length) return null;
   return (
     <HomeSection>

@@ -1,10 +1,12 @@
 "use client";
+import { useTouchControls } from "@/lib/useMobile";
+import { PhotoCarousel } from "./PhotoCarousel";
 
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Photo } from "@/components/Photo";
 import { MapSkeleton } from "@/components/Skeleton";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { days, surnameFirst, type Lesson, type Staff } from "@/lib/profile";
 import { photoUrl, type MapPoint } from "@/lib/catalog";
 import { MetroRoute } from "./MetroRoute";
@@ -48,8 +50,8 @@ const TABS: [string, string][] = [
 ];
 
 /** Вкладки-якоря: подсвечиваем ту, до которой доскроллили. */
-export function ClubTabs({ showContacts, visible }: { showContacts: boolean; visible?: string[] }) {
-  const tabs = TABS.filter(([id]) => visible ? visible.includes(id) : (id !== "contacts" || showContacts));
+export function ClubTabs({ showContacts, visible, showAddress = true }: { showAddress?: boolean; showContacts: boolean; visible?: string[] }) {
+  const tabs = TABS.filter(([id]) => visible ? visible.includes(id) : (id !== "address" || showAddress) && (id !== "contacts" || showContacts));
   const [on, setOn] = useState("about");
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -125,7 +127,14 @@ function useHorizontalScroll(count: number, reserveControls = false) {
 
 export function Gallery({ photos, name, source = photoUrl }: { photos: string[]; name: string; source?: (photo:string)=>string }) {
   const [open, setOpen] = useState<number | null>(null);
+  const swipe = useTouchControls();
   const [current, setCurrent] = useState(0);
+  const [ratios, setRatios] = useState<Record<number, number>>({});
+  const rememberSize = (index: number, image: HTMLImageElement) => {
+    if (!image.naturalHeight) return;
+    const ratio = image.naturalWidth / image.naturalHeight;
+    setRatios(previous => previous[index] === ratio ? previous : {...previous, [index]: ratio});
+  };
   const { viewport, arrows, scroll } = useHorizontalScroll(photos.length, true);
   const viewer = useRef<HTMLDialogElement>(null);
   const requested = useRef(0);
@@ -136,7 +145,7 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
 
   function showPhoto(index: number) {
     requested.current = index;
-    if (loaded.current.has(index)) setCurrent(index);
+    if (swipe || loaded.current.has(index)) setCurrent(index);
   }
 
   useEffect(() => {
@@ -148,12 +157,12 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
   }, []);
 
   useEffect(() => {
-    if (!automatic || hovered || focused || open !== null || photos.length < 2) return;
+    if (swipe || !automatic || hovered || focused || open !== null || photos.length < 2) return;
     const interval = window.setInterval(() => {
       if (!document.hidden) showPhoto((requested.current + 1) % photos.length);
     }, 4000);
     return () => window.clearInterval(interval);
-  }, [automatic, hovered, focused, open, photos.length]);
+  }, [swipe, automatic, hovered, focused, open, photos.length]);
   useEffect(() => {
     if (open == null) return;
     const dialog = viewer.current;
@@ -189,11 +198,12 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
         onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
         <Button variant="plain" className="gallery-main" onClick={() => setOpen(current)}
           aria-label={`Открыть фото ${current + 1} из ${photos.length}`}>
-          {photos.map((photo, index) => (
+          {swipe ? <PhotoCarousel photos={photos} source={source} alt={name} index={current} onIndex={setCurrent} /> : photos.map((photo, index) => (
             <Photo key={index} src={source(photo)} alt={index === current ? name : ""}
               aria-hidden={index !== current} loading={index === 0 ? "eager" : "lazy"}
               className={index <= current ? "is-visible" : ""}
-              onLoad={() => {
+              onLoad={event => {
+                rememberSize(index, event.currentTarget);
                 loaded.current.add(index);
                 if (requested.current === index) setCurrent(index);
               }} />
@@ -205,7 +215,7 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
               <Button key={index} variant="plain" aria-label={`Показать фото ${index + 1}`}
                 aria-pressed={index === current} onMouseEnter={() => showPhoto(index)}
                 onFocus={() => showPhoto(index)} onClick={() => showPhoto(index)}>
-                <Photo src={source(photo)} alt="" loading="lazy" width={48} height={48} />
+                <Photo src={source(photo)} alt="" loading="lazy" width={48} height={48} onLoad={event => rememberSize(index, event.currentTarget)} />
               </Button>
             ))}
           </div>
@@ -218,9 +228,9 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
         </div>}
       </div>
       {open != null && (
-        <ResponsiveDialog ref={viewer} className="lightbox" aria-label="Фотографии кружка"
+        <dialog ref={viewer} className="lightbox" aria-label="Фотографии кружка" style={{"--photo-ratio": ratios[open] ?? 1.5} as CSSProperties}
           onCancel={e => { e.preventDefault(); dismiss(viewer.current); }}
-          onClose={() => { showPhoto(open); setOpen(null); }}
+          onClose={() => { if (swipe) setCurrent(open); else showPhoto(open); setOpen(null); }}
           onKeyDown={e => {
             if (e.key === "ArrowRight") setOpen((open + 1) % photos.length);
             if (e.key === "ArrowLeft") setOpen((open - 1 + photos.length) % photos.length);
@@ -228,9 +238,11 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
           <p className="lightbox-count" aria-live="polite">{open + 1} из {photos.length}</p>
           <CloseButton onClick={() => dismiss(viewer.current)} />
           <div className="photo-stage">
+            {swipe ? <PhotoCarousel photos={photos} source={source} alt={name} index={open} onIndex={setOpen} /> : <>
             {photos.length > 1 && <ArrowButton direction="left" label="Назад" onClick={() => setOpen((open - 1 + photos.length) % photos.length)} />}
             <Photo src={source(photos[open])} alt={name} />
             {photos.length > 1 && <ArrowButton direction="right" label="Вперёд" onClick={() => setOpen((open + 1) % photos.length)} />}
+          </>}
           </div>
           <div className="photo-strip">
             {photos.map((photo, i) => (
@@ -239,7 +251,7 @@ export function Gallery({ photos, name, source = photoUrl }: { photos: string[];
               </Button>
             ))}
           </div>
-        </ResponsiveDialog>
+        </dialog>
       )}
     </>
   );
@@ -360,7 +372,7 @@ export function ClubAddress({ club }: { club: AddressClub }) {
           {club.hours && <div><p className="fact-label">Время работы</p>{club.hours}</div>}
         </div>
         <div className="location-map">
-          <MapView center={club} zoom={16} points={points} clubPin home={address} onLocate={() => locate()} fit={false} />
+          <MapView center={club} zoom={16} points={points} clubPin home={address} onLocate={centerAt => locate(true, centerAt)} fit={false} />
         </div>
       </Popup>}
     </section>

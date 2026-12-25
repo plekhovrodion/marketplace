@@ -16,8 +16,8 @@ type Props = {
   points: MapPoint[];
   clubPin?: boolean;
   home?: { lat: number; lng: number; label?: string } | null;
-  /** Кнопка со стрелкой без адреса: определить, где пользователь */
-  onLocate?: () => void;
+  /** Центрируем карту сразу после определения координат. */
+  onLocate?: (centerAt: (point: Props["center"]) => void) => void;
   activeId?: string | null;
   /** подсветка точки при наведении на карточку в списке */
   hoverId?: string | null;
@@ -55,8 +55,20 @@ function captionHtml(name: string, count?: number) {
   return caption.outerHTML;
 }
 
-const photoHtml = (photo: string, cls: string) =>
-  `<div class="pin-photo ${cls}"${photo ? ` style="background-image:url('${photoUrl(photo)}')"` : ""}></div>`;
+function loadPin(el: HTMLElement, photo: string) {
+  if (!photo) return;
+  const img = new Image();
+  el.classList.add("skeleton");
+  img.onload = () => {
+    el.classList.remove("skeleton");
+    el.style.backgroundImage = `url("${img.src}")`;
+  };
+  img.onerror = () => {
+    el.classList.remove("skeleton");
+    el.title = "Фото недоступно";
+  };
+  img.src = photoUrl(photo);
+}
 
 function renderMarker(points: MapPoint[], count: number, clubPin: boolean) {
   const el = document.createElement("div");
@@ -73,14 +85,20 @@ function renderMarker(points: MapPoint[], count: number, clubPin: boolean) {
   if (count === 1) {
     el.className = "pin-photo";
     el.dataset.id = first[0];
-    if (first[3]) el.style.backgroundImage = `url("${photoUrl(first[3])}")`;
+    loadPin(el, first[3]);
     el.innerHTML = captionHtml(first[4] ?? "");
     return el;
   }
   const a = first[3];
   const [b = a, c = b] = [...new Set(points.map(p => p[3]).filter(photo => photo && photo !== a))];
   el.className = "pin-cluster";
-  el.innerHTML = photoHtml(c, "pin-back2") + photoHtml(b, "pin-back1") + photoHtml(a, "pin-front") + captionHtml(first[4] ?? "", count);
+  [c,b,a].forEach((photo,i) => {
+    const pin = document.createElement("div");
+    pin.className = "pin-photo " + ["pin-back2","pin-back1","pin-front"][i];
+    loadPin(pin, photo);
+    el.append(pin);
+  });
+  el.insertAdjacentHTML("beforeend", captionHtml(first[4] ?? "", count));
   el.title = `${count} ${count % 10 === 1 && count % 100 !== 11 ? "кружок" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20) ? "кружка" : "кружков"}`;
   return el;
 }
@@ -351,16 +369,16 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
     const m = state.current?.map;
     if (m) m.zoomTo(m.getZoom() + d, { duration: 250 });
   };
-  const toHome = () => {
+  const centerAt = (point: Props["center"]) => {
     const m = state.current?.map;
-    if (m && home) {
-      m.easeTo({ center: [home.lng, home.lat], zoom: 15, duration: 400 });
+    if (m) {
+      m.easeTo({ center: [point.lng, point.lat], zoom: 15, duration: 400 });
     }
   };
 
   return (
     <>
-      {!loaded && !failed && <MapSkeleton />}
+      {(!ready || !loaded) && !failed && <MapSkeleton />}
       <div ref={box} className="map-box" role="application" aria-label="Карта кружков" />
       {failed && (
         <div className="map-failure" role="status">
@@ -381,8 +399,8 @@ export default function MapView({ center, zoom = 11, clubPin, points, fitPoints,
         <MapControls
           clubIcons={clubPin}
           zoomBy={zoomBy}
-          onLocate={home ? toHome : onLocate}
-          locateLabel={home ? "К моему адресу" : undefined}
+          onLocate={onLocate ? () => onLocate(centerAt) : home ? () => centerAt(home) : undefined}
+          locateLabel={!onLocate && home ? "К моему адресу" : undefined}
         />
       )}
     </>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHANNELS, PARTS, calendarReminder, normalizeContact, canBookDate } from "@/lib/booking";
+import { CHANNELS, PARTS, calendarReminder, normalizeContact, canBookDate, canRequestTrial } from "@/lib/booking";
 
 describe("контакты для записи и заявки", () => {
   it.each(CHANNELS)("принимает телефон для канала %s", (channel) => {
@@ -39,4 +39,13 @@ it("разрешает пробное занятие с послезавтра, 
   expect(canBookDate(new Date(2026, 11, 30), now)).toBe(false);
   expect(canBookDate(new Date(2026, 11, 31), now)).toBe(false);
   expect(canBookDate(new Date(2027, 0, 1), now)).toBe(true);
+});
+
+it("разрешает понедельник без часов работы и сохраняет срок подачи заявки", () => {
+  const week = Array(7).fill(null);
+  const monday = new Date(2027, 0, 4);
+  const saturday = new Date(2027, 0, 2);
+  expect(canRequestTrial(monday, week, saturday)).toBe(true);
+  expect(canRequestTrial(monday, week, new Date(2027, 0, 3))).toBe(false);
+  expect(canRequestTrial(new Date(2027, 0, 5), week, saturday)).toBe(false);
 });

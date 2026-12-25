@@ -1,6 +1,6 @@
 "use client";
 
-import { HistorySlot, useApplications } from "./Applications";
+import { useApplications } from "./Applications";
 import { useEffect, useState } from "react";
 import { asset, bookHref } from "@/lib/base";
 import { Button, ButtonLink } from "./Button";
@@ -120,12 +120,13 @@ export function ClubBenefits({
         ) : !items ? (
           <span style={{ height: 54 }} />
         ) : items.has(clubId) ? null : (
-          <ButtonLink href={bookHref(clubId)} variant="white" block>
-            Оставить заявку
-          </ButtonLink>
+          <div className="club-apply-bar">
+            <ButtonLink className="club-apply" href={bookHref(clubId)} variant="white" block>
+              Оставить заявку
+            </ButtonLink>
+          </div>
         )}
       </section>
-      {(!preview || bookable) && <HistorySlot />}
     </>
   );
 }

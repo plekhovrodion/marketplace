@@ -44,13 +44,23 @@ export function useFieldMenu(
       )
         setOpen(false);
     };
+    const scrolled = (event: Event) => {
+      const target = event.target;
+      if (
+        target === document ||
+        (target instanceof Element &&
+          target.contains(button) &&
+          !list.contains(target))
+      )
+        setOpen(false);
+    };
     document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("scroll", outside, true);
+    document.addEventListener("scroll", scrolled, true);
     window.addEventListener("resize", place);
     return () => {
       if (list.matches(":popover-open")) list.hidePopover();
       document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("scroll", outside, true);
+      document.removeEventListener("scroll", scrolled, true);
       window.removeEventListener("resize", place);
     };
   }, [open, trigger, menu, setOpen]);

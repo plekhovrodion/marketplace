@@ -1,11 +1,11 @@
 "use client";
 
-import { HistorySlot, useApplications } from "./Applications";
-import { useMemo, useRef, useState } from "react";
+import { useApplications } from "./Applications";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MONTHS_NOM, WD, dayLong, rub } from "@/lib/format";
-import { useMobile } from "@/lib/useMobile";
-import { ArrowButton, Button } from "./Button";
-import { canBookDate, CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
+import { MOBILE_QUERY, useMobile } from "@/lib/useMobile";
+import { ArrowButton, Button, SubmitApplicationButton } from "./Button";
+import { canRequestTrial, CHANNELS, PARTS, contactFields, normalizeContact, type Channel } from "@/lib/booking";
 import { PhoneInput } from "./PhoneInput";
 
 export type BookingClub = { slug: string; id: string; name: string; address: string; lat: number; lng: number; trial: boolean; trialPrice?: number; price: number; photo: string };
@@ -34,8 +34,35 @@ function SlotButton({ selected, onClick, children }: { selected: boolean; onClic
 export function Booking({ club, week, kind: initialKind }: { club: BookingClub; week: ([number, number] | null)[]; kind: Booking["kind"] }) {
   const {save} = useApplications();
   const [kind, setKind] = useState(initialKind);
-  // на телефоне в ряд помещается 5 дней
-  const VISIBLE = useMobile() ? 5 : 7;
+  const mobile = useMobile();
+  useLayoutEffect(() => {
+    if (matchMedia(MOBILE_QUERY).matches) window.scrollTo({top: 0, behavior: "instant"});
+  }, [club.id]);
+  const book = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const root = book.current;
+    if (!mobile || !viewport || !root) return;
+    // iOS can resize only the visual viewport when the keyboard opens.
+    const update = () => {
+      const inset = viewport.scale === 1
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+      root.style.setProperty("--keyboard", inset + "px");
+      const field = document.activeElement;
+      if (inset && field instanceof HTMLInputElement && root.contains(field) &&
+          field.getBoundingClientRect().bottom > viewport.offsetTop + viewport.height - 80) {
+        field.scrollIntoView({block: "center", behavior: "instant"});
+      }
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      root.style.removeProperty("--keyboard");
+    };
+  }, [mobile]);
+  const VISIBLE = 7;
   const days = useMemo(() => {
     const out: Date[] = [];
     const now = new Date();
@@ -43,7 +70,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
     for (let i = start; i <= 28; i++) out.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
     return out;
   }, []);
-  const open = (d: Date) => canBookDate(d) && week[d.getDay()] != null;
+  const open = (d: Date) => canRequestTrial(d, week);
   const schedule = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [date, setDate] = useState<number | null>(null);
@@ -58,7 +85,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const shown = days.slice(page * VISIBLE, page * VISIBLE + VISIBLE);
+  const shown = mobile ? days : days.slice(page * VISIBLE, page * VISIBLE + VISIBLE);
   const month = MONTHS_NOM[shown[0].getMonth()] + (shown[shown.length - 1].getMonth() !== shown[0].getMonth() ? ` — ${MONTHS_NOM[shown[shown.length - 1].getMonth()]}` : "") + " " + shown[shown.length - 1].getFullYear();
   const sel = date != null && open(days[date]) ? days[date] : null;
 
@@ -67,12 +94,19 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const contactErr = tried && !contact ? field.error : null;
 
   const submit = async () => {
+    if (sending) return;
     setTried(true);
-    if (kind === "trial" && (scheduleErr || !sel || !open(sel))) {
-      schedule.current?.focus();
+    if (name.trim().length < 2 || !contact) {
+      const id = name.trim().length < 2 ? "pname" : "contact";
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block: "center"}));
       return;
     }
-    if (name.trim().length < 2 || !contact) return;
+    if (kind === "trial" && scheduleErr) {
+      const first = schedule.current?.querySelector(sel ? ".slots-time" : ".dates");
+      first?.scrollIntoView({block: "center"});
+      return;
+    }
+
     setSending(true);
     const b: Booking = {
       kind, clubId: club.id, date: kind === "trial" && sel ? iso(sel) : null, part: kind === "trial" ? part?.id ?? null : null,
@@ -85,7 +119,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   const contacts = (
     <section className="step">
       <div className="step-head">
-        <h2>Как удобнее связаться</h2>
+        <h2>Как удобнее связаться?</h2>
       </div>
       <div className="fields">
         <div className="field-full">
@@ -98,7 +132,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
         </div>
         <div>
           <label className="label" htmlFor="pname">Имя</label>
-          <input id="pname" className={`input${nameErr ? " err" : ""}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Введите имя" autoComplete="given-name" />
+          <input id="pname" aria-invalid={!!nameErr} className={`input${nameErr ? " err" : ""}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Введите имя" autoComplete="given-name" />
           {nameErr && <p className="err-text">{nameErr}</p>}
         </div>
         <div>
@@ -147,7 +181,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
   );
 
   return (
-    <div className="book">
+    <div className="book" ref={book}>
       <div>
         <h1 className="h1">Оставьте заявку</h1>
         {contacts}
@@ -165,13 +199,13 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
         {kind === "trial" && (
           <section className="step" ref={schedule} tabIndex={-1} aria-labelledby="schedule-title">
             <div className="step-head">
-              <h2 id="schedule-title">Когда вам удобно прийти</h2>
+              <h2 id="schedule-title">Когда вам удобно прийти?</h2>
             </div>
             <span className="label">{month}</span>
-            <div className="dates">
+            <div className="dates" aria-invalid={tried && !sel}>
               <ArrowButton className="dates-arrow" direction="left" label="Раньше" disabled={page === 0} onClick={() => setPage((p) => p - 1)} />
               {shown.map((d, k) => {
-                const i = page * VISIBLE + k;
+                const i = mobile ? k : page * VISIBLE + k;
                 return (
                   <Button
                     key={i}
@@ -192,7 +226,7 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
             </div>
             <div style={{ marginTop: 24 }}>
               <span className="label" id="time-label">Желаемое время</span>
-              <div className="slots slots-time" role="group" aria-labelledby="time-label">
+              <div className="slots slots-time" aria-invalid={tried && !part} role="group" aria-labelledby="time-label">
                 {PARTS.map((p) => (
                   <SlotButton key={p.id} selected={part === p} onClick={() => setPart(p)}>{p.time}</SlotButton>
                 ))}
@@ -226,11 +260,8 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
               </div>
             </>
           )}
-          <Button large block onClick={submit} disabled={sending} aria-busy={sending}>
-            {sending ? "Отправляем…" : "Отправить заявку"}
-          </Button>
         </div>
-        <HistorySlot />
+        <SubmitApplicationButton sending={sending} onClick={submit} />
       </aside>
     </div>
   );

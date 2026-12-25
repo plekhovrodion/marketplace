@@ -49,11 +49,7 @@ export function RewardSkeleton() {
     >
       <Skeleton width="55%" height={48} />
       <Skeleton width="65%" />
-      <div className="reward-grid">
-        {[1, 2, 3].map((i) => (
-          <Skeleton key={i} height={300} />
-        ))}
-      </div>
+      <Skeleton width={230} height={56} />
     </div>
   );
 }

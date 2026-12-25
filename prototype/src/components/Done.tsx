@@ -4,7 +4,8 @@ import { useApplications } from "./Applications";
 import { RewardSkeleton } from "./Skeleton";
 import { ButtonLink } from "./Button";
 import type { BookingClub } from "./Booking";
-import { asset, clubHref, bookHref } from "@/lib/base";
+import { CATALOG_PATH, asset, clubHref, bookHref } from "@/lib/base";
+const showRewards = false;
 const rewards = [
   {
     id: "hat",
@@ -57,24 +58,31 @@ export function Done({ club }: { club: BookingClub & { slug: string } }) {
           Кружок свяжется с вами
           {b.kind === "trial" && ", чтобы подтвердить запись"}
         </p>
+        <ButtonLink href={CATALOG_PATH} variant="white">
+          Вернуться на карту
+        </ButtonLink>
       </section>
-      <h2 className="display">Заберите подарки</h2>
-      <div className="reward-grid">
-        {rewards.map(({ id, title, href }) => (
-          <article key={id} className={`reward reward-${id}`}>
-            <h3 className="display">{title}</h3>
-            <img src={asset(`/club/reward-${id}.svg?v=2`)} alt="" />
-            <ButtonLink
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Забрать — ${title}`}
-            >
-              Забрать
-            </ButtonLink>
-          </article>
-        ))}
-      </div>
+      {showRewards && (
+        <>
+          <h2 className="display">Заберите подарки</h2>
+          <div className="reward-grid">
+            {rewards.map(({ id, title, href }) => (
+              <article key={id} className={`reward reward-${id}`}>
+                <h3 className="display">{title}</h3>
+                <img src={asset(`/club/reward-${id}.svg?v=2`)} alt="" />
+                <ButtonLink
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Забрать — ${title}`}
+                >
+                  Забрать
+                </ButtonLink>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

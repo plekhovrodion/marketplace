@@ -27,12 +27,14 @@ export function useData() {
   useEffect(() => {
     loadData()
       .then((m) => {
-        void publications().then(({local})=>setD(local.length?{...m,getClub:id=>local.find(c=>c.id===id)??m.getClub(id)}:m));
         try {
           sessionStorage.removeItem("proto.reloaded");
         } catch {
           /* приватный режим */
         }
+        return publications().then(({local}) => {
+          setD(local.length ? {...m, getClub:id => local.find(c => c.id === id) ?? m.getClub(id)} : m);
+        });
       })
       .catch(() => setD(undefined));
   }, []);

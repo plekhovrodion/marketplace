@@ -1,4 +1,5 @@
 import { demo } from "./model";
+import type { Channel } from "@/lib/booking";
 
 export const results = ["Записались", "Нет ответа", "Отказ"] as const;
 export type Result = (typeof results)[number];
@@ -142,7 +143,11 @@ export function requests(changes: Changes) {
       changes[number] ??
       (i === 1 ? "Записались" : i < 7 ? "Новая" : results[(i - 7) % 3]);
     const trial = trialPreferences[number];
-    return { number, parent, club, day, date, contact, status, trial };
+    const channel: Channel =
+      i === 2 || i === 4 || i % 6 === 1
+        ? "Telegram"
+        : (["Звонок", "MAX", "WhatsApp"] as const)[i % 3];
+    return { number, parent, club, day, date, contact, channel, status, trial };
   });
 }
 export type RequestRow = ReturnType<typeof requests>[number];

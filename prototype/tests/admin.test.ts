@@ -4,6 +4,7 @@ import { example } from "@/app/admin/editor/example";
 import {
   publicContacts,
   schedule,
+  serviceLabel,
   teacher,
 } from "@/app/admin/editor/presentation";
 
@@ -14,7 +15,7 @@ it("раскладывает занятия по дням и сохраняет 
   expect(rows[0].entry).toBe(rows[3].entry);
   expect(rows[0].row.slice(1)).toEqual([
     "16:00–17:00",
-    "Робототехника",
+    "Робототехника · Роботы на LEGO SPIKE",
     "6–9",
     "Алексей Смирнов",
   ]);
@@ -36,7 +37,6 @@ it("исключает некорректные ссылки и пустые к�
     { kind: "ВКонтакте", value: "" },
   ];
   expect(publicContacts(club).map((c) => c.href)).toEqual([
-    "tel:+70000000000",
     "https://example.org/",
   ]);
 });
@@ -143,14 +143,61 @@ it("группирует по календарным неделям и меся�
   }
 });
 
-it("показывает полный номер ссылкой для звонка и скрывает неполный", () => {
+it("не показывает сохранённый номер телефона в публичных контактах", () => {
   const club = draft("test");
-  club.contacts = [
-    { kind: "Номер телефона", value: "+7 (900) 123-45-67" },
-  ];
-  expect(publicContacts(club)).toMatchObject([
-    { text: "+7 (900) 123-45-67", href: "tel:+79001234567" },
-  ]);
+  club.contacts = [{ kind: "Номер телефона", value: "+7 (900) 123-45-67" }];
+  expect(publicContacts(club)).toEqual([]);
+  expect(club.contacts[0].value).toBe("+7 (900) 123-45-67");
   club.contacts[0].value = "+7 (900)";
   expect(publicContacts(club)).toEqual([]);
+});
+
+it("различает варианты одного направления в выборе услуги и расписании", () => {
+  const club = example();
+  const single = {
+    ...club.services[0],
+    id: "single",
+    fields: {
+      ...club.services[0].fields,
+      Название: "Робототехника",
+      "Короткое описание": "Разовое занятие",
+    },
+  };
+  const monthly = {
+    ...single,
+    id: "monthly",
+    fields: { ...single.fields, "Короткое описание": "Абонемент на месяц" },
+  };
+  club.services = [single, monthly];
+  club.lessons = [
+    {
+      ...club.lessons[0],
+      id: "lesson1",
+      fields: {
+        ...club.lessons[0].fields,
+        Услуга: single.id,
+        "Дни недели": "Пн",
+      },
+    },
+    {
+      ...club.lessons[0],
+      id: "lesson2",
+      fields: {
+        ...club.lessons[0].fields,
+        Услуга: monthly.id,
+        "Дни недели": "Вт",
+      },
+    },
+  ];
+  expect(schedule(club).map(({ row }) => row[2])).toEqual([
+    "Робототехника · Разовое занятие",
+    "Робототехника · Абонемент на месяц",
+  ]);
+  expect(serviceLabel(single)).not.toBe(serviceLabel(monthly));
+  expect(single.fields.Название).toBe("Робототехника");
+});
+it("сохраняет читаемое название старой услуги без второй строки", () => {
+  expect(
+    serviceLabel({ id: "legacy", fields: { Название: "  Танцы  " } }),
+  ).toBe("Танцы");
 });

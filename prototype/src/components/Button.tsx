@@ -21,6 +21,10 @@ export function Button({ variant, large, block, className, type = "button", ...p
   return <button type={type} className={buttonClasses({ variant, large, block, className })} {...props} />;
 }
 
+export function SubmitApplicationButton({ sending, ...props }: NativeProps & { sending: boolean }) {
+  return <Button {...props} large block className="booking-submit" disabled={sending} aria-busy={sending}>Отправить заявку</Button>;
+}
+
 export function ButtonLink({ variant, large, block, className, ...props }: ComponentPropsWithRef<typeof Link> & Style) {
   return <Link className={buttonClasses({ variant, large, block, className })} {...props} />;
 }

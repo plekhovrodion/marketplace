@@ -1,15 +1,15 @@
 "use client";
 
 import { ResponsiveDialog, ResponsivePopup } from "@/components/ResponsiveDialog";
-import { MapSkeleton, CardSkeletons } from "./Skeleton";
+import { MapSkeleton, CardSkeletons, Skeleton } from "./Skeleton";
 import {usePublications} from "@/lib/publications";
 import dynamic from "next/dynamic";
 import { dismiss } from "./dismiss";
 import { MetroPicker } from "./MetroFilter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CITY, FMTS, FMT_NAME, filtersToParams, toggleFmt, type ClubItem, type Filters, type MapPoint } from "@/lib/catalog";
-import { plural, rub } from "@/lib/format";
-import { useMobile } from "@/lib/useMobile";
+import { plural } from "@/lib/format";
+import { useMobile, useTouchControls } from "@/lib/useMobile";
 import { useAddress } from "./AddressProvider";
 import { ClubCard } from "./ClubCard";
 import { Header, PageBack } from "./Header";
@@ -63,6 +63,7 @@ const activeCount = (f: Filters) =>
 const SORT_NAME = { price: "Дешевле", expensive: "Дороже" } as const;
 export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:string }) {
   const publications=usePublications();
+  const [located, setLocated] = useState<{lat:number;lng:number} | null>(null);
   const [focus,setFocus]=useState(focusId);
   const focused=publications?.rows.find(row=>row.id===focus);
   const target=focused?.live;
@@ -82,9 +83,11 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
   const [active, setActive] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const mobile = useMobile();
+  const touch = useTouchControls();
   // на телефоне карта и список — два экрана, как в макете
   const [view, setView] = useState<"map" | "list">("map");
   const seq = useRef(0);
+  const sheet = touch && (!mobile || view === "map");
   const mapCard = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -142,14 +145,16 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
     }
   };
 
-  const set = (patch: Partial<Filters>) => {setFocus("");setF((x) => ({ ...x, ...patch }));};
+  const set = (patch: Partial<Filters>) => {setLocated(null);setFocus("");setF((x) => ({ ...x, ...patch }));};
   const activeItem = res?.items.find((c) => c.id === active) ?? null;
+  const [popupFailure, setPopupFailure] = useState("");
   const [remoteItem, setRemoteItem] = useState<ClubItem | null>(null);
   const popupItem = activeItem ?? (remoteItem?.id === active ? remoteItem : null);
 
   // A pin can be outside the current page of results.
   useEffect(() => {
     if (!active || activeItem) return;
+    setPopupFailure("");
     let current = true;
     const p = new URLSearchParams(query);
     p.set("id", active);
@@ -158,13 +163,21 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
       .then(({ item }: { item: ClubItem | null }) => {
         if (!current) return;
         if (item) setRemoteItem(item);
-        else setActive(null);
+        else setPopupFailure(active);
       })
-      .catch(() => { if (current) setActive(null); });
+      .catch(() => { if (current) setPopupFailure(active); });
     return () => { current = false; };
   }, [active, activeItem, query]);
 
-  const resetAll = () => (setQ(""), setF({}));
+  const pendingCard = popupFailure === active ? (
+    <p role="alert">Не удалось загрузить кружок. Откройте карточку ещё раз.</p>
+  ) : (
+    <>
+      <CardSkeletons count={1} />
+      <Skeleton height={48} />
+    </>
+  );
+  const resetAll = () => (setLocated(null), setQ(""), setF({}));
 
   return (
     <>
@@ -220,31 +233,36 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
           <MapView
             rememberView="catalog"
             key={target?.point?focus:"catalog"}
-            center={target?.point ?? address ?? CITY}
-            zoom={target?.point ? 17 : address ? 13 : 10}
+            center={target?.point ?? located ?? address ?? CITY}
+            zoom={target?.point ? 17 : located ? 15 : address ? 13 : 10}
             points={points}
             home={address}
-            onLocate={() => locate()}
+            onLocate={centerAt => locate(true, point => {
+              setActive(null);
+              setFocus("");
+              setLocated(point);
+              centerAt(point);
+            })}
             activeId={active}
             onSelect={setActive}
             onMapClick={() => setActive(null)}
-            fit={!target}
+            fit={!target && !(located && located.lat === address?.lat && located.lng === address.lng)}
             fitPoints={address && res ? res.items.slice(0, 8).map((c) => [c.id, c.lat, c.lng, c.photos[0] ?? ""] as MapPoint) : undefined}
             popup={
-              active && !mobile && (popupItem ? (
+              active && !touch && (popupItem ? (
                 <>
                   <ClubCard c={popupItem} />
                   <ButtonLink href={clubHref(popupItem.slug)} block className="map-pop-more">
                     Подробнее
                   </ButtonLink>
                 </>
-              ) : <CardSkeletons count={1} />)
+              ) : pendingCard)
             }
           />
         </div>
       </div>
-      {mobile && view === "map" && active && (
-        <ResponsiveDialog ref={mapCard} className="m-card" showOnMount
+      {sheet && active && (
+        <ResponsiveDialog ref={mapCard} touchSheet className="m-card" showOnMount
           aria-label={popupItem?.name || "Кружок"} onClose={() => setActive(null)}>
           <CloseButton onClick={() => dismiss(mapCard.current)} />
           {popupItem ? (
@@ -252,15 +270,15 @@ export function Catalog({ initial,focusId="" }: { initial: Filters;focusId?:stri
               <ClubCard c={popupItem} />
               <ButtonLink href={clubHref(popupItem.slug)} block>Подробнее</ButtonLink>
             </>
-          ) : <CardSkeletons count={1} />}
+          ) : pendingCard}
         </ResponsiveDialog>
       )}
       {mobile && !(view === "map" && active) && (
         <Button className="view-toggle" onClick={() => (setView(view === "map" ? "list" : "map"), setActive(null), window.scrollTo({ top: 0 }))}>
-          {view === "map" ? "Показать списком" : "На карте"}
+          <span>{view === "map" ? "Показать списком" : "На карте"}</span>
         </Button>
       )}
-      {modal && <FiltersModal value={{ ...f }} onClose={() => setModal(false)} onApply={(v) => (setF(v), setModal(false))} />}
+      {modal && <FiltersModal value={{ ...f }} onClose={() => setModal(false)} onApply={(v) => (setLocated(null), setF(v), setModal(false))} />}
     </>
   );
 }

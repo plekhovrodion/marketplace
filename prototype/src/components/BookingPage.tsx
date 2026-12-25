@@ -35,7 +35,7 @@ export function BookingPage({ kind }: { kind: Booking["kind"] }) {
   useTitle(c ? `${title} — ${c.name}` : undefined);
   if (data === undefined) return <DataError />;
   if (!data || !items || legacyLead || sent)
-    return <PageLoading hint="booking" />;
+    return <PageLoading hint="booking" back={c ? clubHref(c.slug) : "/kruzhok/?id=" + encodeURIComponent(id)} />;
   if (!c) return <NotFound />;
   const { photosOf } = data;
   const d = details(c);

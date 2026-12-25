@@ -6,6 +6,18 @@ import { search, suggest } from "@/lib/data";
 
 const published = { ...example(), name: "Робоквазар", status: "Опубликовано" };
 const row = { id: published.id, club: published, live: published, updated: 0 };
+it("находит смешанные форматы по фильтрам индивидуальных и онлайн-занятий", () => {
+  for (const [format, location, individual, online] of [
+    ["В группах и индивидуально", "Очно и онлайн", true, true],
+    ["Индивидуально", "Онлайн", true, true],
+    ["В группах", "Очно", false, false],
+  ] as const) {
+    const club = catalogClub("mixed-formats", { ...published, format, location });
+    expect(club).toMatchObject({ individual, online });
+    expect(search({ q: "робоквазар", fmt: ["individual", "online"] }, 0, 24, [club]).total)
+      .toBe(individual && online ? 1 : 0);
+  }
+});
 it("сохраняет опубликованную версию при автосохранении черновика", () => {
   const club = { ...published, status: "Черновик", name: "Новое название" };
   const next = readRecord({ ...row, club });
@@ -48,7 +60,7 @@ it("отделяет стоимость пробного занятия от о�
   expect(none.trialPrice).toBeUndefined();
 });
 
-it("переносит добавленные контакты в каталог вместе с номером телефона", () => {
+it("переносит добавленные контакты в каталог без номера телефона", () => {
   const item = catalogClub("local-test", {
     ...published,
     contacts: [
@@ -61,7 +73,7 @@ it("переносит добавленные контакты в каталог
     ],
   });
   expect(item).toMatchObject({
-    phone: "+79000000000",
+    phone: null,
     site: "https://club.example.org/",
     vk: "https://vk.com/test_club",
     email: "club@example.org",

@@ -14,6 +14,7 @@ import { asset } from "@/lib/base";
 import { rub } from "@/lib/format";
 import { experience, publicContacts, schedule, teacher } from "./presentation";
 import type { Club } from "../model";
+import { lessonFormat } from "./lessonOptions";
 import "@/components/club.css";
 
 export default function Preview({
@@ -67,10 +68,7 @@ export default function Preview({
         : c.maxAge
           ? "до " + c.maxAge + " лет"
           : "";
-  const format =
-    c.format === "В группах" && c.capacity
-      ? "В группах до " + c.capacity + " человек"
-      : c.format;
+  const format = lessonFormat(c);
   const facts = [
     ["Время работы", c.hours],
     ["Возраст и пол", [age, c.audience].filter(Boolean).join(" • ")],
@@ -85,7 +83,7 @@ export default function Preview({
   const sections = [
     facts.length ? "about" : "",
     contacts.length ? "contacts" : "",
-    c.address ? "address" : "",
+    c.address.trim() ? "address" : "",
     services.length ? "services" : "",
     people.length ? "team" : "",
     rows.length ? "schedule" : "",
@@ -145,7 +143,7 @@ export default function Preview({
                 </div>
               </section>
             )}
-            {c.address &&
+            {c.address.trim() &&
               (c.point ? (
                 <ClubAddress
                   club={{

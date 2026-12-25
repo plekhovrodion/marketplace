@@ -150,7 +150,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={{ items, save, setSlot }}>
       {children}
-      {!!items?.size && !path.startsWith("/admin") && (
+      {!!items?.size && ["/", "/catalog", "/kruzhki"].includes(path.replace(/\/+$/, "") || "/") && (
         <HistoryButton key={path} items={items} slot={slot} />
       )}
     </Context.Provider>
@@ -184,7 +184,7 @@ function HistoryButton({
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
     >
-      Мои заявки <span>{items.size}</span>
+      <b>Мои заявки</b> <span>{items.size}</span>
     </Button>
   );
   return (

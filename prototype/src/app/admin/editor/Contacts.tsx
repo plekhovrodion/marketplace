@@ -1,12 +1,9 @@
-import { PhoneInput } from "@/components/PhoneInput";
-import { formatPhone } from "@/lib/format";
 import { LimitedInput } from "./Limited";
 import { useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { media, type Club } from "../model";
 
 const contactHints: Record<string, string> = {
-  "Номер телефона": "+7 (___) ___-__-__",
   "Электронная почта": "info@example.ru",
   "Веб-сайт": "https://example.ru",
   MAX: "Вставьте ссылку на профиль или канал",
@@ -28,31 +25,11 @@ export default function Contacts({
   }
   return (
     <>
-      {contacts.map((c, i) => (
-        <div key={i} className="cab-entry">
-          <label>
-            {c.kind}
-            {c.kind === "Номер телефона" ? (
-              <PhoneInput
-                autoComplete="tel"
-                placeholder={contactHints[c.kind]}
-                value={c.value ? formatPhone(c.value) : ""}
-                onValueChange={(value) => setContact(i, value)}
-                onPaste={(event) => {
-                  // Replace the automatic +7 prefix when pasting a whole number.
-                  const digits = event.clipboardData
-                    .getData("text")
-                    .replace(/\D/g, "");
-                  if (/^[78]\d{10}$/.test(digits) || digits.length === 10) {
-                    event.preventDefault();
-                    setContact(
-                      i,
-                      formatPhone(digits.length === 10 ? "7" + digits : digits),
-                    );
-                  }
-                }}
-              />
-            ) : (
+      {contacts.map((c, i) =>
+        c.kind === "Номер телефона" ? null : (
+          <div key={i} className="cab-entry">
+            <label>
+              {c.kind}
               <LimitedInput
                 maxLength={c.kind === "Электронная почта" ? 254 : 500}
                 type={c.kind === "Электронная почта" ? "email" : "text"}
@@ -60,17 +37,17 @@ export default function Contacts({
                 value={c.value}
                 onChange={(e) => setContact(i, e.target.value)}
               />
-            )}
-          </label>
-          <button
-            className="cab-delete"
-            aria-label={"Удалить контакт " + c.kind}
-            onClick={() => change(contacts.filter((_, n) => i !== n))}
-          >
-            <img alt="" src={media("delete.svg")} />
-          </button>
-        </div>
-      ))}
+            </label>
+            <button
+              className="cab-delete"
+              aria-label={"Удалить контакт " + c.kind}
+              onClick={() => change(contacts.filter((_, n) => i !== n))}
+            >
+              <img alt="" src={media("delete.svg")} />
+            </button>
+          </div>
+        ),
+      )}
       <div
         ref={root}
         className="cab-contact"
@@ -83,6 +60,7 @@ export default function Contacts({
       >
         <Button
           variant="link"
+          aria-label="Добавить контакт"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

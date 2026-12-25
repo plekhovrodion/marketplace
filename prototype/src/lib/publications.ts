@@ -7,6 +7,7 @@ import {
   type Club as Profile,
 } from "@/app/admin/model";
 import { publicContacts } from "@/app/admin/editor/presentation";
+import { selectedLessonOptions } from "@/app/admin/editor/lessonOptions";
 import { CATEGORIES, type Club } from "./catalog";
 
 export function catalogClub(id: string, c: Profile): Club {
@@ -30,8 +31,8 @@ export function catalogClub(id: string, c: Profile): Club {
     ageMin: +c.minAge,
     ageMax: +c.maxAge,
     price: +c.price,
-    individual: c.format === "Индивидуально",
-    online: c.location === "Онлайн",
+    individual: selectedLessonOptions("format", c.format).includes("Индивидуально"),
+    online: selectedLessonOptions("location", c.location).includes("Онлайн"),
     trial: c.trial === "Бесплатное",
     trialPrice:
       c.trial === "Платное" && +c.trialPrice > 0 ? +c.trialPrice : undefined,

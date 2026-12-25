@@ -5,6 +5,11 @@ export function canBookDate(day: Date, now = new Date()) {
   return day >= earliest;
 }
 
+// Родители указывают пожелание, которое затем подтверждает кружок.
+export function canRequestTrial(day: Date, week: readonly ([number, number] | null)[], now = new Date()) {
+  return canBookDate(day, now) && (day.getDay() === 1 || week[day.getDay()] != null);
+}
+
 export const PARTS = [
   { id: "morning", time: "9:00–12:00" },
   { id: "day", time: "12:00–16:00" },

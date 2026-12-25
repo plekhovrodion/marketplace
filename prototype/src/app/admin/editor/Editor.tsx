@@ -13,7 +13,7 @@ import SortablePhotos from "./SortablePhotos";
 import { readPhoto } from "./photos";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, BackButton } from "@/components/Button";
+import { Button, BackButton, CloseButton } from "@/components/Button";
 import { closeDialog } from "../motion";
 import { asset, clubHref } from "@/lib/base";
 import { Combobox } from "@/components/Combobox";
@@ -21,7 +21,8 @@ import { Combobox } from "@/components/Combobox";
 import { listUrl, publicationId, media, save, type Club } from "../model";
 import Entries, { type AddTeacher } from "./Entries";
 
-import { directions, directionKey, matchesDirection } from "./directions";
+import { directions, matchesDirection } from "./directions";
+import { selectedLessonOptions, toggleLessonOption } from "./lessonOptions";
 
 const sections = [
   "Название",
@@ -63,6 +64,7 @@ export default function Editor({
   const [status, setStatus] = useState("Изменения сохранены");
   const [invalid, setInvalid] = useState(false);
   const [preview, setPreview] = useState(false);
+  const requiredMessage = "Заполните обязательные поля";
   const [notice, setNotice] = useState<{ message: string } | null>(null);
   function notify(message: string | null) {
     setNotice(message ? { message } : null);
@@ -162,7 +164,6 @@ export default function Editor({
     if (loading) return;
     if (await pending.current) router.push(listUrl(empty));
   }
-  const requested = club.directionRequests ?? [];
   const ageValid = validAgeRange(club.minAge, club.maxAge);
   const complete = [
     !!club.name.trim(),
@@ -171,7 +172,7 @@ export default function Editor({
     !!club.address.trim() && !!point && !!club.directions.length && ageValid,
     !!club.trial && (club.trial !== "Платное" || +club.trialPrice > 0),
     club.offers.some((value) => value.trim()),
-    !!club.contacts.some((c) => c.value),
+    !!club.contacts.some((c) => c.kind !== "Номер телефона" && c.value),
     !!club.services.length,
     !!club.team.length,
     !!club.lessons.length,
@@ -199,7 +200,10 @@ export default function Editor({
     if (first === -1) return true;
     setInvalid(true);
     setPreview(false);
-    requestAnimationFrame(() => jump(first));
+    requestAnimationFrame(() => {
+      jump(first);
+      notify(requiredMessage);
+    });
     return false;
   }
   async function publish() {
@@ -250,13 +254,21 @@ export default function Editor({
     );
   }
   function options(key: keyof Club, values: string[]) {
+    const multiple = key === "format" || key === "location";
+    const selected = multiple
+      ? selectedLessonOptions(key, club[key])
+      : [club[key]];
     return (
       <div className="cab-options">
         {values.map((value) => (
           <button
             key={value}
-            aria-pressed={club[key] === value}
-            onClick={() => update({ [key]: club[key] === value ? "" : value })}
+            aria-pressed={selected.includes(value)}
+            onClick={() => update({
+              [key]: multiple
+                ? toggleLessonOption(key, club[key], value)
+                : club[key] === value ? "" : value,
+            })}
           >
             {value}
           </button>
@@ -483,6 +495,7 @@ export default function Editor({
         >
           {tags("directions")}
           <Combobox
+            nativeOnTouch={false}
             label="Направления"
             options={
               club.directions.length < 3
@@ -499,24 +512,6 @@ export default function Editor({
                 ? "Выбрано 3 направления. Уберите одно, чтобы выбрать другое"
                 : "Такого направления нет"
             }
-            emptyAction={
-              club.directions.length === 3
-                ? undefined
-                : (name) => {
-                    if (
-                      requested.some(
-                        (item) => directionKey(item) === directionKey(name),
-                      )
-                    ) {
-                      return { label: "Заявка уже сохранена" };
-                    }
-                    return {
-                      label: "Оставить заявку",
-                      onSelect: () =>
-                        update({ directionRequests: [...requested, name] }),
-                    };
-                  }
-            }
             selected={club.directions}
             onToggle={(v) =>
               update({
@@ -528,12 +523,6 @@ export default function Editor({
             renderOption={(x) => x.name}
           />
         </div>
-        {requested.length > 0 && (
-          <small className="cab-requested" role="status">
-            {requested.length === 1 ? "Заявка сохранена" : "Заявки сохранены"} ·{" "}
-            {requested.join(", ")}
-          </small>
-        )}
       </div>
       <div>
         <strong>Возраст детей</strong>
@@ -557,7 +546,7 @@ export default function Editor({
       <div>
         <strong>Как проходят занятия</strong>
         {options("format", ["В группах", "Индивидуально"])}
-        {club.format === "В группах" && (
+        {selectedLessonOptions("format", club.format).includes("В группах") && (
           <label className="cab-capacity">
             Количество человек в группе
             <input
@@ -616,7 +605,7 @@ export default function Editor({
           requestAnimationFrame(() =>
             document
               .querySelectorAll<HTMLInputElement>("#part-5 input")
-              [club.offers.length]?.focus(),
+              .item(club.offers.length)?.focus(),
           );
         }}
       >
@@ -658,14 +647,7 @@ export default function Editor({
         }}
         onClose={() => setCopyText("")}
       >
-        <Button
-          variant="plain"
-          className="modal-close"
-          aria-label="Закрыть"
-          onClick={() => closeDialog(publication.current)}
-        >
-          <img src={asset("/club/close.svg")} alt="" />
-        </Button>
+        <CloseButton onClick={() => closeDialog(publication.current)} />
         <img src={media("publication-success.svg")} alt="" />
         <h2 id="publication-title">Публикация прошла успешно</h2>
         {demoMode && (
@@ -748,6 +730,7 @@ export default function Editor({
               ref={toast}
               popover="manual"
               className="cab-toast"
+              data-error={notice.message === requiredMessage}
               role="status"
             >
               {notice.message}
@@ -803,7 +786,7 @@ export default function Editor({
                 )}
                 {i === 7 && (
                   <small>
-                    Добавьте услуги, их стоимость и количество занятий
+                    Укажите направление, особенности занятий и стоимость
                   </small>
                 )}
                 {i === 8 && (
@@ -816,12 +799,6 @@ export default function Editor({
                   <small>
                     Расскажите родителям о кружке и чему научится ребёнок
                   </small>
-                )}
-                {i === 3 && invalid && !ageValid && (
-                  <p role="alert">
-                    Укажите возраст от 1 до 17 лет. Начальный возраст не должен
-                    превышать конечный.
-                  </p>
                 )}
                 {block}
               </section>

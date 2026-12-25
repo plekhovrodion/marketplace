@@ -16,7 +16,7 @@ type Ctx = {
   closeModal: () => void;
   showLocationError: () => void;
   /** При автоматическом запросе геопозиции уведомление можно отключить. */
-  locate: (showError?: boolean) => void;
+  locate: (showError?: boolean, onPosition?: (point: Pick<Address,"lat"|"lng">) => void) => void;
 };
 
 const AddressCtx = createContext<Ctx | null>(null);
@@ -68,7 +68,7 @@ export function AddressProvider({ children }: { children: ReactNode }) {
   }, [address, setAddress]);
 
   const locate = useCallback(
-    (showError = true) => {
+    (showError = true, onPosition?: (point: Pick<Address,"lat"|"lng">) => void) => {
       const fail = () => {
         if (showError) showLocationError();
       };
@@ -77,6 +77,7 @@ export function AddressProvider({ children }: { children: ReactNode }) {
         async (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
+          onPosition?.({ lat, lng });
           let label: string | null = null;
           try {
             label = ((await (await apiFetch(`/api/geocode?lat=${lat}&lng=${lng}`)).json()) as { label: string | null }).label;

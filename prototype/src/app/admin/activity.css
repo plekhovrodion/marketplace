@@ -47,6 +47,9 @@
   padding: 12px 24px;
   width: 100%;
 }
+.cab .request-list .request-line {
+  grid-template-columns: 112px 1.12fr 1.42fr 0.86fr 0.87fr;
+}
 .cab .request-line + .request-line,
 .stat-views > div + div {
   border-top: 1px solid #362f731a;
@@ -100,20 +103,6 @@
 .cab-status[data-result="Отказ"] {
   background: var(--surface);
   color: var(--ink);
-}
-.cab-status:not([data-result="Новая"]):before,
-.cab-stats .cab-status:before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.cab-stats .cab-status[data-result="Новая"]:before {
-  background: url("../../../public/admin/checked.svg");
-}
-.cab-stats .cab-status[data-result="Записались"]:before {
-  background: url("../../../public/admin/unchecked.svg");
 }
 .request-drawer {
   position: fixed;

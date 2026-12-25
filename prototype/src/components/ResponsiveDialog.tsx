@@ -8,11 +8,12 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from "react";
-import { useMobile } from "@/lib/useMobile";
+import { useMobile, useTouchControls } from "@/lib/useMobile";
 import { dismiss } from "./dismiss";
 import { Drawer, DrawerContent, DrawerTitle } from "./ui/drawer";
 
 type Props = ComponentPropsWithRef<"dialog"> & {
+  touchSheet?: boolean;
   dismissible?: boolean;
   showOnMount?: boolean;
 };
@@ -22,13 +23,15 @@ export function ResponsiveDialog({
   ref,
   children,
   className,
+  touchSheet = false,
   dismissible = true,
   showOnMount,
   ...props
 }: Props) {
   const host = useRef<HTMLDialogElement>(null);
   useImperativeHandle(ref, () => host.current!, []);
-  const mobile = useMobile();
+  const touch = useTouchControls();
+  const mobile = useMobile() || (touchSheet && touch);
   const [open, setOpen] = useState(false);
   useLayoutEffect(() => {
     const dialog = host.current!;
@@ -73,6 +76,8 @@ export function ResponsiveDialog({
       {mobile ? (
         <Drawer
           open={open}
+          // Native dialog owns focus trapping and scroll locking.
+          modal={false}
           onOpenChange={setOpen}
           handleOnly
           dismissible={dismissible}

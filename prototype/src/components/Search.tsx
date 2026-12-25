@@ -112,7 +112,7 @@ export function SearchField({ className = "", value, onValue, onQuery, button }:
       node: <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="sf-ic sf-photo">{c.photo && <Photo src={photoUrl(c.photo)} alt="" />}</span>
-        <span>{c.name}<small>{c.address}, Москва</small></span>
+        <span>{c.name}{c.address.trim() && <small>{c.address}, Москва</small>}</span>
       </>,
     });
 
@@ -133,6 +133,7 @@ export function SearchField({ className = "", value, onValue, onQuery, button }:
         )}
         <label className={s ? "sf-box sf-filled" : "sf-box"}>
           <ISearch />
+          <span className="search-input">
           <input
             ref={input}
             value={q}
@@ -143,11 +144,14 @@ export function SearchField({ className = "", value, onValue, onQuery, button }:
               else if (e.key === "ArrowUp") (e.preventDefault(), setHi((h) => Math.max(-1, h - 1)));
               else if (e.key === "Escape") close();
             }}
-            placeholder="Поиск кружков"
             aria-label="Поиск кружков"
             enterKeyHint="search"
             autoComplete="off"
           />
+          {!q && <span className="search-examples" aria-hidden="true">
+            <span>{["Робототехника","Спорт","Футбол","Рисование","Английский язык","Танцы","Программирование","Робототехника"].map((word,i) => <span key={i}>{word}</span>)}</span>
+          </span>}
+          </span>
           {onValue && q && (
             <ClearButton input={input} onClear={() => (setQ(""), onQuery?.(""))} />
           )}

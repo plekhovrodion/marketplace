@@ -514,7 +514,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 @keyframes sheet-up { from { translate: 0 100%; } to { translate: none; } }
 
 /* ───────── Мобильная версия ───────── */
-@media (max-width: 767px) {
+@media ((max-width: 767px) or ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   :root { --pad: 16px; }
   body { min-width: 0; }
   .h1, .h2, .display { overflow-wrap: anywhere; }
@@ -669,7 +669,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 }
 
 /* страница с картой по макету «Карта» 3960:30676 (только десктоп) */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .crumbs { font-size: 16px; line-height: 22px; }
   .cat-header { padding: 0 24px; }
   .panel { width: 500px; padding: 0 24px 24px; gap: 24px; }
@@ -689,7 +689,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 }
 
 /* страница кружка по макету «Карточка кружка» 3960:30849 (только десктоп) */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .club { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; padding-top: 16px; }
   .club-main { display: flex; flex-direction: column; gap: 32px; }
   .club-main > .crumbs { margin: 0 0 -20px; }
@@ -728,7 +728,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 }
 
 /* галерея под любое число фото (десктоп; телефон — в мобильном блоке выше) */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .gallery.g-1 { grid-template-columns: 1fr; }
   .gallery.g-2 { grid-template-columns: 1fr 1fr; }
   .gallery.g-1 button:first-child, .gallery.g-2 button { grid-row: span 2; }
@@ -757,7 +757,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .chip-reset, .chip-reset:hover { background: rgba(102,86,247,.15) !important; color: var(--purple); font-weight: 700; }
 
 /* средние экраны (ноутбук с крупным масштабом): правая колонка уже, ничего не обрезается */
-@media (min-width: 768px) and (max-width: 1180px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) and (max-width: 1180px) {
   .club { grid-template-columns: minmax(0, 1fr) 300px; }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { overflow-x: auto; scrollbar-width: none; }
@@ -819,7 +819,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .chips-lg .chip { border-radius: var(--control-radius-56); padding: 16px 24px; font-size: 18px; line-height: 24px; background: rgba(223,217,255,.32); }
 
 /* страница карты: поиск и фильтры прилипают к верху списка */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .catalog .catalog-navigation {
     position: sticky;
     top: 0;
@@ -875,7 +875,7 @@ main > *, .section, .panel > *, .club-main > *, .aside > *, .done > *, .book > *
 .date { border-radius: 12px; }
 .slot { border-radius: 10px; }
 .slots-time .slot { white-space: nowrap; }
-@media (max-width: 767px) {
+@media ((max-width: 767px) or ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .slots-time .slot { padding-inline: 2px; }
   .slots-time .slot span { font-size: clamp(13px, 4vw, 16px); }
 }
@@ -965,7 +965,7 @@ html:has(.booking-choice[open], .metro-modal[open]) { overflow: hidden; }
 .metro-access, .home-access { display: flex; align-items: flex-start; gap: 8px; }
 .metro-symbol { flex: none; width: 24px; font-weight: 700; font-size: 20px; line-height: 24px; text-align: center; }
 .home-access svg { flex: none; width: 24px; height: 24px; }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   .club-access { font-size: 18px; line-height: 26px; }
   .metro-symbol { line-height: 26px; }
 }
@@ -1037,7 +1037,7 @@ body > .wrap:has(> .compact-header):has(+ main) {
 body > .wrap:has(> .compact-header) + main .booking-aside { top: 88px; }
 .wrap > .compact-header { margin-block: 32px 40px; }
 body > .wrap:has(+ main) > .compact-header { margin-block: 24px; }
-@media (max-width: 767px) {
+@media ((max-width: 767px) or ((pointer: coarse) and (max-width: 1023px) and (max-height: 540px))) {
   body > .wrap:has(+ main) > .compact-header { margin-block: 20px; }
 }
 @media (min-width: 1024px) {
@@ -1169,3 +1169,85 @@ body > .wrap:has(+ main) > .compact-header { margin-block: 24px; }
 }
 @keyframes modal-in { from { opacity: 0; transform: translateY(6px) scale(.99); } }
 .map-pop { box-shadow: 0 3px 16px rgb(32 27 80 / 10%), 0 1px 4px rgb(32 27 80 / 5%); }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+.tabs a:not(.on):hover {color: inherit}
+.tabs a:not(.on):hover::after {scale: 0 1}
+.profile .timetable {--edge: rgba(0,0,0,.1)}
+.profile .contacts img:is(.web-icon,[src*="/web.svg"]) {width: 20px; height: 20px; margin-inline: 2px}
+.history-trigger b {font-weight: inherit}
+.reward-success {background-position: center top}
+.reward-success .btn {margin-top: 12px}
+.map-loading.skeleton {z-index: 2}
+.map-box .pin-photo.skeleton {background-size: 240% 100%}
+.search-input {display: flex; flex: 1; min-width: 0; position: relative; align-items: center}
+.sf .sf-box .search-input input {flex: 1; width: 100%}
+.search-examples {
+  position: absolute;
+  inset-inline: 0;
+  height: 26px;
+  line-height: 26px;
+  color: var(--muted);
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-search .search-examples {font-size: 20px}
+.search-examples span {display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.search-input:focus-within .search-examples {visibility: hidden}
+@media (prefers-reduced-motion: no-preference) {
+  .search-examples > span {animation: roll-examples 21s ease-in-out infinite}
+  .search-input:focus-within .search-examples > span {animation-play-state: paused}
+  @keyframes roll-examples {
+    0%,12% {transform: translateY(0)}
+    14.286%,26% {transform: translateY(-26px)}
+    28.571%,40% {transform: translateY(-52px)}
+    42.857%,55% {transform: translateY(-78px)}
+    57.143%,69% {transform: translateY(-104px)}
+    71.429%,83% {transform: translateY(-130px)}
+    85.714%,98% {transform: translateY(-156px)}
+    100% {transform: translateY(-182px)}
+  }
+}
+.photo-carousel, .photo-track {display: flex; width: 100%; height: 100%; position: relative; min-width: 0}
+.photo-track {overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none}
+.photo-track::-webkit-scrollbar {display: none}
+:is(.card .card-photo,.gallery-main,.photo-stage) .photo-track img {
+  position: static;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.photo-stage .photo-carousel {grid-column: 1/-1}
+.photo-stage .photo-track img {object-fit: contain}
+.photo-dots {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; align-items: center; justify-content: center;
+  width: max-content; max-width: 94%; pointer-events: none;
+}
+.photo-dots i {width: 6px; aspect-ratio: 1; border-radius: 50%; background: #ffffff90; box-shadow: none}
+.photo-dots i.on {background: white; scale: 1.3}
+@media (pointer: coarse) {
+  .photo-track {overscroll-behavior-x: contain}
+  .map-pop {max-width: calc(100% - 16px)}
+}
+
+.book .booking-submit { font: 700 18px/24px var(--font-body); }
+.home .rail .card-photo { aspect-ratio: 276 / 140; }
+.reward-success .btn, .reward-success .btn:hover {
+  position: relative; z-index: 1; color: var(--ink); background: white;
+  opacity: 1; translate: none; box-shadow: none; animation: none;
+}
+.reward-success .btn:hover { background: var(--lav); }
+.reward-success { background-position: center -62px; }
+.history-dialog h2, .filters-modal h2, .booking-choice h2 { font-size: 32px; line-height: 36px; }
+
+.photo-dots, .photo-dots i, .card-dots, .card-dots i { box-shadow: none; filter: none; }
+.book .date :is(small, span) { font-size: 16px; line-height: 24px; }
+.book .dates { padding-block: 4px; }
+
+.addr-modal h2, .location-error h2 {font-size:32px;line-height:36px}

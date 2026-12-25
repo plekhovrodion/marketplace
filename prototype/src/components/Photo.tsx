@@ -10,20 +10,23 @@ export function Photo({
   alt,
   ...props
 }: ComponentProps<"img">) {
+  const [failed, setFailed] = useState<typeof src>();
   const [settled, setSettled] = useState<typeof src>();
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
       src={src}
-      alt={alt}
+      alt={src && failed === src ? "Фото недоступно" : alt}
       data-loading={src && settled !== src ? "" : undefined}
       onLoad={(event) => {
         setSettled(src);
+        setFailed(undefined);
         onLoad?.(event);
       }}
       onError={(event) => {
         setSettled(src);
+        setFailed(src);
         onError?.(event);
       }}
     />

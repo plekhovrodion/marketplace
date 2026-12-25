@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Done } from "@/components/Done";
-import { clubHref } from "@/lib/base";
+import { CATALOG_PATH } from "@/lib/base";
 import { Header } from "@/components/Header";
 import { useData } from "@/lib/api";
 import { useTitle } from "@/lib/useTitle";
@@ -20,7 +20,7 @@ export function DonePage() {
   return (
     <>
       <div className="wrap">
-        <Header back={clubHref(c.slug)} />
+        <Header back={CATALOG_PATH} />
       </div>
       <main className="wrap">
         <Done club={{ id: c.id, slug: c.slug, name: c.name, address: c.address, lat: c.lat, lng: c.lng, trial: c.trial, price: c.price, photo: photosOf(c)[0] ?? "" }} />

@@ -17,7 +17,7 @@ import { Button, CloseButton } from "@/components/Button";
 import { closeDialog } from "../motion";
 import { days } from "@/lib/profile";
 import { plural, rub } from "@/lib/format";
-import { schedule, weekdays } from "./presentation";
+import { schedule, serviceLabel, weekdays } from "./presentation";
 import { readPhoto } from "./photos";
 import { media, type Club, type Entry } from "../model";
 
@@ -49,6 +49,22 @@ const labels = {
     "Преподаватель",
   ],
 };
+const serviceFields: Record<
+  string,
+  { label: string; placeholder: string; hint: string }
+> = {
+  Название: {
+    label: "Направление",
+    placeholder: "Робототехника",
+    hint: "Название направления родители увидят в карточке и расписании.",
+  },
+  "Короткое описание": {
+    label: "Особенности занятий",
+    placeholder: "Абонемент на месяц",
+    hint: "Например, разовое занятие, абонемент на месяц или группа для продолжающих.",
+  },
+};
+
 type Kind = keyof typeof labels;
 export type AddTeacher = (onSaved: (id: string) => void) => void;
 export default function Entries({
@@ -438,7 +454,9 @@ export default function Entries({
                       : ""
                   }
                 >
-                  {key}
+                  {kind === "services"
+                    ? (serviceFields[key]?.label ?? key)
+                    : key}
                   {options ? (
                     <Select
                       label={key}
@@ -458,13 +476,18 @@ export default function Entries({
                       options={options.map((o) => ({
                         value: o.id,
                         label:
-                          o.fields[
-                            key === "Услуга" ? "Название" : "Имя и фамилия"
-                          ],
+                          key === "Услуга"
+                            ? serviceLabel(o)
+                            : o.fields["Имя и фамилия"],
                       }))}
                     />
                   ) : (
                     <LimitedInput
+                      aria-label={
+                        kind === "services"
+                          ? (serviceFields[key]?.label ?? key)
+                          : key
+                      }
                       maxLength={
                         type === "text"
                           ? ((
@@ -484,11 +507,12 @@ export default function Entries({
                         ].includes(key)
                       }
                       placeholder={
+                        (kind === "services" &&
+                          serviceFields[key]?.placeholder) ||
                         (
                           {
-                            Название: "Абонемент на месяц",
-                            "Короткое описание":
-                              "Что входит в услугу",
+                            Название: "Робототехника",
+                            "Короткое описание": "Тип или особенности занятий",
                             "Цена, ₽": "4800",
                             "Сколько занятий": "8",
                             "Имя и фамилия": "Введите имя и фамилию",
@@ -510,6 +534,11 @@ export default function Entries({
                       value={fields[key] || ""}
                       onChange={(e) => set(key, e.target.value)}
                     />
+                  )}
+                  {kind === "services" && serviceFields[key] && (
+                    <small className="service-field-hint">
+                      {serviceFields[key].hint}
+                    </small>
                   )}
                 </label>
               );

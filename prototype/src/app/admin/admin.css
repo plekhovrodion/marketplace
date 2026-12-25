@@ -1,5 +1,5 @@
 .cab {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 26px;
   --border: 1px solid var(--line);
   --cab-menu-shadow: 0 4px 16px #362f730a, 0 1px 4px #362f7308;
@@ -10,7 +10,7 @@
   padding: 0;
 }
 .cab :is(.cab-shell, .cab-top) .btn {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 28px;
 }
 .cab .cab-shell h1,
@@ -174,7 +174,7 @@
 .cab
   :is(.cab-select-list, .combobox-menu, .stat-organizations, .cab-address)
   [role="option"] {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 26px;
   font-weight: 400;
   padding: 15px 16px;
@@ -415,7 +415,7 @@
   width: 240px;
 }
 .cab-form .cab-capacity input {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   color: var(--ink);
   height: 56px; border-radius: var(--control-radius-56);
 }
@@ -438,7 +438,7 @@
 }
 .cab-form section > div > .cab-options button,
 #part-4 > .cab-options button {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 26px;
 }
 .cab-form :is(#part-5, #part-6) .cab-entry {
@@ -574,7 +574,7 @@
 }
 .cab-dialog input {
   color: var(--ink);
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
 }
 .cab-dialog .modal-close {
   position: absolute;
@@ -592,7 +592,7 @@
 }
 .cab-address .route {
   margin-top: 12px;
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   font-weight: 400;
 }
 .cab-address [role="listbox"] {
@@ -753,7 +753,7 @@
   color: white;
 }
 .cab-dialog :is(input, textarea) {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 26px;
   min-height: 56px;
   color: var(--ink); border-radius: var(--control-radius-56);
@@ -1077,7 +1077,7 @@ body:has(.cab-dialog[open]) {
   display: block;
   min-width: 0;
 }
-.cab .cab-select > button {
+.cab .cab-select > :is(button, select) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1088,7 +1088,7 @@ body:has(.cab-dialog[open]) {
   background: white;
   border: var(--border);
   border-radius: var(--control-radius-56);
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 26px;
   font-weight: 400;
   color: var(--ink);
@@ -1099,7 +1099,7 @@ body:has(.cab-dialog[open]) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cab .cab-select > button[data-placeholder="true"],
+.cab .cab-select > :is(button, select)[data-placeholder="true"],
 .cab-select > button svg {
   color: var(--muted);
 }
@@ -1212,7 +1212,7 @@ body:has(.cab-dialog[open]) {
   gap: 8px;
 }
 .cab .cab-publication-field label {
-  font: 400 18px/24px var(--font-body);
+  font: 400 var(--cab-body, 18px)/24px var(--font-body);
   color: var(--ink);
 }
 .cab-publication-field > div {
@@ -1252,7 +1252,7 @@ body:has(.cab-dialog[open]) {
   color: var(--muted);
 }
 .cab-publication .btn {
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   line-height: 28px;
 }
 .cab .cab-form :is(button.cab-delete, .cab-tools button) {
@@ -1272,7 +1272,7 @@ body:has(.cab-dialog[open]) {
 }
 
 .cab .cab-form .cab-price-field input[aria-invalid="true"],
-.cab .cab-form .cab-pair[aria-invalid="true"] .cab-select > button {
+.cab .cab-form .cab-pair[aria-invalid="true"] .cab-select > :is(button, select) {
   box-shadow: inset 0 0 0 1px #ff5f55;
 }
 
@@ -1312,7 +1312,7 @@ body:has(.cab-dialog[open]) {
   overflow-wrap: anywhere;
 }
 .cab .cab-confirm p {
-  font: 400 18px/24px var(--font-body);
+  font: 400 var(--cab-body, 18px)/24px var(--font-body);
 }
 .cab .cab-dialog .modal-close {
   background: var(--surface);
@@ -1332,7 +1332,7 @@ body:has(.cab-dialog[open]) {
 .cab .cab-confirm-buttons .btn {
   background: #f4f2ff;
   color: var(--ink);
-  font: 700 18px/26px var(--font-body);
+  font: 700 var(--cab-body, 18px)/26px var(--font-body);
 }
 .cab .cab-confirm-buttons .btn:last-child {
   background: #ea475b26;
@@ -1385,7 +1385,7 @@ body:has(.cab-dialog[open]) {
   border-radius: var(--control-radius-56);
   border: 1px solid #e6e5ef;
   padding: 0 16px;
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
   color: var(--ink);
 }
 .owner-form input:focus {
@@ -1401,7 +1401,7 @@ body:has(.cab-dialog[open]) {
 }
 .owner-form .btn {
   height: 52px;
-  font-size: 18px;
+  font-size: var(--cab-body, 18px);
 }
 .cab-side footer span {
   overflow: hidden;
@@ -1482,3 +1482,7 @@ body:has(.cab-dialog[open]) {
 .cab-editor-meta > .cab-save-error {
   color: var(--red);
 }
+
+.cab-clubs { align-self: start; padding-bottom: 24px; }
+
+.cab-dialog .service-field-hint { color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 400; }

@@ -30,7 +30,7 @@
     padding-right: 220px;
   }
 }
-body:has(.history-dialog[open]) {
+html:has(.history-dialog[open]) {
   overflow: hidden;
 }
 .history-dialog {
@@ -60,8 +60,8 @@ body:has(.history-dialog[open]) {
   z-index: 1;
 }
 .history-dialog .h2 {
-  font-size: 40px;
-  line-height: 40px;
+  font-size: 32px;
+  line-height: 36px;
 }
 .history-dialog .modal-close {
   position: relative;

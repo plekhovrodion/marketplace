@@ -11,8 +11,10 @@ import {
 
 export function PageLoading({
   hint,
+  back,
 }: {
   hint: "map" | "club" | "booking" | "done";
+  back?: string;
 }) {
   if (hint === "map")
     return (
@@ -65,7 +67,7 @@ export function PageLoading({
     );
   return (
     <div className="wrap">
-      <Header back={CATALOG_PATH} />
+      <Header back={back ?? CATALOG_PATH} />
       {hint === "done" ? (
         <RewardSkeleton />
       ) : (

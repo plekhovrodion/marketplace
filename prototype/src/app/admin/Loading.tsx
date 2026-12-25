@@ -7,7 +7,7 @@ export function ListLoading() {
         <Skeleton width="30%" height={36} />
         <Skeleton width={176} height={48} />
       </header>
-      <div className="cab-table">
+      <div className="cab-table cab-table-loading">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="cab-grid" style={{ minHeight: i ? 76 : 56 }}>
             <Skeleton width={i ? "88%" : "36%"} />

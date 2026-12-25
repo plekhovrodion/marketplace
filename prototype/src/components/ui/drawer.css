@@ -1,4 +1,4 @@
-body:has(dialog.sheet-host[open]) {
+html:has(dialog.sheet-host[open]) {
   overflow: hidden;
 }
 
@@ -18,7 +18,7 @@ body dialog.sheet-host {
   animation: none;
 }
 body dialog.sheet-host::backdrop {
-  background: transparent;
+  background: #211b4d80;
   animation: none;
 }
 .sheet-host [data-slot="drawer-overlay"] {
@@ -106,4 +106,10 @@ body dialog.sheet-host .stat-calendar[data-sheet-panel] {
 }
 .sheet-host .cab-dialog.cab-team form {
   max-height: calc(94dvh - 28px - env(safe-area-inset-bottom));
+}
+
+/* Extend the opaque surface behind the iOS home indicator during viewport resize. */
+.sheet-host [data-slot="drawer-content"] {
+  box-shadow: 0 100dvh 0 100dvh white;
+  clip-path: inset(0 0 -100dvh round 24px 24px 0 0);
 }

@@ -1,10 +1,10 @@
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { Button, CloseButton } from "@/components/Button";
 import { results, type Result, type RequestRow } from "./activity";
-import { asset } from "@/lib/base";
 import { closeDialog } from "./motion";
 import { Status } from "./RequestTable";
+import { contactFields } from "@/lib/booking";
 
 export default function RequestDrawer({
   row,
@@ -23,7 +23,6 @@ export default function RequestDrawer({
     if (menu)
       choices.current?.querySelector("button")?.focus({ preventScroll: true });
   }, [menu]);
-  const telegram = row.contact.startsWith("@");
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -50,9 +49,7 @@ export default function RequestDrawer({
       <div className="request-detail" onClick={() => setMenu(false)}>
         <header>
           <Status status={row.status} />
-          <button aria-label="Закрыть" onClick={close}>
-            <img src={asset("/club/close.svg")} alt="" />
-          </button>
+          <CloseButton onClick={close} />
         </header>
         <div>
           <h1 id="request-title">№ {row.number}</h1>
@@ -80,10 +77,10 @@ export default function RequestDrawer({
         <div>
           <h3>Контакты</h3>
           <small>Как удобнее связаться</small>
-          {telegram ? "Telegram" : "Телефон"}
+          {row.channel}
         </div>
         <div>
-          <small>{telegram ? "Ник" : "Номер телефона"}</small>
+          <small>{contactFields[row.channel].label}</small>
           <span className="request-contact">{row.contact}</span>
         </div>
         {row.number === 1024 && (
