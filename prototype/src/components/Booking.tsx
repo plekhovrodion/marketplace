@@ -260,8 +260,9 @@ export function Booking({ club, week, kind: initialKind }: { club: BookingClub; 
               </div>
             </>
           )}
+          {!mobile && <SubmitApplicationButton sending={sending} onClick={submit} />}
         </div>
-        <SubmitApplicationButton sending={sending} onClick={submit} />
+        {mobile && <SubmitApplicationButton sending={sending} onClick={submit} />}
       </aside>
     </div>
   );
